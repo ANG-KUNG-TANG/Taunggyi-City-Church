@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { Spinner } from "./Spinner";
+import { Spinner } from "@/components/ui/Spinner";
 
 describe("Spinner", () => {
   it("renders with the default loading label", () => {
