@@ -3,6 +3,7 @@ from datetime import timedelta
 from unittest.mock import patch
 
 import jwt
+from django.conf import settings
 from django.test import TestCase
 from django.utils import timezone
 from rest_framework.exceptions import AuthenticationFailed
@@ -556,3 +557,193 @@ class RefreshAPITests(TestCase):
                 self.session_id,
             )
         )
+
+
+class CookieAuthenticationAPITests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            email="cookie-test@example.com",
+            password="correct-password",
+        )
+
+        self.client = APIClient(enforce_csrf_checks=True)
+
+        self.csrf_url = "/api/v1/auth/csrf/"
+        self.login_url = "/api/v1/auth/login/"
+        self.refresh_url = "/api/v1/auth/refresh/"
+        self.logout_url = "/api/v1/auth/logout/"
+
+        self.cookie_name = settings.AUTH_REFRESH_COOKIE_NAME
+
+        self.jwt_backend = JWTAuthentication().jwt_backend
+
+    def initialize_csrf(self):
+        response = self.client.get(self.csrf_url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(settings.CSRF_COOKIE_NAME, self.client.cookies)
+
+        return self.client.cookies[settings.CSRF_COOKIE_NAME].value
+
+    def login_with_cookie_transport(self, csrf_token):
+        return self.client.post(
+            self.login_url,
+            {
+                "email": "cookie-test@example.com",
+                "password": "correct-password",
+            },
+            format="json",
+            HTTP_X_AUTH_TRANSPORT="cookie",
+            HTTP_X_CSRFTOKEN=csrf_token,
+        )
+
+    def test_csrf_endpoint_initializes_csrf_cookie(self):
+        response = self.client.get(self.csrf_url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(settings.CSRF_COOKIE_NAME, response.cookies)
+
+    def test_cookie_login_rejects_missing_csrf_token(self):
+        response = self.client.post(
+            self.login_url,
+            {
+                "email": "cookie-test@example.com",
+                "password": "correct-password",
+            },
+            format="json",
+            HTTP_X_AUTH_TRANSPORT="cookie",
+        )
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_cookie_login_sets_httponly_refresh_cookie(self):
+        csrf_token = self.initialize_csrf()
+
+        response = self.login_with_cookie_transport(csrf_token)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("access_token", response.data)
+        self.assertNotIn("refresh_token", response.data)
+
+        self.assertIn(self.cookie_name, response.cookies)
+
+        refresh_cookie = response.cookies[self.cookie_name]
+
+        self.assertTrue(refresh_cookie["httponly"])
+        self.assertEqual(
+            refresh_cookie["path"],
+            settings.AUTH_REFRESH_COOKIE_PATH,
+        )
+        self.assertEqual(
+            refresh_cookie["max-age"],
+            settings.AUTH_REFRESH_COOKIE_MAX_AGE,
+        )
+
+    def test_cookie_refresh_rejects_missing_csrf_token(self):
+        csrf_token = self.initialize_csrf()
+
+        login_response = self.login_with_cookie_transport(csrf_token)
+
+        self.assertEqual(login_response.status_code, 200)
+
+        original_refresh_token = self.client.cookies[self.cookie_name].value
+
+        response = self.client.post(
+            self.refresh_url,
+            {},
+            format="json",
+            HTTP_X_AUTH_TRANSPORT="cookie",
+        )
+
+        self.assertEqual(response.status_code, 403)
+
+        self.assertEqual(
+            self.client.cookies[self.cookie_name].value,
+            original_refresh_token,
+        )
+
+    def test_cookie_refresh_rotates_refresh_cookie(self):
+        csrf_token = self.initialize_csrf()
+
+        login_response = self.login_with_cookie_transport(csrf_token)
+
+        self.assertEqual(login_response.status_code, 200)
+
+        original_refresh_token = self.client.cookies[self.cookie_name].value
+
+        response = self.client.post(
+            self.refresh_url,
+            {},
+            format="json",
+            HTTP_X_AUTH_TRANSPORT="cookie",
+            HTTP_X_CSRFTOKEN=csrf_token,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("access_token", response.data)
+        self.assertNotIn("refresh_token", response.data)
+
+        new_refresh_token = self.client.cookies[self.cookie_name].value
+
+        self.assertNotEqual(
+            original_refresh_token,
+            new_refresh_token,
+        )
+
+        self.assertTrue(response.cookies[self.cookie_name]["httponly"])
+
+    def test_cookie_logout_rejects_missing_csrf_token(self):
+        csrf_token = self.initialize_csrf()
+
+        login_response = self.login_with_cookie_transport(csrf_token)
+
+        self.assertEqual(login_response.status_code, 200)
+
+        access_token = login_response.data["access_token"]
+
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {access_token}")
+
+        response = self.client.post(
+            self.logout_url,
+            {},
+            format="json",
+            HTTP_X_AUTH_TRANSPORT="cookie",
+        )
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_cookie_logout_revokes_session_and_clears_cookie(self):
+        csrf_token = self.initialize_csrf()
+
+        login_response = self.login_with_cookie_transport(csrf_token)
+
+        self.assertEqual(login_response.status_code, 200)
+
+        session_id = login_response.data["session_id"]
+        access_token = login_response.data["access_token"]
+
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {access_token}")
+
+        response = self.client.post(
+            self.logout_url,
+            {},
+            format="json",
+            HTTP_X_AUTH_TRANSPORT="cookie",
+            HTTP_X_CSRFTOKEN=csrf_token,
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertFalse(
+            self.jwt_backend.is_session_active_sync(
+                str(self.user.pk),
+                session_id,
+            )
+        )
+
+        self.assertIn(self.cookie_name, response.cookies)
+
+        cleared_cookie = response.cookies[self.cookie_name]
+
+        self.assertEqual(cleared_cookie.value, "")
+        self.assertEqual(cleared_cookie["max-age"], 0)

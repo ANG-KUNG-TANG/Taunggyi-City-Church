@@ -37,8 +37,13 @@ EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 # ──────────────────────────────
 # Development CORS
 # ──────────────────────────────
-CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_ALL_ORIGINS = False
 CORS_ALLOW_CREDENTIALS = True
+
+
+# Development refresh-cookie settings
+AUTH_REFRESH_COOKIE_SECURE = False
+AUTH_REFRESH_COOKIE_SAMESITE = "Lax"
 
 # ──────────────────────────────
 # Development Logging
