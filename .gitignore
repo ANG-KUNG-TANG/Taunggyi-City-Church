@@ -51,3 +51,8 @@ jwt_keys/
 *.backup
 # Local backup files
 *.backup
+
+# Frontend
+node_modules/
+dist/
+coverage/

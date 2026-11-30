@@ -1,0 +1,18 @@
+@theme {
+  --color-primary: #285845;
+  --color-primary-dark: #1e4436;
+  --color-primary-light: #e8f0eb;
+
+  --color-ivory: #fffbf4;
+  --color-sage: #eef3e8;
+  --color-gold: #e9b95f;
+
+  --color-text-primary: #24352c;
+  --color-text-secondary: #68766d;
+
+  --color-border: #e5e9e3;
+
+  --color-success: #27845b;
+  --color-warning: #d99a32;
+  --color-danger: #c74747;
+}
