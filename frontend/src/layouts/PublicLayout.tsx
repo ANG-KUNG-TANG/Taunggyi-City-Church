@@ -1,0 +1,158 @@
+import { useState } from "react";
+import { Link, Outlet } from "react-router-dom";
+import { Church, Menu, X } from "lucide-react";
+
+const navigation = [
+  { label: "Home", href: "/" },
+  { label: "About Us", href: "/#about" },
+  { label: "Ministries", href: "/#ministries" },
+  { label: "Events", href: "/#events" },
+  { label: "Contact", href: "/#contact" },
+];
+
+export function PublicLayout() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  function closeMenu() {
+    setMobileMenuOpen(false);
+  }
+
+  return (
+    <div className="min-h-screen bg-ivory">
+      <header className="sticky top-0 z-40 border-b border-border bg-ivory/95 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
+          <Link to="/" onClick={closeMenu} className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-white">
+              <Church size={25} />
+            </div>
+
+            <div>
+              <span className="block font-semibold tracking-wide text-primary-dark">
+                TAUNGGYI CITY CHURCH
+              </span>
+              <span className="text-xs text-text-secondary">
+                Community Management & Church
+              </span>
+            </div>
+          </Link>
+
+          {/* Desktop Navigation */}
+          <nav className="hidden items-center gap-7 lg:flex">
+            {navigation.map((item) => (
+              <Link
+                key={item.label}
+                to={item.href}
+                className="text-sm font-medium text-text-secondary transition hover:text-primary"
+              >
+                {item.label}
+              </Link>
+            ))}
+
+            {/* Login Dropdown */}
+            <div className="group relative">
+              <button
+                type="button"
+                className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-dark"
+              >
+                Login
+              </button>
+
+              <div className="invisible absolute right-0 top-full w-64 translate-y-2 pt-3 opacity-0 transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
+                <div className="rounded-xl border border-border bg-white p-3 shadow-xl">
+                  <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-text-secondary">
+                    Login
+                  </p>
+
+                  <Link
+                    to="/login"
+                    className="block rounded-lg px-3 py-3 text-sm font-medium text-primary-dark hover:bg-sage"
+                  >
+                    Login
+                    <span className="mt-1 block text-xs font-normal text-text-secondary">
+                      For Pastor, Administrator and Zone Leader
+                    </span>
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </nav>
+
+          {/* Mobile Hamburger Button */}
+          <button
+            type="button"
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileMenuOpen}
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            className="rounded-lg p-2 text-primary lg:hidden"
+          >
+            {mobileMenuOpen ? <X size={25} /> : <Menu size={25} />}
+          </button>
+        </div>
+
+        {/* Mobile Navigation */}
+        {mobileMenuOpen && (
+          <nav className="border-t border-border bg-white px-5 py-4 lg:hidden">
+            <div className="flex flex-col gap-1">
+              {navigation.map((item) => (
+                <Link
+                  key={item.label}
+                  to={item.href}
+                  onClick={closeMenu}
+                  className="rounded-lg px-3 py-3 text-sm font-medium text-text-primary hover:bg-sage"
+                >
+                  {item.label}
+                </Link>
+              ))}
+
+              <Link
+                to="/login"
+                onClick={closeMenu}
+                className="mt-2 rounded-lg bg-primary px-3 py-3 text-center text-sm font-semibold text-white"
+              >
+                Login
+              </Link>
+            </div>
+          </nav>
+        )}
+      </header>
+
+      <main>
+        <Outlet />
+      </main>
+
+      {/* Footer */}
+      <footer className="bg-primary-dark px-5 py-12 text-white lg:px-8">
+        <div className="mx-auto grid max-w-7xl gap-8 md:grid-cols-2">
+          <div>
+            <div className="mb-3 flex items-center gap-3">
+              <Church size={26} className="text-gold" />
+              <span className="font-semibold tracking-wide">
+                TAUNGGYI CITY CHURCH
+              </span>
+            </div>
+
+            <p className="max-w-md text-sm leading-7 text-white/65">
+              A community brought together through faith, fellowship, and
+              service.
+            </p>
+          </div>
+
+          <div className="md:text-right">
+            <p className="font-semibold">Connect with us</p>
+
+            <Link
+              to="/login"
+              className="mt-3 inline-block text-sm text-white/70 hover:text-gold"
+            >
+              Login
+            </Link>
+          </div>
+        </div>
+
+        <div className="mx-auto mt-10 max-w-7xl border-t border-white/15 pt-5 text-xs text-white/50">
+          © 2026 Taunggyi City Church. All rights reserved.
+        </div>
+      </footer>
+    </div>
+  );
+}

@@ -1,10 +1,7 @@
+import { AppRouter } from "@/app/router";
+
 function App() {
-  return (
-    <main>
-      <h1>Taunggyi City Church</h1>
-      <p>Community Management System</p>
-    </main>
-  );
+  return <AppRouter />;
 }
 
 export default App;
