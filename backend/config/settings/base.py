@@ -248,6 +248,45 @@ JWT_CONFIG = {
     "SECRET_KEY": JWT_SECRET_KEY or None,
 }
 
+# ──────────────────────────────
+# Browser Authentication Cookies
+# ──────────────────────────────
+
+AUTH_REFRESH_COOKIE_NAME = env(
+    "AUTH_REFRESH_COOKIE_NAME",
+    default="tcc_refresh",
+)
+
+AUTH_REFRESH_COOKIE_PATH = env(
+    "AUTH_REFRESH_COOKIE_PATH",
+    default="/api/v1/auth/",
+)
+
+AUTH_REFRESH_COOKIE_DOMAIN = env(
+    "AUTH_REFRESH_COOKIE_DOMAIN",
+    default=None,
+)
+
+AUTH_REFRESH_COOKIE_HTTPONLY = True
+
+AUTH_REFRESH_COOKIE_SECURE = env.bool(
+    "AUTH_REFRESH_COOKIE_SECURE",
+    default=not DEBUG,
+)
+
+AUTH_REFRESH_COOKIE_SAMESITE = env(
+    "AUTH_REFRESH_COOKIE_SAMESITE",
+    default="Lax",
+)
+
+AUTH_REFRESH_COOKIE_MAX_AGE = JWT_REFRESH_TOKEN_EXPIRY
+
+if AUTH_REFRESH_COOKIE_SAMESITE not in {"Strict", "Lax", "None"}:
+    raise ValueError("Invalid AUTH_REFRESH_COOKIE_SAMESITE setting.")
+
+if AUTH_REFRESH_COOKIE_SAMESITE == "None" and not AUTH_REFRESH_COOKIE_SECURE:
+    raise ValueError("SameSite=None requires a Secure refresh cookie.")
+
 # Verify keys are loaded
 #     print(f"   Public key: {'Loaded' if JWT_PUBLIC_KEY else 'Missing'}")
 # else:

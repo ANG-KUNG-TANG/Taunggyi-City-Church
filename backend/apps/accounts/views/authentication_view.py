@@ -1,4 +1,8 @@
+from django.conf import settings
+from django.middleware.csrf import CsrfViewMiddleware, get_token
+
 from rest_framework import status
+from rest_framework.exceptions import AuthenticationFailed, PermissionDenied
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -12,10 +16,78 @@ from apps.accounts.services.authentication_service import (
 )
 
 
+COOKIE_TRANSPORT_HEADER = "X-Auth-Transport"
+COOKIE_TRANSPORT_VALUE = "cookie"
+
+
+def _is_cookie_transport(request):
+    return request.headers.get(COOKIE_TRANSPORT_HEADER) == COOKIE_TRANSPORT_VALUE
+
+
+def _enforce_csrf(request):
+    """
+    Explicitly enforce CSRF protection for cookie-based authentication.
+
+    DRF marks APIView callbacks as csrf_exempt, so the standard
+    csrf_protect decorator on dispatch is insufficient here.
+    """
+    middleware = CsrfViewMiddleware(lambda django_request: None)
+
+    failure_response = middleware.process_view(
+        request._request,
+        lambda django_request: None,
+        (),
+        {},
+    )
+
+    if failure_response is not None:
+        raise PermissionDenied("CSRF verification failed.")
+
+
+def _set_refresh_cookie(response, refresh_token):
+    response.set_cookie(
+        key=settings.AUTH_REFRESH_COOKIE_NAME,
+        value=refresh_token,
+        max_age=settings.AUTH_REFRESH_COOKIE_MAX_AGE,
+        path=settings.AUTH_REFRESH_COOKIE_PATH,
+        domain=settings.AUTH_REFRESH_COOKIE_DOMAIN,
+        secure=settings.AUTH_REFRESH_COOKIE_SECURE,
+        httponly=settings.AUTH_REFRESH_COOKIE_HTTPONLY,
+        samesite=settings.AUTH_REFRESH_COOKIE_SAMESITE,
+    )
+
+
+def _clear_refresh_cookie(response):
+    response.delete_cookie(
+        key=settings.AUTH_REFRESH_COOKIE_NAME,
+        path=settings.AUTH_REFRESH_COOKIE_PATH,
+        domain=settings.AUTH_REFRESH_COOKIE_DOMAIN,
+        samesite=settings.AUTH_REFRESH_COOKIE_SAMESITE,
+    )
+
+
+class CSRFView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def get(self, request):
+        get_token(request._request)
+
+        return Response(
+            {"detail": "CSRF cookie initialized."},
+            status=status.HTTP_200_OK,
+        )
+
+
 class LoginView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
+        cookie_transport = _is_cookie_transport(request)
+
+        if cookie_transport:
+            _enforce_csrf(request)
+
         serializer = LoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
@@ -24,40 +96,73 @@ class LoginView(APIView):
             password=serializer.validated_data["password"],
         )
 
-        return Response(
-            tokens,
+        response_data = tokens.copy()
+
+        if cookie_transport:
+            response_data.pop("refresh_token", None)
+
+        response = Response(
+            response_data,
             status=status.HTTP_200_OK,
         )
+
+        if cookie_transport:
+            _set_refresh_cookie(response, tokens["refresh_token"])
+
+        return response
 
 
 class RefreshView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
-        serializer = RefreshSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        cookie_transport = _is_cookie_transport(request)
+
+        if cookie_transport:
+            _enforce_csrf(request)
+
+            refresh_token = request.COOKIES.get(settings.AUTH_REFRESH_COOKIE_NAME)
+
+            if not refresh_token:
+                raise AuthenticationFailed("Authentication failed.")
+        else:
+            serializer = RefreshSerializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            refresh_token = serializer.validated_data["refresh_token"]
 
         tokens = AuthenticationService.refresh(
-            refresh_token=serializer.validated_data["refresh_token"],
+            refresh_token=refresh_token,
         )
 
-        return Response(
-            tokens,
+        response_data = tokens.copy()
+
+        if cookie_transport:
+            response_data.pop("refresh_token", None)
+
+        response = Response(
+            response_data,
             status=status.HTTP_200_OK,
         )
+
+        if cookie_transport:
+            _set_refresh_cookie(response, tokens["refresh_token"])
+
+        return response
 
 
 class LogoutView(APIView):
     """
-    Logout the currently authenticated session.
-
-    User and session identifiers come from the authenticated request,
-    never from client-provided data.
+    Revoke the authenticated session and clear the browser refresh cookie.
     """
 
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
+        cookie_transport = _is_cookie_transport(request)
+
+        if cookie_transport:
+            _enforce_csrf(request)
+
         user_id = str(request.user.pk)
         session_id = getattr(request, "session_id", None)
 
@@ -72,7 +177,12 @@ class LogoutView(APIView):
             session_id=session_id,
         )
 
-        return Response(
+        response = Response(
             {"detail": "Successfully logged out."},
             status=status.HTTP_200_OK,
         )
+
+        if cookie_transport:
+            _clear_refresh_cookie(response)
+
+        return response
