@@ -42,9 +42,7 @@ function mapTokenResponse(data: TokenResponse): AuthTokens {
   };
 }
 
-async function requestNewTokens(
-  expectedVersion: number,
-): Promise<AuthTokens> {
+async function requestNewTokens(expectedVersion: number): Promise<AuthTokens> {
   const performRefresh = async (): Promise<AuthTokens> => {
     if (getAuthSessionVersion() !== expectedVersion) {
       throw new Error("The authentication session has changed.");
@@ -60,10 +58,7 @@ async function requestNewTokens(
 
     const tokens = mapTokenResponse(response.data);
 
-    const updated = updateAuthTokensForSession(
-      tokens,
-      expectedVersion,
-    );
+    const updated = updateAuthTokensForSession(tokens, expectedVersion);
 
     if (!updated) {
       throw new Error("The authentication session changed during refresh.");
@@ -73,23 +68,15 @@ async function requestNewTokens(
   };
 
   if (navigator.locks) {
-    return navigator.locks.request(
-      REFRESH_LOCK_NAME,
-      performRefresh,
-    );
+    return navigator.locks.request(REFRESH_LOCK_NAME, performRefresh);
   }
 
   // Fallback for browsers without Web Locks.
   return performRefresh();
 }
 
-function refreshTokensOnce(
-  sessionVersion: number,
-): Promise<AuthTokens> {
-  if (
-    refreshOperation &&
-    refreshOperation.sessionVersion === sessionVersion
-  ) {
+function refreshTokensOnce(sessionVersion: number): Promise<AuthTokens> {
+  if (refreshOperation && refreshOperation.sessionVersion === sessionVersion) {
     return refreshOperation.promise;
   }
 
@@ -130,8 +117,7 @@ export function installApiInterceptors(): void {
     (response) => response,
     async (error: AxiosError) => {
       const originalRequest = error.config as
-        | RetryableRequestConfig
-        | undefined;
+        RetryableRequestConfig | undefined;
 
       if (
         error.response?.status !== 401 ||

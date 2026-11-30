@@ -22,10 +22,7 @@ export function updateAuthTokensForSession(
   tokens: AuthTokens,
   expectedVersion: number,
 ): boolean {
-  if (
-    tokenUpdatesInvalidated ||
-    sessionVersion !== expectedVersion
-  ) {
+  if (tokenUpdatesInvalidated || sessionVersion !== expectedVersion) {
     return false;
   }
 
@@ -59,10 +56,7 @@ export function subscribeToAuthExpiration(
 }
 
 export function expireAuthSession(expectedVersion?: number): boolean {
-  if (
-    expectedVersion !== undefined &&
-    sessionVersion !== expectedVersion
-  ) {
+  if (expectedVersion !== undefined && sessionVersion !== expectedVersion) {
     return false;
   }
 

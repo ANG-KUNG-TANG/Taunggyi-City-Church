@@ -2,11 +2,7 @@ import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
 import { AuthContext } from "@/auth/AuthContext";
-import type {
-  AuthUser,
-  AuthState,
-  LoginRequest,
-} from "@/auth/auth.types";
+import type { AuthUser, AuthState, LoginRequest } from "@/auth/auth.types";
 import { authService } from "@/auth/services/authService";
 import { subscribeToAuthExpiration } from "@/auth/tokenStore";
 

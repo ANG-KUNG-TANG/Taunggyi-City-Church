@@ -13,9 +13,7 @@ function readCsrfCookie(): string | null {
   return decodeURIComponent(cookie.substring("csrftoken=".length));
 }
 
-export async function getCookieAuthHeaders(): Promise<
-  Record<string, string>
-> {
+export async function getCookieAuthHeaders(): Promise<Record<string, string>> {
   // Ensure that Django has initialized the CSRF cookie.
   await refreshClient.get(API_ENDPOINTS.auth.csrf);
 

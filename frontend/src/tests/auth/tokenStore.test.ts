@@ -1,4 +1,3 @@
-
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { AuthTokens } from "@/auth/auth.types";
@@ -48,10 +47,7 @@ describe("tokenStore", () => {
 
     const version = getAuthSessionVersion();
 
-    const updated = updateAuthTokensForSession(
-      refreshedTokens,
-      version,
-    );
+    const updated = updateAuthTokensForSession(refreshedTokens, version);
 
     expect(updated).toBe(true);
     expect(getAccessToken()).toBe("access-new");

@@ -55,9 +55,7 @@ function restoreSession(): Promise<TokenResponse> {
     );
 
     if (getAuthSessionVersion() !== expectedVersion) {
-      throw new Error(
-        "The authentication session changed during restoration.",
-      );
+      throw new Error("The authentication session changed during restoration.");
     }
 
     setAuthTokens(mapTokenResponse(response.data));

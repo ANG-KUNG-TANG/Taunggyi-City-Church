@@ -1,26 +1,15 @@
-
 import {
   AxiosError,
   type AxiosAdapter,
   type AxiosResponse,
   type InternalAxiosRequestConfig,
 } from "axios";
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import "@/api/interceptors";
 import { apiClient, refreshClient } from "@/api/client";
 import { authService } from "@/auth/services/authService";
-import type {
-  AuthTokens,
-  TokenResponse,
-} from "@/auth/auth.types";
+import type { AuthTokens, TokenResponse } from "@/auth/auth.types";
 import {
   clearAuthTokens,
   getAccessToken,
@@ -100,9 +89,7 @@ function reject401(config: InternalAxiosRequestConfig): never {
 }
 
 function installAdapter(
-  handler: (
-    config: InternalAxiosRequestConfig,
-  ) => Promise<AxiosResponse>,
+  handler: (config: InternalAxiosRequestConfig) => Promise<AxiosResponse>,
 ): void {
   const adapter: AxiosAdapter = async (config) => handler(config);
 
@@ -197,11 +184,7 @@ describe("API authentication interceptors", () => {
     await authService.logout();
 
     pendingRefresh.resolve(
-      makeResponse(
-        {} as InternalAxiosRequestConfig,
-        200,
-        refreshedResponse,
-      ),
+      makeResponse({} as InternalAxiosRequestConfig, 200, refreshedResponse),
     );
 
     await expect(protectedRequest).rejects.toThrow(
@@ -246,9 +229,7 @@ describe("API authentication interceptors", () => {
 
     installAdapter(async (config) => reject401(config));
 
-    await expect(authService.logout()).rejects.toBeInstanceOf(
-      AxiosError,
-    );
+    await expect(authService.logout()).rejects.toBeInstanceOf(AxiosError);
 
     expect(refreshSpy).not.toHaveBeenCalled();
     expect(getAccessToken()).toBeNull();
