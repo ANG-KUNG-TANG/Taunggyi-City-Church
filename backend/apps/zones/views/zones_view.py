@@ -246,12 +246,15 @@ class ZoneLeaderAssignmentListCreateView(APIView):
         )
 
         try:
+
             assignment = assign_zone_leader(
                 zone=zone,
                 user=user,
                 actor=request.user,
                 effective_from=serializer.validated_data.get("effective_from"),
+                effective_to=serializer.validated_data.get("effective_to"),
             )
+
         except DjangoValidationError as exc:
             service_error_response(exc)
 

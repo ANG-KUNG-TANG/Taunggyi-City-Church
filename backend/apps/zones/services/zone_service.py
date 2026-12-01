@@ -6,6 +6,7 @@ These functions enforce zone-management, assignment, and audit rules.
 
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from apps.accounts.models.users import User
@@ -185,18 +186,52 @@ def deactivate_zone(*, zone, actor):
     return zone
 
 
+def _validate_assignment_period(
+    *,
+    zone,
+    user,
+    effective_from,
+    effective_to=None,
+    exclude_assignment_id=None,
+):
+    """
+    Reject overlapping assignment periods for the same zone and user.
+
+    Assignment periods use [effective_from, effective_to).
+    Adjacent periods are allowed.
+    """
+    overlapping = ZoneLeaderAssignment.objects.filter(
+        zone=zone,
+        user=user,
+    ).filter(Q(effective_to__isnull=True) | Q(effective_to__gt=effective_from))
+
+    if effective_to is not None:
+        overlapping = overlapping.filter(effective_from__lt=effective_to)
+
+    if exclude_assignment_id is not None:
+        overlapping = overlapping.exclude(pk=exclude_assignment_id)
+
+    if overlapping.exists():
+        raise ValidationError(
+            "This assignment period overlaps an existing assignment "
+            "for this user and zone."
+        )
+
+
 def assign_zone_leader(
     *,
     zone,
     user,
     actor,
     effective_from=None,
+    effective_to=None,
 ):
     """
     Assign an active Zone Leader to an active zone.
 
-    Multiple leaders may be assigned to one zone.
-    One leader may serve multiple zones.
+    Supports future start dates and optional end dates.
+    Multiple leaders may serve one zone, and one leader may
+    serve multiple zones.
     """
     _require_pastor(actor)
 
@@ -215,11 +250,20 @@ def assign_zone_leader(
         effective_from = timezone.now()
 
     if not timezone.is_aware(effective_from):
-        raise ValidationError("effective_from must be a valid datetime.")
+        raise ValidationError("effective_from must include timezone information.")
+
+    if effective_to is not None:
+        if not timezone.is_aware(effective_to):
+            raise ValidationError("effective_to must include timezone information.")
+
+        if effective_to <= effective_from:
+            raise ValidationError(
+                "Assignment end time must be later than its start time."
+            )
 
     try:
         with transaction.atomic():
-            # Lock the zone to coordinate with concurrent deactivation.
+            # Serialize assignment changes for this zone.
             locked_zone = Zone.objects.select_for_update().get(pk=zone.pk)
 
             if not locked_zone.is_active:
@@ -227,20 +271,19 @@ def assign_zone_leader(
                     "An inactive zone cannot receive new assignments."
                 )
 
-            if ZoneLeaderAssignment.objects.filter(
+            _validate_assignment_period(
                 zone=locked_zone,
                 user=user,
-                effective_to__isnull=True,
-            ).exists():
-                raise ValidationError(
-                    "This user already has an active assignment " "to this zone."
-                )
+                effective_from=effective_from,
+                effective_to=effective_to,
+            )
 
             assignment = ZoneLeaderAssignment.objects.create(
                 zone=locked_zone,
                 user=user,
                 assigned_by=actor,
                 effective_from=effective_from,
+                effective_to=effective_to,
             )
 
             AuditService.record_event(
@@ -253,7 +296,8 @@ def assign_zone_leader(
 
     except IntegrityError as exc:
         raise ValidationError(
-            "An active assignment already exists for this zone and user."
+            "An overlapping or duplicate assignment already exists "
+            "for this zone and user."
         ) from exc
 
     return assignment
@@ -265,7 +309,12 @@ def end_zone_leader_assignment(
     actor,
     effective_to=None,
 ):
-    """End an assignment while preserving its history."""
+    """
+    End an assignment while preserving its history.
+
+    The updated period must not overlap another assignment
+    for the same user and zone.
+    """
     _require_pastor(actor)
 
     if not isinstance(assignment, ZoneLeaderAssignment):
@@ -275,31 +324,50 @@ def end_zone_leader_assignment(
         effective_to = timezone.now()
 
     if not timezone.is_aware(effective_to):
-        raise ValidationError("effective_to must be a valid datetime.")
+        raise ValidationError("effective_to must include timezone information.")
 
-    with transaction.atomic():
-        assignment = ZoneLeaderAssignment.objects.select_for_update().get(
-            pk=assignment.pk
-        )
+    try:
+        with transaction.atomic():
+            # Use the same lock order as assignment creation.
+            locked_zone = Zone.objects.select_for_update().get(pk=assignment.zone_id)
 
-        if assignment.effective_to is not None:
-            raise ValidationError("This assignment has already ended.")
+            locked_assignment = ZoneLeaderAssignment.objects.select_for_update().get(
+                pk=assignment.pk
+            )
 
-        if effective_to < assignment.effective_from:
-            raise ValidationError("Assignment end time cannot precede its start time.")
+            if locked_assignment.effective_to is not None:
+                raise ValidationError("This assignment has already ended.")
 
-        before_data = _assignment_snapshot(assignment)
+            if effective_to <= locked_assignment.effective_from:
+                raise ValidationError(
+                    "Assignment end time must be later than its start time."
+                )
 
-        assignment.effective_to = effective_to
-        assignment.save(update_fields=["effective_to"])
+            before_data = _assignment_snapshot(locked_assignment)
 
-        AuditService.record_event(
-            actor=actor,
-            entity_type="ZoneLeaderAssignment",
-            entity_id=assignment.pk,
-            action=AuditLog.Action.UPDATE,
-            before_data=before_data,
-            after_data=_assignment_snapshot(assignment),
-        )
+            _validate_assignment_period(
+                zone=locked_zone,
+                user=locked_assignment.user,
+                effective_from=locked_assignment.effective_from,
+                effective_to=effective_to,
+                exclude_assignment_id=locked_assignment.pk,
+            )
 
-    return assignment
+            locked_assignment.effective_to = effective_to
+            locked_assignment.save(update_fields=["effective_to"])
+
+            AuditService.record_event(
+                actor=actor,
+                entity_type="ZoneLeaderAssignment",
+                entity_id=locked_assignment.pk,
+                action=AuditLog.Action.UPDATE,
+                before_data=before_data,
+                after_data=_assignment_snapshot(locked_assignment),
+            )
+
+    except IntegrityError as exc:
+        raise ValidationError(
+            "The updated assignment period conflicts with another assignment."
+        ) from exc
+
+    return locked_assignment
