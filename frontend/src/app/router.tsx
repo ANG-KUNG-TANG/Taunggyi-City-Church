@@ -10,6 +10,8 @@ import { LoginPage } from "@/pages/LoginPage";
 import { NotFoundPage } from "@/pages/NotfoundPage";
 import { PlaceholderPage } from "@/pages/PlaceholderPage";
 import { ROLE_ACCESS } from "@/permissions/roleAccess";
+import { MemberListPage } from "@/features/members/pages/MemberListPage";
+import { MemberDetailPage } from "@/features/members/pages/MemberDetailPage";
 
 export function AppRouter() {
   return (
@@ -45,15 +47,8 @@ export function AppRouter() {
             <Route
               element={<ProtectedRoute allowedRoles={ROLE_ACCESS.members} />}
             >
-              <Route
-                path="/members"
-                element={
-                  <PlaceholderPage
-                    title="Members"
-                    description="Manage church member information."
-                  />
-                }
-              />
+              <Route path="/members" element={<MemberListPage />} />
+              <Route path="/members/:id" element={<MemberDetailPage />} />
             </Route>
 
             <Route

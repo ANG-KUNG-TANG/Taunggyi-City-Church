@@ -5,4 +5,12 @@ export const API_ENDPOINTS = {
     refresh: "/auth/refresh/",
     logout: "/auth/logout/",
   },
+  members: {
+    list: "/members/",
+    detail: (id: string) => `/members/${id}/`,
+    transfer: (id: string) => `/members/${id}/transfer/`,
+  },
+  zones: {
+    list: "/zones/",
+  },
 } as const;
