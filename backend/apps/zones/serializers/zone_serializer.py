@@ -50,4 +50,29 @@ class ZoneLeaderAssignmentSerializer(serializers.ModelSerializer):
 
 class ZoneLeaderAssignmentCreateSerializer(serializers.Serializer):
     user_id = serializers.UUIDField()
+
     effective_from = serializers.DateTimeField(required=False)
+
+    effective_to = serializers.DateTimeField(
+        required=False,
+        allow_null=True,
+    )
+
+    def validate(self, attrs):
+        effective_from = attrs.get("effective_from")
+        effective_to = attrs.get("effective_to")
+
+        if (
+            effective_from is not None
+            and effective_to is not None
+            and effective_to <= effective_from
+        ):
+            raise serializers.ValidationError(
+                {
+                    "effective_to": (
+                        "Effective end date must be later than " "effective start date."
+                    )
+                }
+            )
+
+        return attrs
