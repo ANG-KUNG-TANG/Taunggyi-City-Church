@@ -10,6 +10,9 @@ from apps.attendance.views.session_view import (
     AttendanceSessionDetailView,
     AttendanceSessionListCreateView,
     AttendanceSessionOpenView,
+    AttendanceSessionRecordsView,
+    AttendanceSessionVisitorCountView,
+    AttendanceRecordCorrectionView,
 )
 
 urlpatterns = [
@@ -37,5 +40,20 @@ urlpatterns = [
         "reports/",
         AttendanceReportView.as_view(),
         name="attendance-report",
+    ),
+    path(
+        "sessions/<uuid:session_id>/records/",
+        AttendanceSessionRecordsView.as_view(),
+        name="attendance-session-records",
+    ),
+    path(
+        "sessions/<uuid:session_id>/visitor-counts/",
+        AttendanceSessionVisitorCountView.as_view(),
+        name="attendance-session-visitor-counts",
+    ),
+    path(
+        "records/<uuid:record_id>/",
+        AttendanceRecordCorrectionView.as_view(),
+        name="attendance-record-correction",
     ),
 ]

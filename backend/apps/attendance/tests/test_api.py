@@ -13,6 +13,8 @@ from apps.attendance.models.member_attendance import MemberAttendance
 from apps.attendance.services.attendance_service import AttendanceService
 from apps.members.models import Member
 from apps.zones.models.zones import Zone, ZoneLeaderAssignment
+from apps.attendance.models.visitor_count import VisitorCount
+from apps.audit.models.audit_log import AuditLog
 
 
 class AttendanceSessionAPITests(TestCase):
@@ -44,6 +46,121 @@ class AttendanceSessionAPITests(TestCase):
             email=email,
             password="test-password",
         )
+
+    def create_member(self, name, zone=None):
+        return Member.objects.create(
+            zone=zone or self.zone,
+            full_name=name,
+            created_by=self.pastor,
+        )
+
+    def test_zone_leader_can_bulk_record_attendance(self):
+        session = self.create_session(self.leader)
+        AttendanceService.open_session(
+            actor=self.leader,
+            session_id=session.id,
+        )
+
+        member_a = self.create_member("Member A")
+        member_b = self.create_member("Member B")
+
+        self.authenticate(self.leader)
+
+        response = self.client.post(
+            reverse(
+                "attendance-session-records",
+                kwargs={"session_id": session.id},
+            ),
+            {
+                "records": [
+                    {
+                        "member_id": str(member_a.id),
+                        "status": MemberAttendance.Status.PRESENT,
+                    },
+                    {
+                        "member_id": str(member_b.id),
+                        "status": MemberAttendance.Status.ABSENT,
+                    },
+                ]
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data), 2)
+        self.assertEqual(MemberAttendance.objects.filter(session=session).count(), 2)
+
+    def test_bulk_attendance_rejects_duplicate_members(self):
+        session = self.create_session(self.leader)
+        AttendanceService.open_session(
+            actor=self.leader,
+            session_id=session.id,
+        )
+
+        member = self.create_member("Member A")
+
+        self.authenticate(self.leader)
+
+        response = self.client.post(
+            reverse(
+                "attendance-session-records",
+                kwargs={"session_id": session.id},
+            ),
+            {
+                "records": [
+                    {
+                        "member_id": str(member.id),
+                        "status": MemberAttendance.Status.PRESENT,
+                    },
+                    {
+                        "member_id": str(member.id),
+                        "status": MemberAttendance.Status.ABSENT,
+                    },
+                ]
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(MemberAttendance.objects.filter(session=session).count(), 0)
+
+    def test_bulk_attendance_rolls_back_when_member_is_from_another_zone(self):
+        session = self.create_session(self.leader)
+        AttendanceService.open_session(
+            actor=self.leader,
+            session_id=session.id,
+        )
+
+        valid_member = self.create_member("Valid Member")
+        invalid_member = self.create_member(
+            "Other Zone Member",
+            zone=self.other_zone,
+        )
+
+        self.authenticate(self.leader)
+
+        response = self.client.post(
+            reverse(
+                "attendance-session-records",
+                kwargs={"session_id": session.id},
+            ),
+            {
+                "records": [
+                    {
+                        "member_id": str(valid_member.id),
+                        "status": MemberAttendance.Status.PRESENT,
+                    },
+                    {
+                        "member_id": str(invalid_member.id),
+                        "status": MemberAttendance.Status.PRESENT,
+                    },
+                ]
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(MemberAttendance.objects.filter(session=session).count(), 0)
 
     def assign_role(self, user, role):
         return UserRole.objects.create(
@@ -177,7 +294,7 @@ class AttendanceSessionAPITests(TestCase):
             format="json",
         )
 
-        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.status_code, 403)
         self.assertEqual(AttendanceSession.objects.count(), 0)
 
     def test_zone_leader_only_sees_assigned_zone_sessions(self):
@@ -446,3 +563,432 @@ class AttendanceSessionAPITests(TestCase):
         self.assertEqual(report["present_count"], 1)
         self.assertEqual(report["absent_count"], 1)
         self.assertEqual(report["visitor_count"], 7)
+
+    def test_zone_leader_can_record_visitor_count(self):
+        session = self.create_session(self.leader)
+
+        AttendanceService.open_session(
+            actor=self.leader,
+            session_id=session.id,
+        )
+
+        self.authenticate(self.leader)
+
+        response = self.client.post(
+            reverse(
+                "attendance-session-visitor-counts",
+                kwargs={"session_id": session.id},
+            ),
+            {"count": 25},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["count"], 25)
+        self.assertEqual(
+            VisitorCount.objects.filter(session=session).count(),
+            1,
+        )
+
+    def test_pastor_can_record_visitor_count(self):
+        session = self.create_session(self.pastor)
+
+        AttendanceService.open_session(
+            actor=self.pastor,
+            session_id=session.id,
+        )
+
+        self.authenticate(self.pastor)
+
+        response = self.client.post(
+            reverse(
+                "attendance-session-visitor-counts",
+                kwargs={"session_id": session.id},
+            ),
+            {"count": 12},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["count"], 12)
+
+    def test_recording_visitor_count_updates_existing_record(self):
+        session = self.create_session(self.leader)
+
+        AttendanceService.open_session(
+            actor=self.leader,
+            session_id=session.id,
+        )
+
+        self.authenticate(self.leader)
+
+        url = reverse(
+            "attendance-session-visitor-counts",
+            kwargs={"session_id": session.id},
+        )
+
+        first_response = self.client.post(
+            url,
+            {"count": 10},
+            format="json",
+        )
+
+        second_response = self.client.post(
+            url,
+            {"count": 18},
+            format="json",
+        )
+
+        self.assertEqual(first_response.status_code, 200)
+        self.assertEqual(second_response.status_code, 200)
+        self.assertEqual(second_response.data["count"], 18)
+
+        self.assertEqual(
+            VisitorCount.objects.filter(session=session).count(),
+            1,
+        )
+
+        record = VisitorCount.objects.get(session=session)
+        self.assertEqual(record.count, 18)
+
+    def test_visitor_count_rejects_negative_value(self):
+        session = self.create_session(self.leader)
+
+        AttendanceService.open_session(
+            actor=self.leader,
+            session_id=session.id,
+        )
+
+        self.authenticate(self.leader)
+
+        response = self.client.post(
+            reverse(
+                "attendance-session-visitor-counts",
+                kwargs={"session_id": session.id},
+            ),
+            {"count": -1},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(VisitorCount.objects.filter(session=session).exists())
+
+    def test_visitor_count_rejects_non_integer_value(self):
+        session = self.create_session(self.leader)
+
+        AttendanceService.open_session(
+            actor=self.leader,
+            session_id=session.id,
+        )
+
+        self.authenticate(self.leader)
+
+        response = self.client.post(
+            reverse(
+                "attendance-session-visitor-counts",
+                kwargs={"session_id": session.id},
+            ),
+            {"count": "invalid"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_zone_leader_cannot_record_visitor_count_for_other_zone(self):
+        session = self.create_session(
+            self.other_leader,
+            zone=self.other_zone,
+        )
+
+        AttendanceService.open_session(
+            actor=self.other_leader,
+            session_id=session.id,
+        )
+
+        self.authenticate(self.leader)
+
+        response = self.client.post(
+            reverse(
+                "attendance-session-visitor-counts",
+                kwargs={"session_id": session.id},
+            ),
+            {"count": 8},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(VisitorCount.objects.filter(session=session).exists())
+
+    def test_closed_session_rejects_visitor_count(self):
+        session = self.create_session(self.leader)
+
+        AttendanceService.open_session(
+            actor=self.leader,
+            session_id=session.id,
+        )
+
+        AttendanceService.close_session(
+            actor=self.leader,
+            session_id=session.id,
+        )
+
+        self.authenticate(self.leader)
+
+        response = self.client.post(
+            reverse(
+                "attendance-session-visitor-counts",
+                kwargs={"session_id": session.id},
+            ),
+            {"count": 8},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(VisitorCount.objects.filter(session=session).exists())
+
+    def test_pastor_can_correct_attendance_and_audit_is_recorded(self):
+        session = self.create_session(self.leader)
+
+        AttendanceService.open_session(
+            actor=self.leader,
+            session_id=session.id,
+        )
+
+        member = self.create_member("Correction Test Member")
+
+        record = AttendanceService.record_member_attendance(
+            actor=self.leader,
+            session_id=session.id,
+            member_id=member.id,
+            status=MemberAttendance.Status.PRESENT,
+        )
+
+        AttendanceService.close_session(
+            actor=self.leader,
+            session_id=session.id,
+        )
+
+        self.authenticate(self.pastor)
+
+        response = self.client.patch(
+            reverse(
+                "attendance-record-correction",
+                kwargs={"record_id": record.id},
+            ),
+            {
+                "status": MemberAttendance.Status.ABSENT,
+                "reason": "The original attendance entry was incorrect.",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.data["status"],
+            MemberAttendance.Status.ABSENT,
+        )
+
+        record.refresh_from_db()
+        self.assertEqual(record.status, MemberAttendance.Status.ABSENT)
+
+        audit_event = AuditLog.objects.get(
+            entity_type=AttendanceService.MEMBER_ATTENDANCE_ENTITY,
+            entity_id=record.id,
+            action=AuditLog.Action.CORRECT,
+        )
+
+        self.assertEqual(audit_event.actor, self.pastor)
+        self.assertEqual(
+            audit_event.before_data["status"],
+            MemberAttendance.Status.PRESENT,
+        )
+        self.assertEqual(
+            audit_event.after_data["status"],
+            MemberAttendance.Status.ABSENT,
+        )
+        self.assertEqual(
+            audit_event.after_data["correction_reason"],
+            "The original attendance entry was incorrect.",
+        )
+
+    def test_zone_leader_cannot_correct_attendance(self):
+        session = self.create_session(self.leader)
+
+        AttendanceService.open_session(
+            actor=self.leader,
+            session_id=session.id,
+        )
+
+        member = self.create_member("Protected Member")
+
+        record = AttendanceService.record_member_attendance(
+            actor=self.leader,
+            session_id=session.id,
+            member_id=member.id,
+            status=MemberAttendance.Status.PRESENT,
+        )
+
+        AttendanceService.close_session(
+            actor=self.leader,
+            session_id=session.id,
+        )
+
+        self.authenticate(self.leader)
+
+        response = self.client.patch(
+            reverse(
+                "attendance-record-correction",
+                kwargs={"record_id": record.id},
+            ),
+            {
+                "status": MemberAttendance.Status.ABSENT,
+                "reason": "Attempted correction.",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 403, response.data)
+        record.refresh_from_db()
+        self.assertEqual(record.status, MemberAttendance.Status.PRESENT)
+
+    def test_zone_leader_cannot_access_other_zone_attendance_record(self):
+        session = self.create_session(
+            self.other_leader,
+            zone=self.other_zone,
+        )
+
+        AttendanceService.open_session(
+            actor=self.other_leader,
+            session_id=session.id,
+        )
+
+        member = self.create_member(
+            "Other Zone Member",
+            zone=self.other_zone,
+        )
+
+        record = AttendanceService.record_member_attendance(
+            actor=self.other_leader,
+            session_id=session.id,
+            member_id=member.id,
+            status=MemberAttendance.Status.PRESENT,
+        )
+
+        AttendanceService.close_session(
+            actor=self.other_leader,
+            session_id=session.id,
+        )
+
+        self.authenticate(self.leader)
+
+        response = self.client.patch(
+            reverse(
+                "attendance-record-correction",
+                kwargs={"record_id": record.id},
+            ),
+            {
+                "status": MemberAttendance.Status.ABSENT,
+                "reason": "Attempted cross-zone correction.",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+        record.refresh_from_db()
+        self.assertEqual(record.status, MemberAttendance.Status.PRESENT)
+
+    def test_attendance_correction_requires_reason(self):
+        session = self.create_session(self.leader)
+
+        AttendanceService.open_session(
+            actor=self.leader,
+            session_id=session.id,
+        )
+
+        member = self.create_member("Reason Required Member")
+
+        record = AttendanceService.record_member_attendance(
+            actor=self.leader,
+            session_id=session.id,
+            member_id=member.id,
+            status=MemberAttendance.Status.PRESENT,
+        )
+
+        AttendanceService.close_session(
+            actor=self.leader,
+            session_id=session.id,
+        )
+
+        self.authenticate(self.pastor)
+
+        response = self.client.patch(
+            reverse(
+                "attendance-record-correction",
+                kwargs={"record_id": record.id},
+            ),
+            {
+                "status": MemberAttendance.Status.ABSENT,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+        record.refresh_from_db()
+        self.assertEqual(record.status, MemberAttendance.Status.PRESENT)
+
+    def test_open_session_rejects_attendance_correction(self):
+        session = self.create_session(self.leader)
+
+        AttendanceService.open_session(
+            actor=self.leader,
+            session_id=session.id,
+        )
+
+        member = self.create_member("Open Session Member")
+
+        record = AttendanceService.record_member_attendance(
+            actor=self.leader,
+            session_id=session.id,
+            member_id=member.id,
+            status=MemberAttendance.Status.PRESENT,
+        )
+
+        self.authenticate(self.pastor)
+
+        response = self.client.patch(
+            reverse(
+                "attendance-record-correction",
+                kwargs={"record_id": record.id},
+            ),
+            {
+                "status": MemberAttendance.Status.ABSENT,
+                "reason": "Correction attempted before closure.",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+        record.refresh_from_db()
+        self.assertEqual(record.status, MemberAttendance.Status.PRESENT)
+
+    def test_nonexistent_attendance_record_returns_404(self):
+        import uuid
+
+        self.authenticate(self.pastor)
+
+        response = self.client.patch(
+            reverse(
+                "attendance-record-correction",
+                kwargs={"record_id": uuid.uuid4()},
+            ),
+            {
+                "status": MemberAttendance.Status.ABSENT,
+                "reason": "Testing a nonexistent record.",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 404)

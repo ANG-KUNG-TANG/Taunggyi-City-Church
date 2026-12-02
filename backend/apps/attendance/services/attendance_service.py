@@ -12,7 +12,7 @@ Responsibilities:
 
 from uuid import UUID
 
-from django.core.exceptions import ValidationError
+from django.core.exceptions import ValidationError, PermissionDenied
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
@@ -89,7 +89,7 @@ class AttendanceService:
             actor,
             PASTOR_ROLE,
         ):
-            raise ValidationError("Only an active Pastor can perform this operation.")
+            raise PermissionDenied("Only an active Pastor can perform this operation.")
 
     @staticmethod
     def _require_zone_access(*, zone, actor):
@@ -631,6 +631,48 @@ class AttendanceService:
         )
 
         return session
+
+    @staticmethod
+    @transaction.atomic
+    def bulk_record_member_attendance(
+        *,
+        actor,
+        session_id,
+        records,
+        correlation_id=None,
+    ):
+        """Record multiple members' attendance atomically."""
+
+        if not isinstance(records, (list, tuple)) or not records:
+            raise ValidationError("At least one attendance record is required.")
+
+        member_ids = [
+            AttendanceService._validate_uuid(
+                item.get("member_id"),
+                "Member ID",
+            )
+            for item in records
+        ]
+
+        if len(member_ids) != len(set(member_ids)):
+            raise ValidationError(
+                "A member may appear only once in an attendance batch."
+            )
+
+        results = []
+
+        for item, member_id in zip(records, member_ids):
+            results.append(
+                AttendanceService.record_member_attendance(
+                    actor=actor,
+                    session_id=session_id,
+                    member_id=member_id,
+                    status=item.get("status"),
+                    correlation_id=correlation_id,
+                )
+            )
+
+        return results
 
     # ---------------------------------------------------------
     # Member attendance

@@ -1,6 +1,6 @@
 from datetime import date, time
 
-from django.core.exceptions import ValidationError
+from django.core.exceptions import ValidationError, PermissionDenied
 from django.test import TestCase
 from django.utils import timezone
 
@@ -172,7 +172,7 @@ class AttendanceServiceTests(TestCase):
         self.assertEqual(AttendanceSession.objects.count(), 0)
 
     def test_church_wide_session_requires_pastor(self):
-        with self.assertRaises(ValidationError):
+        with self.assertRaises(PermissionDenied):
             AttendanceService.create_session(
                 actor=self.leader,
                 date=date.today(),
@@ -542,7 +542,7 @@ class AttendanceServiceTests(TestCase):
             actor=self.leader,
         )
 
-        with self.assertRaises(ValidationError):
+        with self.assertRaises(PermissionDenied):
             AttendanceService.correct_member_attendance(
                 actor=self.leader,
                 session_id=session.id,
@@ -621,3 +621,89 @@ class AttendanceServiceTests(TestCase):
             audit.after_data["correction_reason"],
             "Two visitors were omitted.",
         )
+
+    def test_bulk_record_member_attendance_creates_records(self):
+        second_member = Member.objects.create(
+            zone=self.zone,
+            full_name="Second Test Member",
+            created_by=self.pastor,
+        )
+
+        session = self.create_session(actor=self.leader)
+        self.open_session(session=session, actor=self.leader)
+
+        records = AttendanceService.bulk_record_member_attendance(
+            actor=self.leader,
+            session_id=session.id,
+            records=[
+                {
+                    "member_id": self.member.id,
+                    "status": MemberAttendance.Status.PRESENT,
+                },
+                {
+                    "member_id": second_member.id,
+                    "status": MemberAttendance.Status.ABSENT,
+                },
+            ],
+        )
+
+        self.assertEqual(len(records), 2)
+        self.assertEqual(MemberAttendance.objects.filter(session=session).count(), 2)
+
+        self.assertEqual(
+            AuditLog.objects.filter(
+                entity_type="MemberAttendance",
+                action=AuditLog.Action.CREATE,
+            ).count(),
+            2,
+        )
+
+    def test_bulk_record_member_attendance_rolls_back_on_invalid_member(self):
+        session = self.create_session(actor=self.leader)
+        self.open_session(session=session, actor=self.leader)
+
+        with self.assertRaises(ValidationError):
+            AttendanceService.bulk_record_member_attendance(
+                actor=self.leader,
+                session_id=session.id,
+                records=[
+                    {
+                        "member_id": self.member.id,
+                        "status": MemberAttendance.Status.PRESENT,
+                    },
+                    {
+                        "member_id": self.other_member.id,
+                        "status": MemberAttendance.Status.PRESENT,
+                    },
+                ],
+            )
+
+        self.assertEqual(MemberAttendance.objects.count(), 0)
+        self.assertEqual(
+            AuditLog.objects.filter(
+                entity_type="MemberAttendance",
+            ).count(),
+            0,
+        )
+
+    def test_bulk_record_member_attendance_rejects_duplicate_members(self):
+        session = self.create_session(actor=self.leader)
+        self.open_session(session=session, actor=self.leader)
+
+        with self.assertRaises(ValidationError):
+            AttendanceService.bulk_record_member_attendance(
+                actor=self.leader,
+                session_id=session.id,
+                records=[
+                    {
+                        "member_id": self.member.id,
+                        "status": MemberAttendance.Status.PRESENT,
+                    },
+                    {
+                        "member_id": self.member.id,
+                        "status": MemberAttendance.Status.ABSENT,
+                    },
+                ],
+            )
+
+        self.assertEqual(MemberAttendance.objects.count(), 0)
