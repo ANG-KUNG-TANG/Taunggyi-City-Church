@@ -14,13 +14,23 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.activities.models.activity import Activity
-from apps.attendance.models.attendance_session import AttendanceSession
 from apps.attendance.permissions.attendance_permissions import IsAttendanceActor
 from apps.attendance.selectors.session_selector import AttendanceSessionSelector
+from apps.attendance.models.member_attendance import MemberAttendance
+from apps.attendance.selectors.attendance_selector import AttendanceSelector
+from apps.attendance.serializers.attendance_serializer import (
+    AttendanceCorrectionSerializer,
+    MemberAttendanceBulkSerializer,
+    MemberAttendanceSerializer,
+)
 from apps.attendance.serializers.session_serializers import (
     AttendanceSessionCreateSerializer,
     AttendanceSessionSerializer,
     AttendanceSessionUpdateSerializer,
+)
+from apps.attendance.serializers.visitor_count_serializer import (
+    VisitorCountInputSerializer,
+    VisitorCountSerializer,
 )
 from apps.attendance.services.attendance_service import AttendanceService
 from apps.zones.models.zones import Zone
@@ -249,5 +259,131 @@ class AttendanceSessionCloseView(APIView):
 
         return Response(
             AttendanceSessionSerializer(session).data,
+            status=status.HTTP_200_OK,
+        )
+
+
+class AttendanceSessionRecordsView(APIView):
+    """Bulk record or update attendance for an accessible session."""
+
+    permission_classes = [IsAttendanceActor]
+
+    def post(self, request, session_id):
+        session = _get_accessible_session(
+            request.user,
+            session_id,
+        )
+
+        serializer = MemberAttendanceBulkSerializer(
+            data=request.data,
+        )
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            records = AttendanceService.bulk_record_member_attendance(
+                actor=request.user,
+                session_id=session.id,
+                records=serializer.validated_data["records"],
+                correlation_id=_correlation_id(request),
+            )
+        except (
+            DjangoValidationError,
+            DjangoPermissionDenied,
+            PermissionError,
+        ) as exc:
+            _raise_service_error(exc)
+
+        return Response(
+            MemberAttendanceSerializer(records, many=True).data,
+            status=status.HTTP_200_OK,
+        )
+
+
+class AttendanceSessionVisitorCountView(APIView):
+    """Record or update the aggregate visitor count for a session."""
+
+    permission_classes = [IsAttendanceActor]
+
+    def post(self, request, session_id):
+        session = _get_accessible_session(
+            request.user,
+            session_id,
+        )
+
+        serializer = VisitorCountInputSerializer(
+            data=request.data,
+        )
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            visitor_count = AttendanceService.record_visitor_count(
+                actor=request.user,
+                session_id=session.id,
+                count=serializer.validated_data["count"],
+                correlation_id=_correlation_id(request),
+            )
+        except (
+            DjangoValidationError,
+            DjangoPermissionDenied,
+            PermissionError,
+        ) as exc:
+            _raise_service_error(exc)
+
+        return Response(
+            VisitorCountSerializer(visitor_count).data,
+            status=status.HTTP_200_OK,
+        )
+
+
+class AttendanceRecordCorrectionView(APIView):
+    """Correct an existing attendance record."""
+
+    permission_classes = [IsAttendanceActor]
+
+    def patch(self, request, record_id):
+        serializer = AttendanceCorrectionSerializer(
+            data=request.data,
+        )
+        serializer.is_valid(raise_exception=True)
+
+        session_id = (
+            MemberAttendance.objects.filter(pk=record_id)
+            .values_list("session_id", flat=True)
+            .first()
+        )
+
+        if session_id is None:
+            raise NotFound("Attendance record not found.")
+
+        record = (
+            AttendanceSelector.get_member_records_for_session(
+                user=request.user,
+                session_id=session_id,
+            )
+            .filter(pk=record_id)
+            .first()
+        )
+
+        if record is None:
+            raise NotFound("Attendance record not found.")
+
+        try:
+            corrected = AttendanceService.correct_member_attendance(
+                actor=request.user,
+                session_id=record.session_id,
+                member_id=record.member_id,
+                status=serializer.validated_data["status"],
+                reason=serializer.validated_data["reason"],
+                correlation_id=_correlation_id(request),
+            )
+        except (
+            DjangoValidationError,
+            DjangoPermissionDenied,
+            PermissionError,
+        ) as exc:
+            _raise_service_error(exc)
+
+        return Response(
+            MemberAttendanceSerializer(corrected).data,
             status=status.HTTP_200_OK,
         )
