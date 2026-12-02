@@ -1,4 +1,5 @@
 from django.test import TestCase
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.accounts.models.role import Role
@@ -303,3 +304,63 @@ class ZoneAPITests(TestCase):
         response = self.client.get(ZONE_URL)
 
         self.assertIn(response.status_code, [401, 403])
+
+    def test_pastor_can_list_eligible_zone_leaders(self):
+        self.authenticate(self.pastor)
+
+        response = self.client.get("/api/v1/zone-leaders/eligible/")
+
+        self.assertEqual(response.status_code, 200)
+
+        returned_ids = {item["id"] for item in response.data}
+
+        self.assertIn(str(self.leader.id), returned_ids)
+        self.assertIn(str(self.other_leader.id), returned_ids)
+        self.assertNotIn(str(self.member.id), returned_ids)
+
+    def test_eligible_zone_leader_list_excludes_inactive_users(self):
+        inactive_leader = User.objects.create_user(
+            email="inactive-leader@example.com",
+            password="test-password",
+            is_active=False,
+        )
+
+        UserRole.objects.create(
+            user=inactive_leader,
+            role=self.leader_role,
+        )
+
+        self.authenticate(self.pastor)
+
+        response = self.client.get("/api/v1/zone-leaders/eligible/")
+
+        returned_ids = {item["id"] for item in response.data}
+
+        self.assertNotIn(str(inactive_leader.id), returned_ids)
+
+    def test_eligible_zone_leader_list_excludes_revoked_roles(self):
+        revoked_leader = User.objects.create_user(
+            email="revoked-leader@example.com",
+            password="test-password",
+        )
+
+        UserRole.objects.create(
+            user=revoked_leader,
+            role=self.leader_role,
+            revoked_at=timezone.now(),
+        )
+
+        self.authenticate(self.pastor)
+
+        response = self.client.get("/api/v1/zone-leaders/eligible/")
+
+        returned_ids = {item["id"] for item in response.data}
+
+        self.assertNotIn(str(revoked_leader.id), returned_ids)
+
+    def test_zone_leader_cannot_list_eligible_zone_leaders(self):
+        self.authenticate(self.leader)
+
+        response = self.client.get("/api/v1/zone-leaders/eligible/")
+
+        self.assertEqual(response.status_code, 403)

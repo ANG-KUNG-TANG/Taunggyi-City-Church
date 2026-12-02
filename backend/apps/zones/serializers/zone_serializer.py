@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from apps.zones.models.zones import Zone, ZoneLeaderAssignment
+from apps.accounts.models.users import User
 
 
 class ZoneSerializer(serializers.ModelSerializer):
@@ -76,3 +77,15 @@ class ZoneLeaderAssignmentCreateSerializer(serializers.Serializer):
             )
 
         return attrs
+
+
+class EligibleZoneLeaderSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = [
+            "id",
+            "email",
+            "first_name",
+            "last_name",
+        ]
+        read_only_fields = fields
