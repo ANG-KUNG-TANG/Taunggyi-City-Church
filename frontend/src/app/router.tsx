@@ -12,6 +12,7 @@ import { PlaceholderPage } from "@/pages/PlaceholderPage";
 import { ROLE_ACCESS } from "@/permissions/roleAccess";
 import { MemberListPage } from "@/features/members/pages/MemberListPage";
 import { MemberDetailPage } from "@/features/members/pages/MemberDetailPage";
+import { ZoneListPage } from "@/features/zones/pages/ZoneListPage";
 
 export function AppRouter() {
   return (
@@ -68,15 +69,7 @@ export function AppRouter() {
             <Route
               element={<ProtectedRoute allowedRoles={ROLE_ACCESS.zones} />}
             >
-              <Route
-                path="/zones"
-                element={
-                  <PlaceholderPage
-                    title="Zones"
-                    description="Manage church zones."
-                  />
-                }
-              />
+              <Route path="/zones" element={<ZoneListPage />} />
             </Route>
 
             <Route

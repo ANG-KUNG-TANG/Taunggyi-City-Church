@@ -12,5 +12,13 @@ export const API_ENDPOINTS = {
   },
   zones: {
     list: "/zones/",
+    detail: (id: string) => `/zones/${id}/`,
+    deactivate: (id: string) => `/zones/${id}/deactivate/`,
+    leaders: (zoneId: string) => `/zones/${zoneId}/leaders/`,
+    endLeaderAssignment: (zoneId: string, assignmentId: string) =>
+      `/zones/${zoneId}/leaders/${assignmentId}/end/`,
+  },
+  zoneLeaders: {
+    eligible: "/zone-leaders/eligible/",
   },
 } as const;

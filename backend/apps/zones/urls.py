@@ -6,6 +6,7 @@ from apps.zones.views.zones_view import (
     ZoneLeaderAssignmentEndView,
     ZoneLeaderAssignmentListCreateView,
     ZoneListCreateView,
+    EligibleZoneLeaderListView,
 )
 
 app_name = "zones"
@@ -35,5 +36,10 @@ urlpatterns = [
         "zones/<uuid:zone_id>/leaders/<uuid:assignment_id>/end/",
         ZoneLeaderAssignmentEndView.as_view(),
         name="zone-leader-end",
+    ),
+    path(
+        "zone-leaders/eligible/",
+        EligibleZoneLeaderListView.as_view(),
+        name="eligible-zone-leader-list",
     ),
 ]

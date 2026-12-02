@@ -26,6 +26,8 @@ from apps.zones.services.zone_service import (
     end_zone_leader_assignment,
     update_zone,
 )
+from apps.accounts.models.users import User
+from apps.zones.serializers.zone_serializer import EligibleZoneLeaderSerializer
 
 
 def get_accessible_zones(user):
@@ -294,3 +296,25 @@ class ZoneLeaderAssignmentEndView(APIView):
             service_error_response(exc)
 
         return Response(ZoneLeaderAssignmentSerializer(assignment).data)
+
+
+class EligibleZoneLeaderListView(APIView):
+    permission_classes = [IsPastor]
+
+    def get(self, request):
+        leaders = (
+            User.objects.filter(
+                is_active=True,
+                role_assignments__role__code="ZONE_LEADER",
+                role_assignments__revoked_at__isnull=True,
+            )
+            .distinct()
+            .order_by("email")
+        )
+
+        serializer = EligibleZoneLeaderSerializer(
+            leaders,
+            many=True,
+        )
+
+        return Response(serializer.data)
