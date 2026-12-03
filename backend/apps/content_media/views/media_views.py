@@ -215,8 +215,10 @@ class MediaFileView(APIView):
         )
 
         response["Cache-Control"] = "private, no-store"
+        is_image = media.mime_type.startswith("image/")
+
         response["Content-Disposition"] = content_disposition_header(
-            True,
+            not is_image,
             media.original_filename,
         )
         response["X-Content-Type-Options"] = "nosniff"

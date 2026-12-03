@@ -1,0 +1,146 @@
+import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { PublicActivitiesPage } from "@/features/activities/pages/PublicActivitiesPage";
+
+const mocks = vi.hoisted(() => ({
+  usePublicActivities: vi.fn(),
+  refetch: vi.fn(),
+}));
+
+const activities = [
+  {
+    id: "activity-1",
+    title: "Sunday Worship Service",
+    body: "Join us for our weekly worship service.",
+    status: "PUBLISHED",
+    published_by: "pastor-1",
+    published_at: "2026-12-01T08:00:00Z",
+    media: [
+      {
+        id: "media-1",
+        mime_type: "application/pdf",
+        original_filename: "programme.pdf",
+        file_url: "/media/programme.pdf",
+      },
+      {
+        id: "media-2",
+        mime_type: "image/jpeg",
+        original_filename: "worship.jpg",
+        file_url: "/media/worship.jpg",
+      },
+    ],
+    created_at: "2026-11-28T08:00:00Z",
+    updated_at: "2026-12-01T08:00:00Z",
+  },
+];
+
+vi.mock("@/features/activities/hooks/useActivities", () => ({
+  usePublicActivities: mocks.usePublicActivities,
+}));
+
+function renderPage() {
+  return render(
+    <MemoryRouter>
+      <PublicActivitiesPage />
+    </MemoryRouter>,
+  );
+}
+
+describe("PublicActivitiesPage", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+
+    mocks.usePublicActivities.mockReturnValue({
+      data: activities,
+      isLoading: false,
+      isError: false,
+      error: null,
+      refetch: mocks.refetch,
+    });
+  });
+
+  it("renders published activities", () => {
+    renderPage();
+
+    expect(
+      screen.getByRole("heading", { name: "Church Activities" }),
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByRole("heading", { name: "Published Activities" }),
+    ).toBeInTheDocument();
+
+    expect(screen.getByText("Sunday Worship Service")).toBeInTheDocument();
+    expect(
+      screen.getByText("Join us for our weekly worship service."),
+    ).toBeInTheDocument();
+  });
+
+  it("links to the activity detail page", () => {
+    renderPage();
+
+    expect(screen.getByRole("link", { name: "Read more" })).toHaveAttribute(
+      "href",
+      "/public/activities/activity-1",
+    );
+  });
+
+  it("uses the first image attachment rather than a preceding PDF", () => {
+    renderPage();
+
+    const image = screen.getByRole("img", { name: "worship.jpg" });
+
+    expect(image).toHaveAttribute("src", "/media/worship.jpg");
+  });
+
+  it("shows the loading state", () => {
+    mocks.usePublicActivities.mockReturnValue({
+      data: undefined,
+      isLoading: true,
+      isError: false,
+      error: null,
+      refetch: mocks.refetch,
+    });
+
+    renderPage();
+
+    expect(screen.getByText("Loading activities")).toBeInTheDocument();
+  });
+
+  it("shows an error and allows retrying", async () => {
+    const { userEvent } = await import("@testing-library/user-event");
+    const user = userEvent.setup();
+
+    mocks.usePublicActivities.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: true,
+      error: new Error("Network unavailable"),
+      refetch: mocks.refetch,
+    });
+
+    renderPage();
+
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /try again/i }));
+
+    expect(mocks.refetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows an empty state when no activities are published", () => {
+    mocks.usePublicActivities.mockReturnValue({
+      data: [],
+      isLoading: false,
+      isError: false,
+      error: null,
+      refetch: mocks.refetch,
+    });
+
+    renderPage();
+
+    expect(screen.getByText("No activities published yet")).toBeInTheDocument();
+  });
+});

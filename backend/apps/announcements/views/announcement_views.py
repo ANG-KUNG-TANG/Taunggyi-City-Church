@@ -13,6 +13,7 @@ from rest_framework.views import APIView
 
 from apps.announcements.permissions.announcement_permissions import (
     IsAnnouncementManager,
+    IsPublicOrAnnouncementManager,
 )
 from apps.announcements.selectors.announcement_selectors import (
     AnnouncementSelector,
@@ -24,6 +25,7 @@ from apps.announcements.services.announcement_service import (
     AnnouncementService,
 )
 from apps.finance.views.utils import get_correlation_id
+from apps.announcements.models.announcement import Announcement
 
 
 class AnnouncementPagination(PageNumberPagination):
@@ -89,9 +91,21 @@ class AnnouncementManagementListView(APIView):
 
 
 class AnnouncementCreateView(APIView):
-    """Create a draft announcement."""
+    """List published announcements and create draft announcements."""
 
-    permission_classes = [IsAnnouncementManager]
+    permission_classes = [IsPublicOrAnnouncementManager]
+
+    def get(self, request):
+        announcements = AnnouncementSelector.get_published_announcements()
+        paginator = AnnouncementPagination()
+        page = paginator.paginate_queryset(
+            announcements,
+            request,
+            view=self,
+        )
+        serializer = AnnouncementSerializer(page, many=True)
+
+        return paginator.get_paginated_response(serializer.data)
 
     def post(self, request):
         serializer = AnnouncementSerializer(data=request.data)
@@ -222,6 +236,3 @@ class AnnouncementArchiveView(APIView):
             AnnouncementSerializer(announcement).data,
             status=status.HTTP_200_OK,
         )
-
-
-from apps.announcements.models.announcement import Announcement

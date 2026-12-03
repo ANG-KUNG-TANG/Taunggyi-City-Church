@@ -21,4 +21,28 @@ export const API_ENDPOINTS = {
   zoneLeaders: {
     eligible: "/zone-leaders/eligible/",
   },
+  activities: {
+    publicList: "/public/activities/",
+    publicDetail: (id: string) => `/public/activities/${id}/`,
+    managementList: "/activities/manage/",
+    create: "/activities/manage/create/",
+    detail: (id: string) => `/activities/manage/${id}/`,
+    publish: (id: string) => `/activities/manage/${id}/publish/`,
+    archive: (id: string) => `/activities/manage/${id}/archive/`,
+    media: (id: string) => `/activities/manage/${id}/media/`,
+  },
+  announcements: {
+    publicList: "/public/announcements/",
+    publicDetail: (id: string) => `/public/announcements/${id}/`,
+    managementList: "/announcements/manage/",
+    create: "/announcements/manage/create/",
+    detail: (id: string) => `/announcements/manage/${id}/`,
+    publish: (id: string) => `/announcements/manage/${id}/publish/`,
+    archive: (id: string) => `/announcements/manage/${id}/archive/`,
+    media: (id: string) => `/announcements/manage/${id}/media/`,
+  },
+  media: {
+    delete: (id: string) => `/media/manage/${id}/`,
+    file: (id: string) => `/media/${id}/file/`,
+  },
 } as const;

@@ -11,17 +11,30 @@ from apps.announcements.views.announcement_views import (
     AnnouncementManagementListView,
     AnnouncementPublishView,
     PublicAnnouncementDetailView,
-    PublicAnnouncementListView,
 )
-from apps.content_media.views.media_views import AnnouncementMediaListUploadView
+from apps.content_media.views.media_views import (
+    AnnouncementMediaListUploadView,
+)
 
 urlpatterns = [
-    path("", PublicAnnouncementListView.as_view(), name="public-announcement-list"),
+    # Public announcement collection and legacy detail endpoint
+    path(
+        "",
+        AnnouncementCreateView.as_view(),
+        name="announcement-collection",
+    ),
     path(
         "public/<uuid:announcement_id>/",
         PublicAnnouncementDetailView.as_view(),
-        name="public-announcement-detail",
+        name="announcement-legacy-public-detail",
     ),
+    # Canonical announcement publishing endpoint
+    path(
+        "<uuid:announcement_id>/publish/",
+        AnnouncementPublishView.as_view(),
+        name="announcement-publish-canonical",
+    ),
+    # Announcement management endpoints
     path(
         "manage/",
         AnnouncementManagementListView.as_view(),

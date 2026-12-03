@@ -67,6 +67,10 @@ class TestActivityPublicationAPI(ActivityAPITestCase):
 
         self.public_url = "/api/v1/activities/"
         self.publish_url = f"/api/v1/activities/manage/{self.activity.id}/publish/"
+        self.management_url = "/api/v1/activities/manage/"
+        self.create_url = "/api/v1/activities/manage/create/"
+        self.canonical_public_url = "/api/v1/public/activities/"
+        self.canonical_detail_url = f"/api/v1/public/activities/{self.activity.id}/"
 
     def test_draft_activity_is_not_publicly_visible(self):
         response = self.client.get(self.public_url)
@@ -246,3 +250,35 @@ class TestActivityPublicationAPI(ActivityAPITestCase):
         activity_ids = [str(item["id"]) for item in response.data]
 
         self.assertNotIn(str(self.activity.id), activity_ids)
+
+    def test_canonical_public_list_excludes_draft_activity(self):
+        response = self.client.get(self.canonical_public_url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(
+            any(item["id"] == str(self.activity.id) for item in response.data)
+        )
+
+    def test_canonical_public_detail_returns_404_for_draft(self):
+        response = self.client.get(self.canonical_detail_url)
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_unauthenticated_user_cannot_access_management_list(self):
+        response = self.client.get(self.management_url)
+
+        self.assertEqual(response.status_code, 401)
+
+    def test_zone_leader_cannot_create_activity(self):
+        self.client.force_authenticate(user=self.zone_leader)
+
+        response = self.client.post(
+            self.create_url,
+            {
+                "title": "Unauthorised Activity",
+                "body": "This activity should not be created.",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 403)
