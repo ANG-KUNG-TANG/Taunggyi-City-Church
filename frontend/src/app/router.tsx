@@ -13,14 +13,34 @@ import { ROLE_ACCESS } from "@/permissions/roleAccess";
 import { MemberListPage } from "@/features/members/pages/MemberListPage";
 import { MemberDetailPage } from "@/features/members/pages/MemberDetailPage";
 import { ZoneListPage } from "@/features/zones/pages/ZoneListPage";
+import { ActivityManagementPage } from "@/features/activities/pages/ActivityManagementPage";
+import { AnnouncementManagementPage } from "@/features/announcements/pages/AnnouncementManagementPage";
+import { PublicActivitiesPage } from "@/features/activities/pages/PublicActivitiesPage";
+import { PublicActivityDetailPage } from "@/features/activities/pages/PublicActivityDetailPage";
+import { PublicAnnouncementsPage } from "@/features/announcements/pages/PublicAnnouncementsPage";
+import { PublicAnnouncementDetailPage } from "@/features/announcements/pages/PublicAnnouncementDetailPage";
 
 export function AppRouter() {
   return (
     <BrowserRouter>
       <Routes>
         {/* Public church website */}
+        {/* Public church website */}
         <Route element={<PublicLayout />}>
           <Route path="/" element={<HomePage />} />
+          <Route path="/public/activities" element={<PublicActivitiesPage />} />
+          <Route
+            path="/public/activities/:id"
+            element={<PublicActivityDetailPage />}
+          />
+          <Route
+            path="/public/announcements"
+            element={<PublicAnnouncementsPage />}
+          />
+          <Route
+            path="/public/announcements/:id"
+            element={<PublicAnnouncementDetailPage />}
+          />
         </Route>
 
         {/* Authentication */}
@@ -72,6 +92,22 @@ export function AppRouter() {
               <Route path="/zones" element={<ZoneListPage />} />
             </Route>
 
+            <Route
+              element={<ProtectedRoute allowedRoles={ROLE_ACCESS.activities} />}
+            >
+              <Route path="/activities" element={<ActivityManagementPage />} />
+            </Route>
+
+            <Route
+              element={
+                <ProtectedRoute allowedRoles={ROLE_ACCESS.announcements} />
+              }
+            >
+              <Route
+                path="/announcements"
+                element={<AnnouncementManagementPage />}
+              />
+            </Route>
             <Route
               element={<ProtectedRoute allowedRoles={ROLE_ACCESS.finance} />}
             >

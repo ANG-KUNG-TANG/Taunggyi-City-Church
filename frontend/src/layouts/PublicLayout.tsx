@@ -7,7 +7,9 @@ const navigation = [
   { label: "About Us", href: "/#about" },
   { label: "Ministries", href: "/#ministries" },
   { label: "Events", href: "/#events" },
+  { label: "Activities", href: "/public/activities" },
   { label: "Contact", href: "/#contact" },
+  { label: "Announcements", href: "/public/announcements" },
 ];
 
 export function PublicLayout() {

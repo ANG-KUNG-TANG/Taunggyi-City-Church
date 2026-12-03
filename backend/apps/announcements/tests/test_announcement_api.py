@@ -47,6 +47,13 @@ class AnnouncementAPITestCase(TestCase):
         self.archive_url = (
             f"/api/v1/announcements/manage/{self.announcement.id}/archive/"
         )
+        self.canonical_public_url = "/api/v1/public/announcements/"
+        self.canonical_publish_url = (
+            f"/api/v1/announcements/{self.announcement.id}/publish/"
+        )
+        self.canonical_detail_url = (
+            f"/api/v1/public/announcements/{self.announcement.id}/"
+        )
 
     def create_user_with_role(self, *, email, role_code, role_name):
         """Create a staff user and assign the requested role."""
@@ -279,3 +286,40 @@ class TestAnnouncementPublicationAPI(AnnouncementAPITestCase):
         )
 
         self.assertEqual(response.status_code, 400)
+
+    def test_canonical_publish_and_public_endpoints(self):
+        self.client.force_authenticate(user=self.pastor)
+
+        publish_response = self.client.post(
+            self.canonical_publish_url,
+            format="json",
+        )
+
+        self.assertEqual(publish_response.status_code, 200)
+
+        self.client.force_authenticate(user=None)
+
+        list_response = self.client.get(self.canonical_public_url)
+        self.assertEqual(list_response.status_code, 200)
+
+        announcement_ids = [item["id"] for item in list_response.data["results"]]
+        self.assertIn(str(self.announcement.id), announcement_ids)
+
+        detail_response = self.client.get(self.canonical_detail_url)
+        self.assertEqual(detail_response.status_code, 200)
+        self.assertEqual(
+            detail_response.data["id"],
+            str(self.announcement.id),
+        )
+
+    def test_canonical_public_endpoints_hide_draft_announcement(self):
+        list_response = self.client.get(self.canonical_public_url)
+
+        self.assertEqual(list_response.status_code, 200)
+
+        announcement_ids = [item["id"] for item in list_response.data["results"]]
+        self.assertNotIn(str(self.announcement.id), announcement_ids)
+
+        detail_response = self.client.get(self.canonical_detail_url)
+
+        self.assertEqual(detail_response.status_code, 404)

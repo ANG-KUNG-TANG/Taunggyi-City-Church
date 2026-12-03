@@ -29,6 +29,16 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
     allowedRoles: ROLE_ACCESS.zones,
   },
   {
+    label: "Activities",
+    path: "/activities",
+    allowedRoles: ROLE_ACCESS.activities,
+  },
+  {
+    label: "Announcements",
+    path: "/announcements",
+    allowedRoles: ROLE_ACCESS.announcements,
+  },
+  {
     label: "Finance",
     path: "/finance",
     allowedRoles: ROLE_ACCESS.finance,

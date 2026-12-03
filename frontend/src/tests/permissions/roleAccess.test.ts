@@ -82,12 +82,14 @@ describe("Role access matrix", () => {
 });
 
 describe("Navigation permissions", () => {
-  it("defines navigation for all six management areas", () => {
+  it("defines navigation for all eight management areas", () => {
     expect(NAVIGATION_ITEMS.map((item) => item.path)).toEqual([
       "/dashboard",
       "/members",
       "/attendance",
       "/zones",
+      "/activities",
+      "/announcements",
       "/finance",
       "/administration",
     ]);
@@ -100,5 +102,22 @@ describe("Navigation permissions", () => {
 
     expect(membersItem).toBeDefined();
     expect(hasRole(administrator, membersItem!.allowedRoles)).toBe(false);
+  });
+
+  it("restricts activities and announcements to Pastors and Administrators", () => {
+    expect(ROLE_ACCESS.activities).toEqual([
+      ROLE_CODES.PASTOR,
+      ROLE_CODES.ADMINISTRATOR,
+    ]);
+
+    expect(ROLE_ACCESS.announcements).toEqual([
+      ROLE_CODES.PASTOR,
+      ROLE_CODES.ADMINISTRATOR,
+    ]);
+
+    expect(hasRole(zoneLeader, ROLE_ACCESS.activities)).toBe(false);
+    expect(hasRole(zoneLeader, ROLE_ACCESS.announcements)).toBe(false);
+    expect(hasRole(pastor, ROLE_ACCESS.activities)).toBe(true);
+    expect(hasRole(administrator, ROLE_ACCESS.announcements)).toBe(true);
   });
 });

@@ -11,16 +11,20 @@ from apps.activities.views.activities_view import (
     ActivityManagementListView,
     ActivityPublishView,
     PublicActivityDetailView,
-    PublicActivityListView,
 )
 from apps.content_media.views.media_views import ActivityMediaListUploadView
 
 urlpatterns = [
-    path("", PublicActivityListView.as_view(), name="activity-public-list"),
+    path("", ActivityCreateView.as_view(), name="activity-public-list"),
     path(
         "public/<uuid:activity_id>/",
         PublicActivityDetailView.as_view(),
         name="activity-public-detail",
+    ),
+    path(
+        "<uuid:activity_id>/publish/",
+        ActivityPublishView.as_view(),
+        name="activity-publish-canonical",
     ),
     path(
         "manage/",

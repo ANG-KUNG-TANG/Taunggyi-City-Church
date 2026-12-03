@@ -135,13 +135,16 @@ class ActivityService:
         ActivityService._require_activity_manager(actor)
         activity = Activity.objects.select_for_update().get(id=activity_id)
 
+        if activity.status == Activity.Status.ARCHIVED:
+            raise ValidationError("Archived activities cannot be published.")
+
+        if activity.status == Activity.Status.PUBLISHED:
+            raise ValidationError("This activity is already published.")
+
         ActivityService._validate_content(
             title=activity.title,
             body=activity.body,
         )
-
-        if activity.status == Activity.Status.ARCHIVED:
-            raise ValidationError("Archived activities cannot be published.")
 
         before_data = ActivityService._snapshot(activity)
 
@@ -178,6 +181,9 @@ class ActivityService:
         activity = Activity.objects.select_for_update().get(id=activity_id)
 
         before_data = ActivityService._snapshot(activity)
+
+        if activity.status == Activity.Status.ARCHIVED:
+            raise ValidationError("This activity is already archived.")
 
         activity.status = Activity.Status.ARCHIVED
         activity.save(update_fields=["status", "updated_at"])

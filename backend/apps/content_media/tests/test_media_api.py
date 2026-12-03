@@ -405,3 +405,28 @@ class TestPublicContentMediaReferences(MediaAPITestCase):
                 for item in announcement_response.data["results"]
             )
         )
+
+    def test_image_media_is_served_inline(self):
+        upload_response = self.upload_media(self.activity_media_url)
+        media_id = upload_response.data["id"]
+
+        self.client.force_authenticate(user=self.pastor)
+        response = self.client.get(f"/api/v1/media/{media_id}/file/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("inline", response["Content-Disposition"])
+
+    def test_non_image_media_is_served_as_attachment(self):
+        upload_response = self.upload_media(self.activity_media_url)
+        media_id = upload_response.data["id"]
+
+        media = ContentMedia.objects.get(pk=media_id)
+        media.mime_type = "application/pdf"
+        media.original_filename = "document.pdf"
+        media.save(update_fields=["mime_type", "original_filename"])
+
+        self.client.force_authenticate(user=self.pastor)
+        response = self.client.get(f"/api/v1/media/{media_id}/file/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("attachment", response["Content-Disposition"])

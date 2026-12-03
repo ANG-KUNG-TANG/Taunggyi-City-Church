@@ -2,7 +2,6 @@
 Direct service-level authorisation tests for ActivityService.
 """
 
-from django.core.exceptions import PermissionDenied
 from django.test import TestCase
 from django.utils import timezone
 
@@ -12,6 +11,7 @@ from apps.accounts.models.users import User
 from apps.activities.models.activity import Activity
 from apps.activities.services.activities_services import ActivityService
 from apps.audit.models.audit_log import AuditLog
+from django.core.exceptions import PermissionDenied, ValidationError
 
 
 class ActivityServiceAuthorizationTests(TestCase):
@@ -202,3 +202,96 @@ class ActivityServiceAuthorizationTests(TestCase):
                     AuditLog.objects.filter(actor=user).count(),
                     4,
                 )
+
+
+class ActivityServiceLifecycleTests(TestCase):
+    """Verify valid activity lifecycle transitions and audit integrity."""
+
+    def setUp(self):
+        self.pastor = User.objects.create_user(
+            email="lifecycle.pastor@example.com",
+            password="TestPassword123!",
+        )
+
+        role, _ = Role.objects.get_or_create(
+            code="PASTOR",
+            defaults={"name": "Pastor"},
+        )
+
+        UserRole.objects.create(
+            user=self.pastor,
+            role=role,
+        )
+
+        self.activity = Activity.objects.create(
+            title="Sunday Worship",
+            body="Join us for Sunday worship.",
+            status=Activity.Status.DRAFT,
+        )
+
+    def test_publishing_already_published_activity_is_rejected(self):
+        ActivityService.publish_activity(
+            actor=self.pastor,
+            activity_id=self.activity.id,
+        )
+
+        initial_audit_count = AuditLog.objects.count()
+
+        with self.assertRaises(ValidationError):
+            ActivityService.publish_activity(
+                actor=self.pastor,
+                activity_id=self.activity.id,
+            )
+
+        self.activity.refresh_from_db()
+
+        self.assertEqual(
+            self.activity.status,
+            Activity.Status.PUBLISHED,
+        )
+        self.assertEqual(
+            AuditLog.objects.count(),
+            initial_audit_count,
+        )
+
+    def test_publishing_archived_activity_is_rejected(self):
+        self.activity.status = Activity.Status.ARCHIVED
+        self.activity.save(update_fields=["status"])
+
+        initial_audit_count = AuditLog.objects.count()
+
+        with self.assertRaises(ValidationError):
+            ActivityService.publish_activity(
+                actor=self.pastor,
+                activity_id=self.activity.id,
+            )
+
+        self.assertEqual(
+            AuditLog.objects.count(),
+            initial_audit_count,
+        )
+
+    def test_archiving_already_archived_activity_is_rejected(self):
+        ActivityService.archive_activity(
+            actor=self.pastor,
+            activity_id=self.activity.id,
+        )
+
+        initial_audit_count = AuditLog.objects.count()
+
+        with self.assertRaises(ValidationError):
+            ActivityService.archive_activity(
+                actor=self.pastor,
+                activity_id=self.activity.id,
+            )
+
+        self.activity.refresh_from_db()
+
+        self.assertEqual(
+            self.activity.status,
+            Activity.Status.ARCHIVED,
+        )
+        self.assertEqual(
+            AuditLog.objects.count(),
+            initial_audit_count,
+        )
