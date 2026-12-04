@@ -1,4 +1,7 @@
 export const API_ENDPOINTS = {
+  churchInfo: {
+    public: "/public/church-info",
+  },
   auth: {
     csrf: "/auth/csrf/",
     login: "/auth/login/",
