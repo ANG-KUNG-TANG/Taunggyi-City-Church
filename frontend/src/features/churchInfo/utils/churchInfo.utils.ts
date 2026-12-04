@@ -1,4 +1,3 @@
-
 import type {
   ChurchServiceTime,
   ChurchSocialLink,
@@ -7,20 +6,22 @@ import type {
 export function getValidServiceTimes(value: unknown): ChurchServiceTime[] {
   if (!Array.isArray(value)) return [];
 
-  return value.filter(
-    (item): item is ChurchServiceTime =>
-      typeof item === "object" &&
-      item !== null &&
-      "day" in item &&
-      "time" in item &&
-      typeof item.day === "string" &&
-      item.day.trim().length > 0 &&
-      typeof item.time === "string" &&
-      item.time.trim().length > 0,
-  ).map((item) => ({
-    day: item.day.trim(),
-    time: item.time.trim(),
-  }));
+  return value
+    .filter(
+      (item): item is ChurchServiceTime =>
+        typeof item === "object" &&
+        item !== null &&
+        "day" in item &&
+        "time" in item &&
+        typeof item.day === "string" &&
+        item.day.trim().length > 0 &&
+        typeof item.time === "string" &&
+        item.time.trim().length > 0,
+    )
+    .map((item) => ({
+      day: item.day.trim(),
+      time: item.time.trim(),
+    }));
 }
 
 export function getValidSocialLinks(value: unknown): ChurchSocialLink[] {

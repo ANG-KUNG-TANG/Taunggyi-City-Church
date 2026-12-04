@@ -25,15 +25,11 @@ describe("churchInfo utilities", () => {
         { platform: "Broken", url: "not-a-url" },
         null,
       ]),
-    ).toEqual([
-      { platform: "Facebook", url: "https://facebook.com/example" },
-    ]);
+    ).toEqual([{ platform: "Facebook", url: "https://facebook.com/example" }]);
   });
 
   it("rejects unsafe or invalid website URLs", () => {
-    expect(getValidWebsite("https://example.com")).toBe(
-      "https://example.com/",
-    );
+    expect(getValidWebsite("https://example.com")).toBe("https://example.com/");
     expect(getValidWebsite("javascript:alert(1)")).toBeNull();
     expect(getValidWebsite("invalid-url")).toBeNull();
   });
