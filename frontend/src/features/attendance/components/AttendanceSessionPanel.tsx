@@ -1,0 +1,591 @@
+
+import { useState } from "react";
+import type { FormEvent } from "react";
+
+import { getApiErrorMessage } from "@/api/errorHandler";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/Card";
+import { Spinner } from "@/components/ui/Spinner";
+
+import { useMembers } from "@/features/members/hooks/useMembers";
+import type { MemberListItem } from "@/features/members/types/member.types";
+
+import {
+  useAttendanceSession,
+  useMemberAttendance,
+  useRecordMemberAttendance,
+  useRecordVisitorCount,
+  useVisitorCount,
+} from "@/features/attendance/hooks/useAttendance";
+
+import type {
+  AttendanceSession,
+  MemberAttendanceStatus,
+} from "@/features/attendance/types/attendance.types";
+
+interface AttendanceSessionPanelProps {
+  session: AttendanceSession;
+  onClose: () => void;
+}
+
+type DraftStatus = MemberAttendanceStatus | "";
+
+const PAGE_SIZE = 20;
+
+export function AttendanceSessionPanel({
+  session,
+  onClose,
+}: AttendanceSessionPanelProps) {
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+
+  // Stores only changes made by the user.
+  // Saved values are derived directly from the API response.
+  const [draftStatuses, setDraftStatuses] = useState<
+    Record<string, DraftStatus>
+  >({});
+
+  // Keep the visitor input separate from its server-provided initial value.
+  const [visitorCountDraft, setVisitorCountDraft] = useState<{
+    value: string;
+    isDirty: boolean;
+  }>({
+    value: "",
+    isDirty: false,
+  });
+
+  const sessionQuery = useAttendanceSession(session.id);
+  const activeSession = sessionQuery.data ?? session;
+
+  const membersQuery = useMembers({
+    search: search.trim() || undefined,
+    zone_id:
+      activeSession.scope === "ZONE"
+        ? activeSession.zone ?? undefined
+        : undefined,
+    page,
+    page_size: PAGE_SIZE,
+  });
+
+  const recordsQuery = useMemberAttendance(activeSession.id);
+  const visitorCountQuery = useVisitorCount(activeSession.id);
+
+  const recordMutation = useRecordMemberAttendance();
+  const visitorMutation = useRecordVisitorCount();
+
+  const members = membersQuery.data?.results ?? [];
+  const savedRecords = recordsQuery.data ?? [];
+
+  // Build the saved status lookup directly from query data.
+  const savedStatusMap = new Map(
+    savedRecords.map((record) => [record.member, record.status]),
+  );
+
+  const visitorCountInput = visitorCountDraft.isDirty
+    ? visitorCountDraft.value
+    : visitorCountQuery.data
+      ? String(visitorCountQuery.data.count)
+      : "";
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil((membersQuery.data?.count ?? 0) / PAGE_SIZE),
+  );
+
+  const presentCount = savedRecords.filter(
+    (record) => record.status === "PRESENT",
+  ).length;
+
+  const absentCount = savedRecords.filter(
+    (record) => record.status === "ABSENT",
+  ).length;
+
+  const canRecord = activeSession.status === "OPEN";
+
+  const selectedCount = members.filter((member) => {
+    const status =
+      draftStatuses[member.id] ?? savedStatusMap.get(member.id) ?? "";
+
+    return status !== "";
+  }).length;
+
+  function updateMemberStatus(
+    memberId: string,
+    status: MemberAttendanceStatus,
+  ) {
+    setDraftStatuses((current) => ({
+      ...current,
+      [memberId]: status,
+    }));
+  }
+
+  function getMemberStatus(member: MemberListItem): DraftStatus {
+    return (
+      draftStatuses[member.id] ??
+      savedStatusMap.get(member.id) ??
+      ""
+    );
+  }
+
+  function handleRecordAttendance(
+    event: FormEvent<HTMLFormElement>,
+  ) {
+    event.preventDefault();
+
+    const records = members.flatMap((member) => {
+      const status =
+        draftStatuses[member.id] ?? savedStatusMap.get(member.id) ?? "";
+
+      if (!status) {
+        return [];
+      }
+
+      return [
+        {
+          member_id: member.id,
+          status,
+        },
+      ];
+    });
+
+    if (records.length === 0) {
+      return;
+    }
+
+    recordMutation.mutate(
+      {
+        sessionId: activeSession.id,
+        payload: { records },
+      },
+      {
+        onSuccess: () => {
+          setDraftStatuses({});
+        },
+      },
+    );
+  }
+
+  function handleRecordVisitorCount(
+    event: FormEvent<HTMLFormElement>,
+  ) {
+    event.preventDefault();
+
+    const count = Number(visitorCountInput);
+
+    if (
+      !Number.isInteger(count) ||
+      count < 0 ||
+      visitorCountInput.trim() === ""
+    ) {
+      return;
+    }
+
+    visitorMutation.mutate(
+      {
+        sessionId: activeSession.id,
+        payload: { count },
+      },
+      {
+        onSuccess: () => {
+          setVisitorCountDraft({
+            value: "",
+            isDirty: false,
+          });
+        },
+      },
+    );
+  }
+
+  return (
+    <Card>
+      <CardHeader className="flex-wrap">
+        <div>
+          <CardTitle>Manage session attendance</CardTitle>
+          <CardDescription>
+            {activeSession.date} ·{" "}
+            {activeSession.scope === "ZONE"
+              ? "Zone attendance"
+              : "Church-wide attendance"}
+          </CardDescription>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Badge
+            variant={
+              activeSession.status === "OPEN"
+                ? "success"
+                : activeSession.status === "CLOSED"
+                  ? "info"
+                  : "default"
+            }
+          >
+            {activeSession.status}
+          </Badge>
+
+          <Button variant="outline" size="sm" onClick={onClose}>
+            Close panel
+          </Button>
+        </div>
+      </CardHeader>
+
+      {sessionQuery.isError && (
+        <p
+          className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-danger"
+          role="alert"
+        >
+          {getApiErrorMessage(
+            sessionQuery.error,
+            "Unable to refresh session details.",
+          )}
+        </p>
+      )}
+
+      {!canRecord && (
+        <div className="mb-5 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+          This session is not open. You can review saved attendance, but new
+          attendance entries cannot be submitted.
+        </div>
+      )}
+
+      <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="rounded-lg bg-sage/40 p-4">
+          <p className="text-sm text-text-secondary">Recorded members</p>
+          <p className="mt-1 text-2xl font-semibold text-text-primary">
+            {savedRecords.length}
+          </p>
+        </div>
+
+        <div className="rounded-lg bg-green-50 p-4">
+          <p className="text-sm text-green-700">Present</p>
+          <p className="mt-1 text-2xl font-semibold text-green-800">
+            {presentCount}
+          </p>
+        </div>
+
+        <div className="rounded-lg bg-red-50 p-4">
+          <p className="text-sm text-red-700">Absent</p>
+          <p className="mt-1 text-2xl font-semibold text-red-800">
+            {absentCount}
+          </p>
+        </div>
+      </div>
+
+      <div className="mb-5 rounded-lg border border-border p-4">
+        <h4 className="font-semibold text-text-primary">Visitor count</h4>
+
+        <p className="mt-1 text-sm text-text-secondary">
+          Record the number of visitors who attended this session.
+        </p>
+
+        {visitorCountQuery.isLoading ? (
+          <div className="mt-4">
+            <Spinner label="Loading visitor count" />
+          </div>
+        ) : visitorCountQuery.isError ? (
+          <p className="mt-3 text-sm text-danger" role="alert">
+            {getApiErrorMessage(
+              visitorCountQuery.error,
+              "Unable to load visitor count.",
+            )}
+          </p>
+        ) : (
+          <form
+            onSubmit={handleRecordVisitorCount}
+            className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end"
+          >
+            <div className="flex-1">
+              <label
+                htmlFor="attendance-visitor-count"
+                className="mb-1 block text-sm font-medium text-text-primary"
+              >
+                Number of visitors
+              </label>
+
+              <input
+                id="attendance-visitor-count"
+                type="number"
+                min="0"
+                step="1"
+                required
+                value={visitorCountInput}
+                onChange={(event) =>
+                  setVisitorCountDraft({
+                    value: event.target.value,
+                    isDirty: true,
+                  })
+                }
+                disabled={!canRecord || visitorMutation.isPending}
+                className="w-full rounded-lg border border-border px-3 py-2 text-sm disabled:bg-sage/40"
+              />
+            </div>
+
+            {canRecord && (
+              <Button
+                type="submit"
+                isLoading={visitorMutation.isPending}
+                disabled={
+                  visitorMutation.isPending ||
+                  visitorCountInput.trim() === "" ||
+                  !Number.isInteger(Number(visitorCountInput)) ||
+                  Number(visitorCountInput) < 0
+                }
+              >
+                Save visitor count
+              </Button>
+            )}
+          </form>
+        )}
+
+        {visitorMutation.isError && (
+          <p className="mt-3 text-sm text-danger" role="alert">
+            {getApiErrorMessage(
+              visitorMutation.error,
+              "Unable to save visitor count.",
+            )}
+          </p>
+        )}
+
+        {visitorMutation.isSuccess && (
+          <output className="mt-3 block text-sm text-green-700">
+            Visitor count saved successfully.
+          </output>
+        )}
+      </div>
+
+      <div className="mb-4">
+        <h4 className="font-semibold text-text-primary">
+          Member attendance
+        </h4>
+
+        <p className="mt-1 text-sm text-text-secondary">
+          Search members and select their attendance status.
+        </p>
+      </div>
+
+      <div className="mb-4">
+        <label
+          htmlFor="attendance-member-search"
+          className="mb-1 block text-sm font-medium text-text-primary"
+        >
+          Search members
+        </label>
+
+        <input
+          id="attendance-member-search"
+          type="search"
+          value={search}
+          onChange={(event) => {
+            setSearch(event.target.value);
+            setPage(1);
+          }}
+          placeholder="Search by member name or phone..."
+          className="w-full rounded-lg border border-border px-3 py-2.5 text-sm"
+        />
+      </div>
+
+      {recordsQuery.isError && (
+        <div
+          className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-danger"
+          role="alert"
+        >
+          {getApiErrorMessage(
+            recordsQuery.error,
+            "Unable to load saved attendance records.",
+          )}
+
+          <Button
+            size="sm"
+            variant="outline"
+            className="ml-2"
+            onClick={() => recordsQuery.refetch()}
+          >
+            Try again
+          </Button>
+        </div>
+      )}
+
+      {membersQuery.isLoading || recordsQuery.isLoading ? (
+        <div className="flex min-h-40 items-center justify-center">
+          <Spinner label="Loading members and attendance" />
+        </div>
+      ) : membersQuery.isError ? (
+        <div
+          className="rounded-lg bg-red-50 p-4 text-sm text-danger"
+          role="alert"
+        >
+          {getApiErrorMessage(
+            membersQuery.error,
+            "Unable to load members.",
+          )}
+
+          <Button
+            size="sm"
+            variant="outline"
+            className="mt-3"
+            onClick={() => membersQuery.refetch()}
+          >
+            Try again
+          </Button>
+        </div>
+      ) : members.length === 0 ? (
+        <div className="py-8 text-center text-sm text-text-secondary">
+          No members found. Try another search term.
+        </div>
+      ) : (
+        <form onSubmit={handleRecordAttendance}>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm text-text-secondary">
+              {membersQuery.data?.count ?? 0} members found · Page {page} of{" "}
+              {totalPages}
+            </p>
+
+            <p className="text-sm text-text-secondary">
+              {selectedCount} of {members.length} members have a status
+            </p>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[650px] text-left text-sm">
+              <thead>
+                <tr className="border-b border-border bg-sage/40 text-text-secondary">
+                  <th className="px-4 py-3 font-medium">Member</th>
+                  <th className="px-4 py-3 font-medium">Phone</th>
+                  <th className="px-4 py-3 font-medium">
+                    Attendance status
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody className="divide-y divide-border">
+                {members.map((member) => {
+                  const status = getMemberStatus(member);
+
+                  return (
+                    <tr key={member.id} className="hover:bg-sage/20">
+                      <td className="px-4 py-4">
+                        <p className="font-medium text-text-primary">
+                          {member.full_name}
+                        </p>
+
+                        <p className="mt-1 text-xs text-text-secondary">
+                          {member.zone_name}
+                        </p>
+                      </td>
+
+                      <td className="px-4 py-4 text-text-secondary">
+                        {member.phone || "—"}
+                      </td>
+
+                      <td className="px-4 py-4">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Button
+                            size="sm"
+                            variant={
+                              status === "PRESENT" ? "primary" : "outline"
+                            }
+                            disabled={
+                              !canRecord || recordMutation.isPending
+                            }
+                            onClick={() =>
+                              updateMemberStatus(member.id, "PRESENT")
+                            }
+                          >
+                            Present
+                          </Button>
+
+                          <Button
+                            size="sm"
+                            variant={
+                              status === "ABSENT" ? "danger" : "outline"
+                            }
+                            disabled={
+                              !canRecord || recordMutation.isPending
+                            }
+                            onClick={() =>
+                              updateMemberStatus(member.id, "ABSENT")
+                            }
+                          >
+                            Absent
+                          </Button>
+
+                          {!status && (
+                            <Badge variant="warning">
+                              Not recorded
+                            </Badge>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="mt-4 flex flex-col justify-between gap-3 border-t border-border pt-4 sm:flex-row sm:items-center">
+            <div className="flex gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={page <= 1 || membersQuery.isFetching}
+                onClick={() => setPage((current) => current - 1)}
+              >
+                Previous
+              </Button>
+
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={
+                  page >= totalPages || membersQuery.isFetching
+                }
+                onClick={() => setPage((current) => current + 1)}
+              >
+                Next
+              </Button>
+            </div>
+
+            {canRecord && (
+              <Button
+                type="submit"
+                isLoading={recordMutation.isPending}
+                disabled={
+                  recordMutation.isPending ||
+                  selectedCount === 0 ||
+                  membersQuery.isFetching ||
+                  recordsQuery.isError
+                }
+              >
+                Save attendance ({selectedCount})
+              </Button>
+            )}
+          </div>
+        </form>
+      )}
+
+      {recordMutation.isError && (
+        <p
+          className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-danger"
+          role="alert"
+        >
+          {getApiErrorMessage(
+            recordMutation.error,
+            "Unable to save member attendance.",
+          )}
+        </p>
+      )}
+
+      {recordMutation.isSuccess && (
+        <output className="mt-4 block rounded-lg bg-green-50 p-3 text-sm text-green-700">
+          Member attendance saved successfully.
+        </output>
+      )}
+    </Card>
+  );
+}
