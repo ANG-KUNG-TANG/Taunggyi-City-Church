@@ -60,6 +60,16 @@ export const API_ENDPOINTS = {
     correctRecord: (recordId: string) => `/attendance/records/${recordId}/`,
     reports: "/attendance/reports/",
   },
+  reports: {
+    members: {
+      summary: "/reports/members/summary/",
+      export: "/reports/members/export/",
+    },
+    attendance: {
+      summary: "/reports/attendance/summary/",
+      export: "/reports/attendance/export/",
+    },
+  },
   finance: {
     categories: "/finance/categories/",
     donations: {

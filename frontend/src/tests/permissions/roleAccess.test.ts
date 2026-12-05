@@ -82,7 +82,7 @@ describe("Role access matrix", () => {
 });
 
 describe("Navigation permissions", () => {
-  it("defines navigation for all eight management areas", () => {
+  it("defines navigation for all nine management areas", () => {
     expect(NAVIGATION_ITEMS.map((item) => item.path)).toEqual([
       "/dashboard",
       "/members",
@@ -90,9 +90,21 @@ describe("Navigation permissions", () => {
       "/zones",
       "/activities",
       "/announcements",
+      "/reports",
       "/finance",
       "/administration",
     ]);
+  });
+
+  it("restricts reports navigation to Pastors and Zone Leaders", () => {
+    const reportsItem = NAVIGATION_ITEMS.find(
+      (item) => item.path === "/reports",
+    );
+
+    expect(reportsItem).toBeDefined();
+    expect(hasRole(pastor, reportsItem!.allowedRoles)).toBe(true);
+    expect(hasRole(zoneLeader, reportsItem!.allowedRoles)).toBe(true);
+    expect(hasRole(administrator, reportsItem!.allowedRoles)).toBe(false);
   });
 
   it("does not expose member navigation to Administrators", () => {
