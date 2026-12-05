@@ -11,6 +11,13 @@ class FinancialAdjustmentReadSerializer(serializers.ModelSerializer):
     donation_id = serializers.UUIDField(read_only=True)
     fund_transaction_id = serializers.UUIDField(read_only=True)
 
+    amount_delta = serializers.DecimalField(
+        max_digits=14,
+        decimal_places=2,
+        coerce_to_string=True,
+        read_only=True,
+    )
+
     class Meta:
         model = FinancialAdjustment
         fields = [
@@ -46,6 +53,7 @@ class FinancialAdjustmentCreateSerializer(serializers.Serializer):
     amount_delta = serializers.DecimalField(
         max_digits=14,
         decimal_places=2,
+        coerce_to_string=True,
     )
     reason = serializers.CharField(max_length=500)
 
@@ -79,6 +87,7 @@ class FinancialAdjustmentUpdateSerializer(serializers.Serializer):
         max_digits=14,
         decimal_places=2,
         required=False,
+        coerce_to_string=True,
     )
     reason = serializers.CharField(required=False, max_length=500)
 

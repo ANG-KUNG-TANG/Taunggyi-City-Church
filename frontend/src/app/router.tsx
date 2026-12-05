@@ -20,6 +20,8 @@ import { PublicActivityDetailPage } from "@/features/activities/pages/PublicActi
 import { PublicAnnouncementsPage } from "@/features/announcements/pages/PublicAnnouncementsPage";
 import { PublicAnnouncementDetailPage } from "@/features/announcements/pages/PublicAnnouncementDetailPage";
 import { AttendanceManagementPage } from "@/features/attendance/pages/AttendanceManagementPage";
+import FinanceDashboardPage from "@/features/finance/pages/FinanceDashboardPage";
+import { DonationManagementPage } from "@/features/finance/pages/DonationManagementPage";
 
 export function AppRouter() {
   return (
@@ -107,14 +109,10 @@ export function AppRouter() {
             <Route
               element={<ProtectedRoute allowedRoles={ROLE_ACCESS.finance} />}
             >
+              <Route path="/finance" element={<FinanceDashboardPage />} />
               <Route
-                path="/finance"
-                element={
-                  <PlaceholderPage
-                    title="Finance"
-                    description="Manage church financial records."
-                  />
-                }
+                path="/finance/donations"
+                element={<DonationManagementPage />}
               />
             </Route>
 
