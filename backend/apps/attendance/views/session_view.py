@@ -298,6 +298,29 @@ class AttendanceSessionRecordsView(APIView):
             status=status.HTTP_200_OK,
         )
 
+    def get(self, request, session_id):
+        """Retrieve saved member attendance for an accessible session."""
+
+        session = _get_accessible_session(
+            request.user,
+            session_id,
+        )
+
+        records = AttendanceSelector.get_member_records_for_session(
+            user=request.user,
+            session_id=session.id,
+        ).order_by("member__full_name")
+
+        serializer = MemberAttendanceSerializer(
+            records,
+            many=True,
+        )
+
+        return Response(
+            serializer.data,
+            status=status.HTTP_200_OK,
+        )
+
 
 class AttendanceSessionVisitorCountView(APIView):
     """Record or update the aggregate visitor count for a session."""
@@ -328,6 +351,30 @@ class AttendanceSessionVisitorCountView(APIView):
             PermissionError,
         ) as exc:
             _raise_service_error(exc)
+
+        return Response(
+            VisitorCountSerializer(visitor_count).data,
+            status=status.HTTP_200_OK,
+        )
+
+    def get(self, request, session_id):
+        """Retrieve the saved visitor count for an accessible session."""
+
+        session = _get_accessible_session(
+            request.user,
+            session_id,
+        )
+
+        visitor_count = AttendanceSelector.get_visitor_count_for_session(
+            user=request.user,
+            session_id=session.id,
+        ).first()
+
+        if visitor_count is None:
+            return Response(
+                None,
+                status=status.HTTP_200_OK,
+            )
 
         return Response(
             VisitorCountSerializer(visitor_count).data,

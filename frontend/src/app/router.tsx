@@ -19,6 +19,7 @@ import { PublicActivitiesPage } from "@/features/activities/pages/PublicActiviti
 import { PublicActivityDetailPage } from "@/features/activities/pages/PublicActivityDetailPage";
 import { PublicAnnouncementsPage } from "@/features/announcements/pages/PublicAnnouncementsPage";
 import { PublicAnnouncementDetailPage } from "@/features/announcements/pages/PublicAnnouncementDetailPage";
+import { AttendanceManagementPage } from "@/features/attendance/pages/AttendanceManagementPage";
 
 export function AppRouter() {
   return (
@@ -77,12 +78,7 @@ export function AppRouter() {
             >
               <Route
                 path="/attendance"
-                element={
-                  <PlaceholderPage
-                    title="Attendance"
-                    description="Manage church attendance records."
-                  />
-                }
+                element={<AttendanceManagementPage />}
               />
             </Route>
 

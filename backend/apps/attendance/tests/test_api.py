@@ -746,6 +746,135 @@ class AttendanceSessionAPITests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertFalse(VisitorCount.objects.filter(session=session).exists())
 
+    def test_zone_leader_can_retrieve_member_attendance(self):
+        session = self.create_session(self.leader)
+        AttendanceService.open_session(
+            actor=self.leader,
+            session_id=session.id,
+        )
+
+        member_a = self.create_member("Alice")
+        member_b = self.create_member("Bob")
+
+        AttendanceService.record_member_attendance(
+            actor=self.leader,
+            session_id=session.id,
+            member_id=member_a.id,
+            status=MemberAttendance.Status.PRESENT,
+        )
+        AttendanceService.record_member_attendance(
+            actor=self.leader,
+            session_id=session.id,
+            member_id=member_b.id,
+            status=MemberAttendance.Status.ABSENT,
+        )
+
+        self.authenticate(self.leader)
+
+        response = self.client.get(
+            reverse(
+                "attendance-session-records",
+                kwargs={"session_id": session.id},
+            )
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data), 2)
+        self.assertEqual(
+            [str(item["member"]) for item in response.data],
+            [str(member_a.id), str(member_b.id)],
+        )
+
+    def test_zone_leader_receives_empty_member_attendance_list(self):
+        session = self.create_session(self.leader)
+
+        self.authenticate(self.leader)
+
+        response = self.client.get(
+            reverse(
+                "attendance-session-records",
+                kwargs={"session_id": session.id},
+            )
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data, [])
+
+    def test_zone_leader_cannot_retrieve_other_zone_attendance(self):
+        session = self.create_session(
+            self.other_leader,
+            zone=self.other_zone,
+        )
+
+        self.authenticate(self.leader)
+
+        response = self.client.get(
+            reverse(
+                "attendance-session-records",
+                kwargs={"session_id": session.id},
+            )
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_zone_leader_can_retrieve_saved_visitor_count(self):
+        session = self.create_session(self.leader)
+
+        AttendanceService.open_session(
+            actor=self.leader,
+            session_id=session.id,
+        )
+
+        AttendanceService.record_visitor_count(
+            actor=self.leader,
+            session_id=session.id,
+            count=25,
+        )
+
+        self.authenticate(self.leader)
+
+        response = self.client.get(
+            reverse(
+                "attendance-session-visitor-counts",
+                kwargs={"session_id": session.id},
+            )
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["count"], 25)
+
+    def test_zone_leader_receives_null_when_visitor_count_is_missing(self):
+        session = self.create_session(self.leader)
+
+        self.authenticate(self.leader)
+
+        response = self.client.get(
+            reverse(
+                "attendance-session-visitor-counts",
+                kwargs={"session_id": session.id},
+            )
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNone(response.data)
+
+    def test_zone_leader_cannot_retrieve_other_zone_visitor_count(self):
+        session = self.create_session(
+            self.other_leader,
+            zone=self.other_zone,
+        )
+
+        self.authenticate(self.leader)
+
+        response = self.client.get(
+            reverse(
+                "attendance-session-visitor-counts",
+                kwargs={"session_id": session.id},
+            )
+        )
+
+        self.assertEqual(response.status_code, 404)
+
     def test_pastor_can_correct_attendance_and_audit_is_recorded(self):
         session = self.create_session(self.leader)
 
