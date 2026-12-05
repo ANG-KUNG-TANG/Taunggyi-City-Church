@@ -1,5 +1,6 @@
 import {
   CalendarCheck,
+  ChartNoAxesCombined,
   LayoutDashboard,
   MapPinned,
   Megaphone,
@@ -26,6 +27,7 @@ const NAVIGATION_ICONS: Record<string, LucideIcon> = {
   "/zones": MapPinned,
   "/activities": CalendarCheck,
   "/announcements": Megaphone,
+  "/reports": ChartNoAxesCombined,
   "/finance": Wallet,
   "/administration": Settings,
 };

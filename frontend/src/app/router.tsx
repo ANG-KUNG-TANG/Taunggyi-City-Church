@@ -22,6 +22,7 @@ import { PublicAnnouncementDetailPage } from "@/features/announcements/pages/Pub
 import { AttendanceManagementPage } from "@/features/attendance/pages/AttendanceManagementPage";
 import FinanceDashboardPage from "@/features/finance/pages/FinanceDashboardPage";
 import { DonationManagementPage } from "@/features/finance/pages/DonationManagementPage";
+import { ReportsDashboardPage } from "@/features/reports/pages/ReportsDashboardPage";
 
 export function AppRouter() {
   return (
@@ -114,6 +115,12 @@ export function AppRouter() {
                 path="/finance/donations"
                 element={<DonationManagementPage />}
               />
+            </Route>
+
+            <Route
+              element={<ProtectedRoute allowedRoles={ROLE_ACCESS.reports} />}
+            >
+              <Route path="/reports" element={<ReportsDashboardPage />} />
             </Route>
 
             <Route

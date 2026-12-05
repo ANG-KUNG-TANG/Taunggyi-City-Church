@@ -39,6 +39,11 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
     allowedRoles: ROLE_ACCESS.announcements,
   },
   {
+    label: "Reports",
+    path: "/reports",
+    allowedRoles: ROLE_ACCESS.reports,
+  },
+  {
     label: "Finance",
     path: "/finance",
     allowedRoles: ROLE_ACCESS.finance,
