@@ -77,9 +77,9 @@ export function AppRouter() {
               element={<ProtectedRoute allowedRoles={ROLE_ACCESS.attendance} />}
             >
               <Route
-  path="/attendance"
-  element={<AttendanceManagementPage />}
-/>
+                path="/attendance"
+                element={<AttendanceManagementPage />}
+              />
             </Route>
 
             <Route

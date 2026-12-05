@@ -1,10 +1,6 @@
 export type AttendanceScope = "ZONE" | "CHURCH_WIDE";
 
-export type AttendanceSessionStatus =
-  | "DRAFT"
-  | "OPEN"
-  | "CLOSED"
-  | "ARCHIVED";
+export type AttendanceSessionStatus = "DRAFT" | "OPEN" | "CLOSED" | "ARCHIVED";
 
 export type MemberAttendanceStatus = "PRESENT" | "ABSENT";
 

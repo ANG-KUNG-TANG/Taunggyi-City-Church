@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import type { FormEvent } from "react";
 
@@ -67,7 +66,7 @@ export function AttendanceSessionPanel({
     search: search.trim() || undefined,
     zone_id:
       activeSession.scope === "ZONE"
-        ? activeSession.zone ?? undefined
+        ? (activeSession.zone ?? undefined)
         : undefined,
     page,
     page_size: PAGE_SIZE,
@@ -126,16 +125,10 @@ export function AttendanceSessionPanel({
   }
 
   function getMemberStatus(member: MemberListItem): DraftStatus {
-    return (
-      draftStatuses[member.id] ??
-      savedStatusMap.get(member.id) ??
-      ""
-    );
+    return draftStatuses[member.id] ?? savedStatusMap.get(member.id) ?? "";
   }
 
-  function handleRecordAttendance(
-    event: FormEvent<HTMLFormElement>,
-  ) {
+  function handleRecordAttendance(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const records = members.flatMap((member) => {
@@ -171,9 +164,7 @@ export function AttendanceSessionPanel({
     );
   }
 
-  function handleRecordVisitorCount(
-    event: FormEvent<HTMLFormElement>,
-  ) {
+  function handleRecordVisitorCount(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const count = Number(visitorCountInput);
@@ -359,9 +350,7 @@ export function AttendanceSessionPanel({
       </div>
 
       <div className="mb-4">
-        <h4 className="font-semibold text-text-primary">
-          Member attendance
-        </h4>
+        <h4 className="font-semibold text-text-primary">Member attendance</h4>
 
         <p className="mt-1 text-sm text-text-secondary">
           Search members and select their attendance status.
@@ -419,10 +408,7 @@ export function AttendanceSessionPanel({
           className="rounded-lg bg-red-50 p-4 text-sm text-danger"
           role="alert"
         >
-          {getApiErrorMessage(
-            membersQuery.error,
-            "Unable to load members.",
-          )}
+          {getApiErrorMessage(membersQuery.error, "Unable to load members.")}
 
           <Button
             size="sm"
@@ -456,9 +442,7 @@ export function AttendanceSessionPanel({
                 <tr className="border-b border-border bg-sage/40 text-text-secondary">
                   <th className="px-4 py-3 font-medium">Member</th>
                   <th className="px-4 py-3 font-medium">Phone</th>
-                  <th className="px-4 py-3 font-medium">
-                    Attendance status
-                  </th>
+                  <th className="px-4 py-3 font-medium">Attendance status</th>
                 </tr>
               </thead>
 
@@ -489,9 +473,7 @@ export function AttendanceSessionPanel({
                             variant={
                               status === "PRESENT" ? "primary" : "outline"
                             }
-                            disabled={
-                              !canRecord || recordMutation.isPending
-                            }
+                            disabled={!canRecord || recordMutation.isPending}
                             onClick={() =>
                               updateMemberStatus(member.id, "PRESENT")
                             }
@@ -501,12 +483,8 @@ export function AttendanceSessionPanel({
 
                           <Button
                             size="sm"
-                            variant={
-                              status === "ABSENT" ? "danger" : "outline"
-                            }
-                            disabled={
-                              !canRecord || recordMutation.isPending
-                            }
+                            variant={status === "ABSENT" ? "danger" : "outline"}
+                            disabled={!canRecord || recordMutation.isPending}
                             onClick={() =>
                               updateMemberStatus(member.id, "ABSENT")
                             }
@@ -515,9 +493,7 @@ export function AttendanceSessionPanel({
                           </Button>
 
                           {!status && (
-                            <Badge variant="warning">
-                              Not recorded
-                            </Badge>
+                            <Badge variant="warning">Not recorded</Badge>
                           )}
                         </div>
                       </td>
@@ -542,9 +518,7 @@ export function AttendanceSessionPanel({
               <Button
                 size="sm"
                 variant="outline"
-                disabled={
-                  page >= totalPages || membersQuery.isFetching
-                }
+                disabled={page >= totalPages || membersQuery.isFetching}
                 onClick={() => setPage((current) => current + 1)}
               >
                 Next

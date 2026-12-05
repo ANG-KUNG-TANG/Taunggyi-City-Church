@@ -1,4 +1,3 @@
-
 import { useMemo, useState } from "react";
 
 import { getApiErrorMessage } from "@/api/errorHandler";
@@ -59,17 +58,11 @@ function formatTime(value: string) {
 function localToday() {
   const date = new Date();
   const offset = date.getTimezoneOffset();
-  return new Date(date.getTime() - offset * 60_000)
-    .toISOString()
-    .slice(0, 10);
+  return new Date(date.getTime() - offset * 60_000).toISOString().slice(0, 10);
 }
 
 function SessionStatus({ status }: { status: AttendanceSessionStatus }) {
-  return (
-    <Badge variant={statusVariants[status]}>
-      {status}
-    </Badge>
-  );
+  return <Badge variant={statusVariants[status]}>{status}</Badge>;
 }
 
 export function AttendanceManagementPage() {
@@ -82,8 +75,9 @@ export function AttendanceManagementPage() {
   const [date, setDate] = useState(localToday());
   const [startTime, setStartTime] = useState("09:00");
 
-  const [statusFilter, setStatusFilter] =
-    useState<AttendanceSessionStatus | "">("");
+  const [statusFilter, setStatusFilter] = useState<
+    AttendanceSessionStatus | ""
+  >("");
   const [zoneFilter, setZoneFilter] = useState("");
 
   const [reportStart, setReportStart] = useState("");
@@ -114,10 +108,10 @@ export function AttendanceManagementPage() {
 
   const zones = useMemo(() => zonesQuery.data ?? [], [zonesQuery.data]);
 
-const activeZones = useMemo(
-  () => zones.filter((zone) => zone.is_active),
-  [zones],
-);
+  const activeZones = useMemo(
+    () => zones.filter((zone) => zone.is_active),
+    [zones],
+  );
 
   const activities = (activitiesQuery.data ?? []).filter(
     (activity) => activity.status === "PUBLISHED",
@@ -183,7 +177,8 @@ const activeZones = useMemo(
           Attendance Management
         </h1>
         <p className="mt-1 text-sm text-text-secondary">
-          Create attendance sessions, manage their status, and review attendance reports.
+          Create attendance sessions, manage their status, and review attendance
+          reports.
         </p>
       </div>
 
@@ -446,9 +441,7 @@ const activeZones = useMemo(
               <tbody className="divide-y divide-border">
                 {sessions.map((session) => (
                   <tr key={session.id} className="hover:bg-sage/20">
-                    <td className="px-4 py-4">
-                      {formatDate(session.date)}
-                    </td>
+                    <td className="px-4 py-4">{formatDate(session.date)}</td>
                     <td className="px-4 py-4">
                       {formatTime(session.start_time)}
                     </td>
@@ -457,42 +450,42 @@ const activeZones = useMemo(
                     </td>
                     <td className="px-4 py-4">
                       {session.zone
-                        ? zoneNames.get(session.zone) ?? "Unknown zone"
+                        ? (zoneNames.get(session.zone) ?? "Unknown zone")
                         : "—"}
                     </td>
-                   <td className="px-4 py-4">
-  <SessionStatus status={session.status} />
-</td>
+                    <td className="px-4 py-4">
+                      <SessionStatus status={session.status} />
+                    </td>
 
-<td className="px-4 py-4">
-  <div className="flex gap-2">
-    <Button
-      size="sm"
-      variant="outline"
-      onClick={() => setSelectedSession(session)}
-    >
-      Manage Attendance
-    </Button>
+                    <td className="px-4 py-4">
+                      <div className="flex gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setSelectedSession(session)}
+                        >
+                          Manage Attendance
+                        </Button>
 
-    {session.status === "DRAFT" && (
-      <Button
-        size="sm"
-        isLoading={
-          openMutation.isPending &&
-          openMutation.variables === session.id
-        }
-        disabled={openMutation.isPending}
-        onClick={() => handleOpen(session)}
-      >
-        Open
-      </Button>
-    )}
-    {selectedSession && (
-  <AttendanceSessionPanel
-    session={selectedSession}
-    onClose={() => setSelectedSession(null)}
-  />
-)}
+                        {session.status === "DRAFT" && (
+                          <Button
+                            size="sm"
+                            isLoading={
+                              openMutation.isPending &&
+                              openMutation.variables === session.id
+                            }
+                            disabled={openMutation.isPending}
+                            onClick={() => handleOpen(session)}
+                          >
+                            Open
+                          </Button>
+                        )}
+                        {selectedSession && (
+                          <AttendanceSessionPanel
+                            session={selectedSession}
+                            onClose={() => setSelectedSession(null)}
+                          />
+                        )}
 
                         {session.status === "OPEN" && (
                           <Button

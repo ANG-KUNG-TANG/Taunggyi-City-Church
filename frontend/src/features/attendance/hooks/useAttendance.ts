@@ -1,9 +1,4 @@
-
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { attendanceService } from "@/features/attendance/services/attendanceService";
 
@@ -230,9 +225,7 @@ export function useCorrectMemberAttendance() {
   });
 }
 
-export function useAttendanceReport(
-  params: AttendanceReportParams = {},
-) {
+export function useAttendanceReport(params: AttendanceReportParams = {}) {
   return useQuery({
     queryKey: attendanceKeys.report(params),
     queryFn: () => attendanceService.getReport(params),

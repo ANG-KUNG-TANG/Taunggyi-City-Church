@@ -48,7 +48,7 @@ export const API_ENDPOINTS = {
     delete: (id: string) => `/media/manage/${id}/`,
     file: (id: string) => `/media/${id}/file/`,
   },
-    attendance: {
+  attendance: {
     sessions: "/attendance/sessions/",
     sessionDetail: (id: string) => `/attendance/sessions/${id}/`,
     openSession: (id: string) => `/attendance/sessions/${id}/open/`,
@@ -57,8 +57,7 @@ export const API_ENDPOINTS = {
       `/attendance/sessions/${sessionId}/records/`,
     visitorCounts: (sessionId: string) =>
       `/attendance/sessions/${sessionId}/visitor-counts/`,
-    correctRecord: (recordId: string) =>
-      `/attendance/records/${recordId}/`,
+    correctRecord: (recordId: string) => `/attendance/records/${recordId}/`,
     reports: "/attendance/reports/",
   },
 } as const;

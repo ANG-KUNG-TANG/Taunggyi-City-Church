@@ -1,4 +1,3 @@
-
 import { apiClient } from "@/api/client";
 import { API_ENDPOINTS } from "@/api/endpoints";
 
@@ -75,9 +74,7 @@ export const attendanceService = {
     return response.data;
   },
 
-  async getMemberAttendance(
-    sessionId: string,
-  ): Promise<MemberAttendance[]> {
+  async getMemberAttendance(sessionId: string): Promise<MemberAttendance[]> {
     const response = await apiClient.get<MemberAttendance[]>(
       API_ENDPOINTS.attendance.records(sessionId),
     );
@@ -85,9 +82,7 @@ export const attendanceService = {
     return response.data;
   },
 
-  async getVisitorCount(
-    sessionId: string,
-  ): Promise<VisitorCount | null> {
+  async getVisitorCount(sessionId: string): Promise<VisitorCount | null> {
     const response = await apiClient.get<VisitorCount | null>(
       API_ENDPOINTS.attendance.visitorCounts(sessionId),
     );
