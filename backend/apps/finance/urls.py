@@ -31,6 +31,9 @@ from apps.finance.views.financial_report_views import (
     MonthlyIncomeReportView,
     PendingFinancialReportView,
 )
+from apps.finance.views.financial_category_views import (
+    FinancialCategoryListView,
+)
 
 urlpatterns = [
     path(
@@ -112,5 +115,10 @@ urlpatterns = [
         "reports/daily-donations/",
         DailyDonationReportView.as_view(),
         name="financial-daily-donations-report",
+    ),
+    path(
+        "categories/",
+        FinancialCategoryListView.as_view(),
+        name="financial-category-list",
     ),
 ]

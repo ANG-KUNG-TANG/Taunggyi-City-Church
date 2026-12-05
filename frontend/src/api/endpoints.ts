@@ -60,4 +60,31 @@ export const API_ENDPOINTS = {
     correctRecord: (recordId: string) => `/attendance/records/${recordId}/`,
     reports: "/attendance/reports/",
   },
+  finance: {
+    categories: "/finance/categories/",
+    donations: {
+      list: "/finance/donations/",
+      detail: (id: string) => `/finance/donations/${id}/`,
+      authorise: (id: string) => `/finance/donations/${id}/authorise/`,
+    },
+    fundTransactions: {
+      list: "/finance/fund-transactions/",
+      detail: (id: string) => `/finance/fund-transactions/${id}/`,
+      authorise: (id: string) => `/finance/fund-transactions/${id}/authorise/`,
+    },
+    adjustments: {
+      list: "/finance/adjustments/",
+      detail: (id: string) => `/finance/adjustments/${id}/`,
+      authorise: (id: string) => `/finance/adjustments/${id}/authorise/`,
+    },
+    auditHistory: "/finance/audit-history/",
+    reports: {
+      summary: "/finance/reports/summary/",
+      dailyFunds: "/finance/reports/daily-funds/",
+      dailyDonations: "/finance/reports/daily-donations/",
+      monthlyDonations: "/finance/reports/monthly-donations/",
+      monthlyIncome: "/finance/reports/monthly-income/",
+      pendingAuthorisations: "/finance/reports/pending-authorisations/",
+    },
+  },
 } as const;

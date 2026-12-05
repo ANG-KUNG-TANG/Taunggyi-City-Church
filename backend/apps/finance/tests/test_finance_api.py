@@ -139,7 +139,7 @@ class FinanceAPITests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data["status"], "PENDING")
-        self.assertEqual(response.data["amount"], Decimal("100.00"))
+        self.assertEqual(response.data["amount"], "100.00")
 
     def test_anonymous_donation_does_not_return_donor_identity(self):
         response = self.client.post(
@@ -191,7 +191,7 @@ class FinanceAPITests(APITestCase):
         )
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data["amount"], Decimal("150.00"))
+        self.assertEqual(response.data["amount"], "150.00")
 
     def test_donation_can_be_authorised(self):
         create_response = self.client.post(
@@ -262,7 +262,7 @@ class FinanceAPITests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data["status"], "PENDING")
-        self.assertEqual(response.data["amount_delta"], Decimal("25.00"))
+        self.assertEqual(response.data["amount_delta"], "25.00")
 
     def test_create_adjustment_accepts_reason_with_exactly_500_characters(self):
         donation_id = self.create_authorised_donation()

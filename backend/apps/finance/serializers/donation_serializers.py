@@ -10,6 +10,12 @@ class DonationReadSerializer(serializers.ModelSerializer):
     """Read-only representation of a donation."""
 
     category_id = serializers.UUIDField(read_only=True)
+    amount = serializers.DecimalField(
+        max_digits=14,
+        decimal_places=2,
+        coerce_to_string=True,
+        read_only=True,
+    )
 
     class Meta:
         model = Donation
@@ -42,6 +48,7 @@ class DonationCreateSerializer(serializers.Serializer):
         max_digits=14,
         decimal_places=2,
         min_value=Decimal("0.01"),
+        coerce_to_string=True,
     )
     currency_code = serializers.RegexField(
         regex=r"^[A-Z]{3}$",
@@ -78,6 +85,7 @@ class DonationUpdateSerializer(serializers.Serializer):
         decimal_places=2,
         min_value=Decimal("0.01"),
         required=False,
+        coerce_to_string=True,
     )
     currency_code = serializers.RegexField(
         regex=r"^[A-Z]{3}$",
