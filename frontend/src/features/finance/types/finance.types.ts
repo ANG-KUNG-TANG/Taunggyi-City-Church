@@ -17,7 +17,6 @@ export type AdjustmentType = "CORRECTION" | "REVERSAL";
 export type AuthorizationDecision = "AUTHORISE" | "REJECT";
 export type FinancialCategoryScope = "DONATION" | "FUND" | "BOTH";
 
-
 /* -------------------------------------------------------------------------- */
 /* Financial records                                                          */
 /* -------------------------------------------------------------------------- */

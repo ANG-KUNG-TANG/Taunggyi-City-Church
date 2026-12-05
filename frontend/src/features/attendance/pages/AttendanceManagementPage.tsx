@@ -36,9 +36,6 @@ const statusVariants = {
   ARCHIVED: "warning",
 } as const;
 
-const [selectedSession, setSelectedSession] =
-  useState<AttendanceSession | null>(null);
-
 function formatDate(value: string) {
   const date = new Date(`${value}T00:00:00`);
 
@@ -83,6 +80,8 @@ export function AttendanceManagementPage() {
   const [reportStart, setReportStart] = useState("");
   const [reportEnd, setReportEnd] = useState("");
 
+  const [selectedSession, setSelectedSession] =
+    useState<AttendanceSession | null>(null);
   const sessionParams = useMemo(
     () => ({
       ...(statusFilter ? { status: statusFilter } : {}),
