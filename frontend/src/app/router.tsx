@@ -46,7 +46,6 @@ export function AppRouter() {
             path="/public/announcements/:id"
             element={<PublicAnnouncementDetailPage />}
           />
-          <Route path="/settings" element={<SettingsPage />} />
         </Route>
 
         {/* Authentication */}
@@ -60,6 +59,7 @@ export function AppRouter() {
             <Route
               element={<ProtectedRoute allowedRoles={ROLE_ACCESS.dashboard} />}
             >
+              <Route path="/settings" element={<SettingsPage />} />
               <Route
                 path="/dashboard"
                 element={
