@@ -24,6 +24,7 @@ import FinanceDashboardPage from "@/features/finance/pages/FinanceDashboardPage"
 import { DonationManagementPage } from "@/features/finance/pages/DonationManagementPage";
 import { ReportsDashboardPage } from "@/features/reports/pages/ReportsDashboardPage";
 import { SettingsPage } from "@/features/settings/pages/SettingsPage";
+import { ProfilePage } from "@/features/profile/pages/ProfilePage";
 
 export function AppRouter() {
   return (
@@ -60,6 +61,7 @@ export function AppRouter() {
               element={<ProtectedRoute allowedRoles={ROLE_ACCESS.dashboard} />}
             >
               <Route path="/settings" element={<SettingsPage />} />
+              <Route path="/profile" element={<ProfilePage />} />
               <Route
                 path="/dashboard"
                 element={
