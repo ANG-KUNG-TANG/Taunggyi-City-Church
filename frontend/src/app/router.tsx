@@ -10,6 +10,8 @@ import { LoginPage } from "@/pages/LoginPage";
 import { NotFoundPage } from "@/pages/NotfoundPage";
 import { PlaceholderPage } from "@/pages/PlaceholderPage";
 import { ROLE_ACCESS } from "@/permissions/roleAccess";
+import { ProfilePage } from "@/features/profile/pages/ProfilePage";
+import { SettingsPage } from "@/features/settings/pages/SettingsPage";
 import { MemberListPage } from "@/features/members/pages/MemberListPage";
 import { MemberDetailPage } from "@/features/members/pages/MemberDetailPage";
 import { ZoneListPage } from "@/features/zones/pages/ZoneListPage";
@@ -23,7 +25,6 @@ import { AttendanceManagementPage } from "@/features/attendance/pages/Attendance
 import FinanceDashboardPage from "@/features/finance/pages/FinanceDashboardPage";
 import { DonationManagementPage } from "@/features/finance/pages/DonationManagementPage";
 import { ReportsDashboardPage } from "@/features/reports/pages/ReportsDashboardPage";
-import { SettingsPage } from "@/features/settings/pages/SettingsPage";
 
 export function AppRouter() {
   return (
@@ -46,7 +47,6 @@ export function AppRouter() {
             path="/public/announcements/:id"
             element={<PublicAnnouncementDetailPage />}
           />
-          <Route path="/settings" element={<SettingsPage />} />
         </Route>
 
         {/* Authentication */}
@@ -60,6 +60,8 @@ export function AppRouter() {
             <Route
               element={<ProtectedRoute allowedRoles={ROLE_ACCESS.dashboard} />}
             >
+              <Route path="/settings" element={<SettingsPage />} />
+              <Route path="/profile" element={<ProfilePage />} />
               <Route
                 path="/dashboard"
                 element={
