@@ -23,6 +23,7 @@ import { AttendanceManagementPage } from "@/features/attendance/pages/Attendance
 import FinanceDashboardPage from "@/features/finance/pages/FinanceDashboardPage";
 import { DonationManagementPage } from "@/features/finance/pages/DonationManagementPage";
 import { ReportsDashboardPage } from "@/features/reports/pages/ReportsDashboardPage";
+import { SettingsPage } from "@/features/settings/pages/SettingsPage";
 
 export function AppRouter() {
   return (
@@ -45,6 +46,7 @@ export function AppRouter() {
             path="/public/announcements/:id"
             element={<PublicAnnouncementDetailPage />}
           />
+          <Route path="/settings" element={<SettingsPage />} />
         </Route>
 
         {/* Authentication */}

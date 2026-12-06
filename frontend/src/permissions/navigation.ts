@@ -53,4 +53,9 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
     path: "/administration",
     allowedRoles: ROLE_ACCESS.administration,
   },
+  {
+    label: "Settings",
+    path: "/settings",
+    allowedRoles: ROLE_ACCESS.dashboard,
+  },
 ];

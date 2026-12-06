@@ -13,8 +13,10 @@ import type { AuthTokens, TokenResponse } from "@/auth/auth.types";
 import {
   clearAuthTokens,
   getAccessToken,
+  getAuthSessionVersion,
   setAuthTokens,
 } from "@/auth/tokenStore";
+import { settingsService } from "@/features/settings/services/settingsService";
 
 vi.mock("@/api/csrf", () => ({
   getCookieAuthHeaders: vi.fn().mockResolvedValue({
@@ -233,5 +235,64 @@ describe("API authentication interceptors", () => {
 
     expect(refreshSpy).not.toHaveBeenCalled();
     expect(getAccessToken()).toBeNull();
+  });
+
+  it("rejects a preference request bound to an obsolete session", async () => {
+    const previousVersion = getAuthSessionVersion();
+
+    const adapter = vi.fn(async (config: InternalAxiosRequestConfig) =>
+      makeResponse(config, 200, {
+        preferred_language: "my",
+      }),
+    );
+
+    installAdapter(adapter);
+
+    setAuthTokens({
+      ...initialTokens,
+      accessToken: "another-account-token",
+    });
+
+    await expect(
+      settingsService.updateLanguage("my", previousVersion),
+    ).rejects.toThrow("authentication session has changed");
+
+    expect(adapter).not.toHaveBeenCalled();
+  });
+
+  it("does not refresh an obsolete preference request under another account", async () => {
+    const started = deferred<void>();
+    const release = deferred<void>();
+
+    const refreshSpy = vi.spyOn(refreshClient, "post");
+
+    installAdapter(async (config) => {
+      started.resolve();
+      await release.promise;
+
+      return reject401(config);
+    });
+
+    const pending = settingsService.updateLanguage(
+      "my",
+      getAuthSessionVersion(),
+    );
+
+    const rejection = expect(pending).rejects.toBeInstanceOf(AxiosError);
+
+    await started.promise;
+
+    setAuthTokens({
+      ...initialTokens,
+      accessToken: "another-account-token",
+    });
+
+    release.resolve();
+
+    await rejection;
+
+    expect(refreshSpy).not.toHaveBeenCalled();
+
+    expect(getAccessToken()).toBe("another-account-token");
   });
 });
