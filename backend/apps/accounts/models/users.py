@@ -25,6 +25,15 @@ class User(AbstractBaseUser):
         blank=True,
     )
 
+    class Language(models.TextChoices):
+        ENGLISH = "en", "English"
+        BURMESE = "my", "Burmese"
+
+    preferred_language = models.CharField(
+        max_length=2,
+        choices=Language.choices,
+        default=Language.ENGLISH,
+    )
     is_active = models.BooleanField(default=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -40,6 +49,12 @@ class User(AbstractBaseUser):
         ordering = ["email"]
         verbose_name = "User"
         verbose_name_plural = "Users"
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(preferred_language__in=["en", "my"]),
+                name="user_preferred_language_valid_ck",
+            ),
+        ]
 
     def __str__(self):
         full_name = f"{self.first_name} {self.last_name}".strip()

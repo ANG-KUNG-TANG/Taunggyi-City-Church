@@ -7,6 +7,7 @@ export const API_ENDPOINTS = {
     login: "/auth/login/",
     refresh: "/auth/refresh/",
     logout: "/auth/logout/",
+    preferences: "/auth/preferences/",
   },
   members: {
     list: "/members/",

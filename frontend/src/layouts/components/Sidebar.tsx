@@ -12,6 +12,7 @@ import type { LucideIcon } from "lucide-react";
 import { NavLink } from "react-router-dom";
 
 import { useAuth } from "@/auth/hooks/useAuth";
+import { useLanguage } from "@/i18n/useLanguage";
 import { NAVIGATION_ITEMS } from "@/permissions/navigation";
 import { hasRole } from "@/permissions/roleAccess";
 
@@ -30,10 +31,25 @@ const NAVIGATION_ICONS: Record<string, LucideIcon> = {
   "/reports": ChartNoAxesCombined,
   "/finance": Wallet,
   "/administration": Settings,
+  "/settings": Settings,
 };
 
 export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const { user } = useAuth();
+  const { translations: t } = useLanguage();
+
+  const navigationLabels: Record<string, string> = {
+    "/dashboard": t.common.dashboard,
+    "/members": t.common.members,
+    "/attendance": t.common.attendance,
+    "/zones": t.common.zones,
+    "/activities": t.common.activities,
+    "/announcements": t.common.announcements,
+    "/reports": t.common.reports,
+    "/finance": t.common.finance,
+    "/administration": t.common.administration,
+    "/settings": t.common.settings,
+  };
 
   const visibleItems = NAVIGATION_ITEMS.filter((item) =>
     hasRole(user, item.allowedRoles),
@@ -45,22 +61,26 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         isOpen ? "translate-x-0" : "-translate-x-full"
       }`}
     >
-      <div className="flex h-20 items-center gap-3 border-b border-border px-6">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-white">
+      <div className="flex min-h-20 items-center gap-3 border-b border-border px-6 py-3">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-white">
           <span className="text-lg font-bold">TCC</span>
         </div>
 
-        <div>
-          <h1 className="text-sm font-bold text-primary">
-            Taunggyi City Church
-          </h1>
-          <p className="text-xs text-text-secondary">Community Management</p>
+        <div className="min-w-0">
+          <h1 className="text-sm font-bold text-primary">{t.common.appName}</h1>
+
+          <p className="text-xs leading-relaxed text-text-secondary">
+            {t.common.communityManagement}
+          </p>
         </div>
       </div>
 
-      <nav className="flex-1 space-y-2 overflow-y-auto px-4 py-6">
-        <p className="mb-4 px-3 text-xs font-semibold uppercase tracking-wider text-text-secondary">
-          Main Menu
+      <nav
+        aria-label={t.common.mainMenu}
+        className="flex-1 space-y-2 overflow-y-auto px-4 py-6"
+      >
+        <p className="mb-4 px-3 text-xs font-semibold text-text-secondary">
+          {t.common.mainMenu}
         </p>
 
         {visibleItems.map((item) => {
@@ -80,17 +100,21 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 }`
               }
             >
-              {Icon && <Icon size={19} />}
-              <span>{item.label}</span>
+              {Icon && <Icon size={19} className="shrink-0" />}
+
+              <span className="min-w-0 break-words leading-relaxed">
+                {navigationLabels[item.path] ?? item.label}
+              </span>
             </NavLink>
           );
         })}
       </nav>
 
       <div className="border-t border-border px-6 py-4">
-        <p className="text-xs text-text-secondary">Taunggyi City Church</p>
-        <p className="mt-1 text-xs text-text-secondary">
-          Community Management System
+        <p className="text-xs text-text-secondary">{t.common.appName}</p>
+
+        <p className="mt-1 text-xs leading-relaxed text-text-secondary">
+          {t.common.communityManagement}
         </p>
       </div>
     </aside>

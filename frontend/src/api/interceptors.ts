@@ -13,6 +13,7 @@ import {
 
 interface RetryableRequestConfig extends InternalAxiosRequestConfig {
   retryAttempted?: boolean;
+  expectedAuthSessionVersion?: number;
 }
 
 interface RefreshOperation {
@@ -104,7 +105,16 @@ export function installApiInterceptors(): void {
   interceptorsInstalled = true;
 
   apiClient.interceptors.request.use((config) => {
+    const request = config as RetryableRequestConfig;
     const accessToken = getAccessToken();
+
+    if (
+      request.expectedAuthSessionVersion !== undefined &&
+      (request.expectedAuthSessionVersion !== getAuthSessionVersion() ||
+        !accessToken)
+    ) {
+      throw new Error("The authentication session has changed.");
+    }
 
     if (accessToken) {
       config.headers.set("Authorization", `Bearer ${accessToken}`);
@@ -142,6 +152,14 @@ export function installApiInterceptors(): void {
 
       const sessionVersion = getAuthSessionVersion();
 
+      if (
+        originalRequest.expectedAuthSessionVersion !== undefined &&
+        (originalRequest.expectedAuthSessionVersion !==
+          getAuthSessionVersion() ||
+          originalRequest.signal?.aborted)
+      ) {
+        return Promise.reject(error);
+      }
       originalRequest.retryAttempted = true;
 
       try {
