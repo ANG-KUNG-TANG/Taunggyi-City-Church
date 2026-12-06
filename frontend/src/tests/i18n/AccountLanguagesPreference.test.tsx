@@ -82,14 +82,13 @@ describe("Account language preference", () => {
     await waitFor(() => {
       expect(selector()).toHaveValue("my");
       expect(selector()).toBeEnabled();
+      expect(document.documentElement.lang).toBe("my");
     });
 
     expect(getPreferences).toHaveBeenCalledWith(
       version,
       expect.any(AbortSignal),
     );
-
-    expect(document.documentElement.lang).toBe("my");
   });
 
   it("saves an account preference without overwriting the visitor preference", async () => {

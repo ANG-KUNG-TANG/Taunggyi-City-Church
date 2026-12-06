@@ -82,7 +82,7 @@ describe("Role access matrix", () => {
 });
 
 describe("Navigation permissions", () => {
-  it("defines navigation for all nine management areas", () => {
+  it("defines navigation for all management areas and personal settings", () => {
     expect(NAVIGATION_ITEMS.map((item) => item.path)).toEqual([
       "/dashboard",
       "/members",
@@ -93,6 +93,7 @@ describe("Navigation permissions", () => {
       "/reports",
       "/finance",
       "/administration",
+      "/settings",
     ]);
   });
 
@@ -131,5 +132,24 @@ describe("Navigation permissions", () => {
     expect(hasRole(zoneLeader, ROLE_ACCESS.announcements)).toBe(false);
     expect(hasRole(pastor, ROLE_ACCESS.activities)).toBe(true);
     expect(hasRole(administrator, ROLE_ACCESS.announcements)).toBe(true);
+  });
+
+  it("allows all staff roles to access personal settings", () => {
+    const settingsItem = NAVIGATION_ITEMS.find(
+      (item) => item.path === "/settings",
+    );
+
+    expect(settingsItem).toBeDefined();
+
+    expect(settingsItem!.allowedRoles).toEqual([
+      ROLE_CODES.ZONE_LEADER,
+      ROLE_CODES.PASTOR,
+      ROLE_CODES.ADMINISTRATOR,
+    ]);
+
+    expect(hasRole(zoneLeader, settingsItem!.allowedRoles)).toBe(true);
+    expect(hasRole(pastor, settingsItem!.allowedRoles)).toBe(true);
+    expect(hasRole(administrator, settingsItem!.allowedRoles)).toBe(true);
+    expect(hasRole(null, settingsItem!.allowedRoles)).toBe(false);
   });
 });
