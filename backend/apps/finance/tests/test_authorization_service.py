@@ -373,3 +373,37 @@ class FinancialAuthorizationServiceTests(TestCase):
         self.assertNotIn("donor_identity", event.after_data)
         self.assertNotIn("Private Donor", str(event.before_data))
         self.assertNotIn("Private Donor", str(event.after_data))
+
+    def test_adjustment_reason_is_excluded_from_authorisation_audit(self):
+        donation = self.create_authorised_donation()
+
+        adjustment = FinancialAdjustmentService.create_adjustment(
+            actor=self.pastor,
+            donation_id=donation.id,
+            adjustment_type=FinancialAdjustment.AdjustmentType.CORRECTION,
+            amount_delta=Decimal("-10.00"),
+            reason="Confidential adjustment explanation.",
+        )
+
+        FinancialAuthorizationService.decide_adjustment(
+            actor=self.pastor,
+            target_id=adjustment.id,
+            decision=FinancialAuthorization.Decision.AUTHORISE,
+        )
+
+        event = AuditLog.objects.get(
+            entity_type="FinancialAdjustment",
+            entity_id=adjustment.id,
+            action=AuditLog.Action.AUTHORISE,
+        )
+
+        self.assertNotIn("reason", event.before_data)
+        self.assertNotIn("reason", event.after_data)
+        self.assertNotIn(
+            "Confidential adjustment explanation.",
+            str(event.before_data),
+        )
+        self.assertNotIn(
+            "Confidential adjustment explanation.",
+            str(event.after_data),
+        )

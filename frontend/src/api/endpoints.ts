@@ -98,4 +98,8 @@ export const API_ENDPOINTS = {
       pendingAuthorisations: "/finance/reports/pending-authorisations/",
     },
   },
+  administration: {
+    summary: "/administration/summary/",
+    auditLogs: "/administration/audit-logs/",
+  },
 } as const;
