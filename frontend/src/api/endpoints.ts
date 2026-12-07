@@ -99,6 +99,8 @@ export const API_ENDPOINTS = {
     },
   },
   administration: {
+    configuration: "/administration/configuration/",
+    churchInformation: "/administration/configuration/church-info/",
     summary: "/administration/summary/",
     auditLogs: "/administration/audit-logs/",
     staff: "/administration/staff/",

@@ -150,7 +150,7 @@ function AdministrationContent({
     },
     {
       label: a.systemConfiguration,
-      path: null,
+      path: "/administration/configuration",
       allowed: true,
     },
     {

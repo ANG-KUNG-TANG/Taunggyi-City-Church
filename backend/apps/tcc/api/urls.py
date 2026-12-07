@@ -15,6 +15,10 @@ from apps.tcc.api.administration_view import (
     AdministrationSummaryView,
     GeneralAuditLogView,
 )
+from apps.church_info.views.configuration_view import (
+    ChurchInformationConfigurationView,
+    SystemConfigurationView,
+)
 
 
 urlpatterns = [
@@ -62,5 +66,15 @@ urlpatterns = [
         "v1/administration/staff/<uuid:account_id>/roles/",
         StaffRolesView.as_view(),
         name="administration-staff-roles",
+    ),
+    path(
+        "v1/administration/configuration/",
+        SystemConfigurationView.as_view(),
+        name="administration-configuration",
+    ),
+    path(
+        "v1/administration/configuration/church-info/",
+        ChurchInformationConfigurationView.as_view(),
+        name="administration-church-information",
     ),
 ]

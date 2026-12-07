@@ -11,6 +11,8 @@ export function usePublicChurchInformation() {
   return useQuery({
     queryKey: churchInfoKeys.public(),
     queryFn: churchInfoService.getPublicChurchInformation,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
   });
 }

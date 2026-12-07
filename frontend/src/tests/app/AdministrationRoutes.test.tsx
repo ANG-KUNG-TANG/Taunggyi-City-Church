@@ -42,8 +42,13 @@ vi.mock("@/features/administration/pages/RolesPermissionMatrixPage", () => ({
   ),
 }));
 
+vi.mock("@/features/administration/pages/SystemConfigurationPage", () => ({
+  SystemConfigurationPage: () => <h1>System Configuration Route Content</h1>,
+}));
+
 const administrationRoutes = [
   ["/administration", "Administration Route Content"],
+  ["/administration/configuration", "System Configuration Route Content"],
   ["/administration/roles", "Roles Permission Matrix Route Content"],
   ["/administration/staff", "Staff Directory Route Content"],
   ["/administration/staff/staff-1", "Staff Details Route Content"],
