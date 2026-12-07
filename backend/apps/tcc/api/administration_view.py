@@ -10,6 +10,9 @@ from rest_framework.views import APIView
 from apps.accounts.models.role import Role
 from apps.accounts.permissions.role_permission import IsAdministrator
 from apps.audit.models.audit_log import AuditLog
+from apps.audit.selectors.audit_selectors import get_general_audit_history
+from apps.audit.serializers.audit_query_serializers import AuditHistoryQuerySerializer
+from apps.audit.views.read_only import AuditReadOnlyAPIView
 
 
 class AdministrationSummaryView(APIView):
@@ -59,34 +62,19 @@ class GeneralAuditPagination(PageNumberPagination):
     max_page_size = 100
 
 
-class GeneralAuditLogView(APIView):
+class GeneralAuditLogView(AuditReadOnlyAPIView):
     """Read-only general audit metadata for Administrators."""
 
     permission_classes = [IsAdministrator]
-    http_method_names = ["get", "head", "options"]
 
     def get(self, request):
-        queryset = AuditLog.objects.order_by(
-            "-occurred_at",
-            "-id",
-        ).values(
-            "id",
-            "actor_id",
-            "entity_type",
-            "entity_id",
-            "action",
-            "occurred_at",
+        # Preserve explicitly empty query values for validation.
+        serializer = AuditHistoryQuerySerializer(
+            data=request.query_params.dict(),
         )
+        serializer.is_valid(raise_exception=True)
+        queryset = get_general_audit_history(serializer.validated_data)
 
         paginator = GeneralAuditPagination()
-
-        page = paginator.paginate_queryset(
-            queryset,
-            request,
-            view=self,
-        )
-
-        response = paginator.get_paginated_response(page)
-        response["Cache-Control"] = "no-store"
-
-        return response
+        page = paginator.paginate_queryset(queryset, request, view=self)
+        return paginator.get_paginated_response(page)

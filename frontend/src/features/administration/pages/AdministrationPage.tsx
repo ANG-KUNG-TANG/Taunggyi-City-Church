@@ -1,9 +1,16 @@
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 
-import { ArrowRight, Settings, ShieldCheck, Users } from "lucide-react";
+import {
+  ArrowRight,
+  ClipboardList,
+  Settings,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
 
 import { useLanguage } from "@/i18n/useLanguage";
+import { auditLabels } from "@/features/audit/i18n/auditLabels";
 
 import { AdministrationOverview } from "../components/AdministrationOverview";
 import { permissionMatrixLabels } from "../i18n/permissionMatrixLabels";
@@ -14,6 +21,7 @@ export function AdministrationPage() {
 
   const roleLabels = permissionMatrixLabels[language];
   const configurationLabels = systemConfigurationLabels[language];
+  const audit = auditLabels[language];
 
   const { hash } = useLocation();
 
@@ -89,6 +97,22 @@ export function AdministrationPage() {
           </p>
         </div>
 
+        <ArrowRight size={20} className="shrink-0" aria-hidden="true" />
+      </Link>
+
+      <Link
+        to="/administration/audit-logs"
+        className="flex items-center gap-4 rounded-xl border border-border bg-white p-5 text-primary transition-colors hover:bg-sage"
+      >
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-light">
+          <ClipboardList size={24} aria-hidden="true" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <h2 className="font-semibold">{audit.general}</h2>
+          <p className="mt-1 text-sm text-text-secondary">
+            {audit.generalDescription}
+          </p>
+        </div>
         <ArrowRight size={20} className="shrink-0" aria-hidden="true" />
       </Link>
 

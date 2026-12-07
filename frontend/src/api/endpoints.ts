@@ -89,6 +89,7 @@ export const API_ENDPOINTS = {
       authorise: (id: string) => `/finance/adjustments/${id}/authorise/`,
     },
     auditHistory: "/finance/audit-history/",
+    authorizationHistory: "/finance/authorization-history/",
     reports: {
       summary: "/finance/reports/summary/",
       dailyFunds: "/finance/reports/daily-funds/",

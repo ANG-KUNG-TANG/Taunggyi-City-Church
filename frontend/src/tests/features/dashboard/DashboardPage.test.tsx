@@ -16,6 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AuthContext } from "@/auth/AuthContext";
 import { ROLE_CODES } from "@/auth/auth.types";
+import { getAuthSessionVersion } from "@/auth/tokenStore";
 import type { AuthUser } from "@/auth/auth.types";
 
 import { LanguageProvider } from "@/i18n/LanguageProvider";
@@ -621,7 +622,15 @@ describe("Role-based Dashboard", () => {
 
     expect(within(audit).getByText("staff-1")).toBeInTheDocument();
 
-    expect(administrationService.getAuditLogs).toHaveBeenCalledWith(1, 5);
+    expect(administrationService.getAuditLogs).toHaveBeenCalledWith(
+      1,
+      5,
+      getAuthSessionVersion(),
+      expect.any(AbortSignal),
+    );
+    expect(
+      screen.getByRole("link", { name: "General Audit Logs" }),
+    ).toHaveAttribute("href", "/administration/audit-logs");
   });
 
   /* ------------------------------------------------------------------------ */
