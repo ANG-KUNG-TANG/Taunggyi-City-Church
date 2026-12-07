@@ -4,23 +4,30 @@ import {
   LayoutDashboard,
   MapPinned,
   Megaphone,
-  Settings,
+  ShieldCheck,
   Users,
   Wallet,
 } from "lucide-react";
+
 import type { LucideIcon } from "lucide-react";
+
 import { NavLink } from "react-router-dom";
 
 import { useAuth } from "@/auth/hooks/useAuth";
 import { useLanguage } from "@/i18n/useLanguage";
 import { NAVIGATION_ITEMS } from "@/permissions/navigation";
 import { hasRole } from "@/permissions/roleAccess";
+
 import { UserDropdown } from "./UserDropdown";
 
 interface SidebarProps {
   isOpen: boolean;
   onClose: () => void;
 }
+
+/* -------------------------------------------------------------------------- */
+/* Navigation icons                                                           */
+/* -------------------------------------------------------------------------- */
 
 const NAVIGATION_ICONS: Record<string, LucideIcon> = {
   "/dashboard": LayoutDashboard,
@@ -31,12 +38,16 @@ const NAVIGATION_ICONS: Record<string, LucideIcon> = {
   "/announcements": Megaphone,
   "/reports": ChartNoAxesCombined,
   "/finance": Wallet,
-  "/administration": Settings,
-  "/settings": Settings,
+  "/administration": ShieldCheck,
 };
+
+/* -------------------------------------------------------------------------- */
+/* Sidebar                                                                    */
+/* -------------------------------------------------------------------------- */
 
 export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const { user } = useAuth();
+
   const { translations: t } = useLanguage();
 
   const navigationLabels: Record<string, string> = {
@@ -49,15 +60,31 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
     "/reports": t.common.reports,
     "/finance": t.common.finance,
     "/administration": t.common.administration,
-    "/settings": t.common.settings,
   };
 
-  const visibleItems = NAVIGATION_ITEMS.filter((item) =>
-    hasRole(user, item.allowedRoles),
+  /* ------------------------------------------------------------------------ */
+  /* Permission-filtered navigation                                           */
+  /* ------------------------------------------------------------------------ */
+
+  const visibleItems = NAVIGATION_ITEMS.filter(
+    (item) => item.path !== "/settings" && hasRole(user, item.allowedRoles),
   );
+
+  const mainItems = visibleItems.filter(
+    (item) => item.path !== "/administration",
+  );
+
+  const footerItems = visibleItems.filter(
+    (item) => item.path === "/administration",
+  );
+
+  /* ------------------------------------------------------------------------ */
+  /* Navigation item renderer                                                 */
+  /* ------------------------------------------------------------------------ */
 
   function renderItem(item: (typeof NAVIGATION_ITEMS)[number]) {
     const Icon = NAVIGATION_ICONS[item.path];
+
     return (
       <NavLink
         key={item.path}
@@ -73,12 +100,17 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         }
       >
         {Icon && <Icon size={19} className="shrink-0" aria-hidden="true" />}
+
         <span className="min-w-0 break-words leading-relaxed">
           {navigationLabels[item.path] ?? item.label}
         </span>
       </NavLink>
     );
   }
+
+  /* ------------------------------------------------------------------------ */
+  /* Sidebar layout                                                           */
+  /* ------------------------------------------------------------------------ */
 
   return (
     <aside
@@ -88,45 +120,52 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           : "invisible -translate-x-full lg:visible"
       }`}
     >
+      {/* Church branding */}
+
       <div className="flex min-h-20 shrink-0 items-center gap-3 border-b border-border px-6 py-3">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-white">
           <span className="text-lg font-bold">TCC</span>
         </div>
+
         <div className="min-w-0">
           <h1 className="text-sm font-bold text-primary">{t.common.appName}</h1>
+
           <p className="text-xs leading-relaxed text-text-secondary">
             {t.common.communityManagement}
           </p>
         </div>
       </div>
 
+      {/* Main navigation */}
+
       <nav
         aria-label={t.common.mainMenu}
         className="flex min-h-0 flex-1 flex-col"
       >
-        <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-4 py-6">
+        <div
+          data-sidebar-section="main"
+          className="min-h-0 flex-1 space-y-2 overflow-y-auto px-4 py-6"
+        >
           <p className="mb-4 px-3 text-xs font-semibold text-text-secondary">
             {t.common.mainMenu}
           </p>
-          {visibleItems
-            .filter(
-              (item) =>
-                item.path !== "/settings" && item.path !== "/administration",
-            )
-            .map(renderItem)}
+
+          {mainItems.map(renderItem)}
         </div>
-        <div
-          data-sidebar-section="footer"
-          className="shrink-0 border-t border-border px-4 py-2"
-        >
-          {visibleItems
-            .filter(
-              (item) =>
-                item.path === "/settings" || item.path === "/administration",
-            )
-            .map(renderItem)}
-        </div>
+
+        {/* Administrator-only footer */}
+
+        {footerItems.length > 0 && (
+          <div
+            data-sidebar-section="footer"
+            className="shrink-0 border-t border-border px-4 py-2"
+          >
+            {footerItems.map(renderItem)}
+          </div>
+        )}
       </nav>
+
+      {/* Personal account navigation */}
 
       <div className="shrink-0 border-t border-border px-4 py-3">
         <UserDropdown onNavigate={onClose} />

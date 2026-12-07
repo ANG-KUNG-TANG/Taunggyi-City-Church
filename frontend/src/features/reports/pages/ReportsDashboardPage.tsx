@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { getApiErrorMessage } from "@/api/errorHandler";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import {
@@ -10,7 +11,6 @@ import {
 } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Spinner } from "@/components/ui/Spinner";
-import { getApiErrorMessage } from "@/api/errorHandler";
 
 import {
   useAttendanceSummary,
@@ -48,7 +48,7 @@ function downloadCsv(blob: Blob, filename: string) {
   link.click();
   link.remove();
 
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function formatNumber(value: number): string {
@@ -56,25 +56,41 @@ function formatNumber(value: number): string {
 }
 
 export function ReportsDashboardPage() {
+  // Draft dates are changed by the user.
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+
+  // Applied dates are used by the report query and CSV export.
+  const [appliedDateRange, setAppliedDateRange] = useState<ReportDateRange>({});
 
   const [isExportingMembers, setIsExportingMembers] = useState(false);
   const [isExportingAttendance, setIsExportingAttendance] = useState(false);
   const [exportError, setExportError] = useState("");
 
-  const dateRange: ReportDateRange = {
-    ...(startDate ? { start_date: startDate } : {}),
-    ...(endDate ? { end_date: endDate } : {}),
-  };
+  const invalidDateRange = Boolean(startDate && endDate && startDate > endDate);
 
   const memberQuery = useMemberSummary();
-  const attendanceQuery = useAttendanceSummary(dateRange);
+  const attendanceQuery = useAttendanceSummary(appliedDateRange);
 
   const memberSummary = memberQuery.data;
   const attendanceSummary = attendanceQuery.data;
 
-  const invalidDateRange = Boolean(startDate && endDate && startDate > endDate);
+  function applyDateRange() {
+    if (invalidDateRange) {
+      return;
+    }
+
+    setAppliedDateRange({
+      ...(startDate ? { start_date: startDate } : {}),
+      ...(endDate ? { end_date: endDate } : {}),
+    });
+  }
+
+  function resetDateRange() {
+    setStartDate("");
+    setEndDate("");
+    setAppliedDateRange({});
+  }
 
   async function handleMemberExport() {
     setExportError("");
@@ -101,13 +117,13 @@ export function ReportsDashboardPage() {
     setIsExportingAttendance(true);
 
     try {
-      const blob = await reportService.exportAttendance(dateRange);
+      const blob = await reportService.exportAttendance(appliedDateRange);
 
       const filename =
         [
           "tcc-attendance-report",
-          startDate || "all-dates",
-          endDate || "present",
+          appliedDateRange.start_date || "all-dates",
+          appliedDateRange.end_date || "present",
         ].join("-") + ".csv";
 
       downloadCsv(blob, filename);
@@ -118,11 +134,6 @@ export function ReportsDashboardPage() {
     } finally {
       setIsExportingAttendance(false);
     }
-  }
-
-  function resetDateRange() {
-    setStartDate("");
-    setEndDate("");
   }
 
   return (
@@ -307,7 +318,7 @@ export function ReportsDashboardPage() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => void attendanceQuery.refetch()}
+                onClick={applyDateRange}
                 disabled={invalidDateRange || attendanceQuery.isFetching}
               >
                 Apply date range
@@ -317,7 +328,12 @@ export function ReportsDashboardPage() {
                 variant="ghost"
                 size="sm"
                 onClick={resetDateRange}
-                disabled={!startDate && !endDate}
+                disabled={
+                  !startDate &&
+                  !endDate &&
+                  !appliedDateRange.start_date &&
+                  !appliedDateRange.end_date
+                }
               >
                 Clear dates
               </Button>

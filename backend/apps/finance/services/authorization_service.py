@@ -97,7 +97,6 @@ class FinancialAuthorizationService:
                     ),
                     "adjustment_type": record.adjustment_type,
                     "amount_delta": str(record.amount_delta),
-                    "reason": record.reason,
                 }
             )
 

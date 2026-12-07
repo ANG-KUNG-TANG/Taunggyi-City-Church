@@ -8,7 +8,7 @@ import { ForbiddenPage } from "@/pages/ForbiddenPage";
 import { HomePage } from "@/pages/HomePage";
 import { LoginPage } from "@/pages/LoginPage";
 import { NotFoundPage } from "@/pages/NotfoundPage";
-import { PlaceholderPage } from "@/pages/PlaceholderPage";
+// import { PlaceholderPage } from "@/pages/PlaceholderPage";
 import { ROLE_ACCESS } from "@/permissions/roleAccess";
 import { ProfilePage } from "@/features/profile/pages/ProfilePage";
 import { SettingsPage } from "@/features/settings/pages/SettingsPage";
@@ -25,6 +25,8 @@ import { AttendanceManagementPage } from "@/features/attendance/pages/Attendance
 import FinanceDashboardPage from "@/features/finance/pages/FinanceDashboardPage";
 import { DonationManagementPage } from "@/features/finance/pages/DonationManagementPage";
 import { ReportsDashboardPage } from "@/features/reports/pages/ReportsDashboardPage";
+import { DashboardPage } from "@/features/dashboard/pages/DashboardPage";
+import { AdministrationPage } from "@/features/administration/pages/AdministrationPage";
 
 export function AppRouter() {
   return (
@@ -62,15 +64,7 @@ export function AppRouter() {
             >
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="/profile" element={<ProfilePage />} />
-              <Route
-                path="/dashboard"
-                element={
-                  <PlaceholderPage
-                    title="Dashboard"
-                    description="Welcome to Taunggyi City Church Community Management System."
-                  />
-                }
-              />
+              <Route path="/dashboard" element={<DashboardPage />} />
             </Route>
 
             <Route
@@ -133,14 +127,15 @@ export function AppRouter() {
               }
             >
               <Route
-                path="/administration"
                 element={
-                  <PlaceholderPage
-                    title="Administration"
-                    description="Manage system administration."
-                  />
+                  <ProtectedRoute allowedRoles={ROLE_ACCESS.administration} />
                 }
-              />
+              >
+                <Route
+                  path="/administration"
+                  element={<AdministrationPage />}
+                />
+              </Route>
             </Route>
           </Route>
         </Route>
