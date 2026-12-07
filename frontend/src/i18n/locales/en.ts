@@ -65,6 +65,16 @@ export const en = {
     administrator: "Administrator",
   },
 
+  profile: {
+    title: "My Profile",
+    description: "View your personal account information.",
+    accountMenu: "Account menu",
+    accountInformation: "Account Information",
+    email: "Email Address",
+    roles: "Assigned Roles",
+    noRoles: "No assigned roles",
+    readOnly: "Account roles are managed by authorized staff.",
+  },
   settings: {
     title: "Account Settings",
     description: "Manage your personal account preferences.",
