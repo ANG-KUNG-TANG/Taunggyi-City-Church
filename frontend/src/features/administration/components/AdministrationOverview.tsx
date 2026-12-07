@@ -140,7 +140,7 @@ function AdministrationContent({
     },
     {
       label: a.staffAccounts,
-      path: null,
+      path: "/administration/staff",
       allowed: true,
     },
     {

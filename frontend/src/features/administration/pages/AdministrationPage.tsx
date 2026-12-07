@@ -1,7 +1,10 @@
 import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+
+import { ArrowRight, Users } from "lucide-react";
 
 import { useLanguage } from "@/i18n/useLanguage";
+
 import { AdministrationOverview } from "../components/AdministrationOverview";
 
 export function AdministrationPage() {
@@ -11,7 +14,9 @@ export function AdministrationPage() {
 
   useEffect(() => {
     if (hash === "#audit-logs") {
-      document.getElementById("audit-logs")?.scrollIntoView({ block: "start" });
+      document
+        .getElementById("audit-logs")
+        ?.scrollIntoView?.({ block: "start" });
     }
   }, [hash]);
 
@@ -24,6 +29,25 @@ export function AdministrationPage() {
           {t.administration.description}
         </p>
       </header>
+
+      <Link
+        to="/administration/staff"
+        className="flex items-center gap-4 rounded-xl border border-border bg-white p-5 text-primary transition-colors hover:bg-sage"
+      >
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-light">
+          <Users size={24} aria-hidden="true" />
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <h2 className="font-semibold">{t.staffManagement.manageStaff}</h2>
+
+          <p className="mt-1 text-sm text-text-secondary">
+            {t.staffManagement.description}
+          </p>
+        </div>
+
+        <ArrowRight size={20} className="shrink-0" aria-hidden="true" />
+      </Link>
 
       <AdministrationOverview />
     </div>
