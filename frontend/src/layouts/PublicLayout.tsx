@@ -25,7 +25,9 @@ export function PublicLayout() {
     { label: t.common.announcements, href: "/public/announcements" },
   ];
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { data } = usePublicChurchInformation();
+  const { data: publishedData, isError } = usePublicChurchInformation();
+
+  const data = isError ? undefined : publishedData;
 
   const churchName = data?.church_name || t.common.appName;
   const socialLinks = getValidSocialLinks(data?.social_links);

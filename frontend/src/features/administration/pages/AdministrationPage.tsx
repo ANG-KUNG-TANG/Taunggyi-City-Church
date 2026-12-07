@@ -1,17 +1,19 @@
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 
-import { ArrowRight, ShieldCheck, Users } from "lucide-react";
+import { ArrowRight, Settings, ShieldCheck, Users } from "lucide-react";
 
 import { useLanguage } from "@/i18n/useLanguage";
 
 import { AdministrationOverview } from "../components/AdministrationOverview";
 import { permissionMatrixLabels } from "../i18n/permissionMatrixLabels";
+import { systemConfigurationLabels } from "../i18n/systemConfigurationLabels";
 
 export function AdministrationPage() {
   const { translations: t, language } = useLanguage();
 
   const roleLabels = permissionMatrixLabels[language];
+  const configurationLabels = systemConfigurationLabels[language];
 
   const { hash } = useLocation();
 
@@ -65,6 +67,25 @@ export function AdministrationPage() {
 
           <p className="mt-1 text-sm text-text-secondary">
             {roleLabels.description}
+          </p>
+        </div>
+
+        <ArrowRight size={20} className="shrink-0" aria-hidden="true" />
+      </Link>
+
+      <Link
+        to="/administration/configuration"
+        className="flex items-center gap-4 rounded-xl border border-border bg-white p-5 text-primary transition-colors hover:bg-sage"
+      >
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-light">
+          <Settings size={24} aria-hidden="true" />
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <h2 className="font-semibold">{configurationLabels.title}</h2>
+
+          <p className="mt-1 text-sm text-text-secondary">
+            {configurationLabels.description}
           </p>
         </div>
 

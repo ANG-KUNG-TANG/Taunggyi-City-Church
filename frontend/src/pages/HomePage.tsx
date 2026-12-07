@@ -26,7 +26,9 @@ const features = [
 ];
 
 export function HomePage() {
-  const { data, isError } = usePublicChurchInformation();
+  const { data: publishedData, isError } = usePublicChurchInformation();
+
+  const data = isError ? undefined : publishedData;
 
   const serviceTimes = getValidServiceTimes(data?.service_times);
   const socialLinks = getValidSocialLinks(data?.social_links);

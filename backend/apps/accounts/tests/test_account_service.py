@@ -300,7 +300,12 @@ class AccountDeactivationConcurrencyTests(TransactionTestCase):
         if connection.vendor != "postgresql":
             self.skipTest("This concurrency test requires PostgreSQL.")
 
-        administrator_role = Role.objects.get(code="ADMINISTRATOR")
+        administrator_role, _ = Role.objects.get_or_create(
+            code="ADMINISTRATOR",
+            defaults={
+                "name": "Administrator",
+            },
+        )
 
         first_admin = User.objects.create_user(
             email="first-admin@example.com",
