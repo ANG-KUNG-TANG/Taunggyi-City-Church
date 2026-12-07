@@ -11,6 +11,7 @@ from apps.finance.views.authorizations_views import (
     FinancialAdjustmentAuthorizationView,
     FundTransactionAuthorizationView,
 )
+from apps.finance.views.authorization_history_view import AuthorizationHistoryView
 from apps.finance.views.donation_views import (
     DonationDetailView,
     DonationListCreateView,
@@ -85,6 +86,11 @@ urlpatterns = [
         "audit-history/",
         FinancialAuditHistoryView.as_view(),
         name="financial-audit-history",
+    ),
+    path(
+        "authorization-history/",
+        AuthorizationHistoryView.as_view(),
+        name="financial-authorization-history",
     ),
     path(
         "reports/summary/",

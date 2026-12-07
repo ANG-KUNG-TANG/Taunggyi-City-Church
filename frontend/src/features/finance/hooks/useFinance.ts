@@ -360,9 +360,4 @@ export function usePendingAuthorisationsReport(
 /* Financial audit history                                                    */
 /* -------------------------------------------------------------------------- */
 
-export function useFinancialAuditHistory(params: FinancialAuditFilters = {}) {
-  return useQuery({
-    queryKey: financeKeys.auditList(params),
-    queryFn: () => financeService.getAuditHistory(params),
-  });
-}
+export { useFinancialAuditHistory } from "@/features/audit/hooks/useAuditReview";

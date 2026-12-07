@@ -33,12 +33,14 @@ import { PublicAnnouncementDetailPage } from "@/features/announcements/pages/Pub
 import { AttendanceManagementPage } from "@/features/attendance/pages/AttendanceManagementPage";
 
 import FinanceDashboardPage from "@/features/finance/pages/FinanceDashboardPage";
+import { FinancialAuditHistoryPage } from "@/features/finance/pages/FinancialAuditHistoryPage";
 import { DonationManagementPage } from "@/features/finance/pages/DonationManagementPage";
 
 import { ReportsDashboardPage } from "@/features/reports/pages/ReportsDashboardPage";
 import { DashboardPage } from "@/features/dashboard/pages/DashboardPage";
 
 import { AdministrationPage } from "@/features/administration/pages/AdministrationPage";
+import { GeneralAuditLogsPage } from "@/features/administration/pages/GeneralAuditLogsPage";
 import { SystemConfigurationPage } from "@/features/administration/pages/SystemConfigurationPage";
 import { RolesPermissionMatrixPage } from "@/features/administration/pages/RolesPermissionMatrixPage";
 import { StaffManagementPage } from "@/features/administration/pages/StaffManagementPage";
@@ -151,6 +153,11 @@ export function AppRouter() {
               <Route path="/finance" element={<FinanceDashboardPage />} />
 
               <Route
+                path="/finance/audit-history"
+                element={<FinancialAuditHistoryPage />}
+              />
+
+              <Route
                 path="/finance/donations"
                 element={<DonationManagementPage />}
               />
@@ -172,6 +179,11 @@ export function AppRouter() {
               }
             >
               <Route path="/administration" element={<AdministrationPage />} />
+
+              <Route
+                path="/administration/audit-logs"
+                element={<GeneralAuditLogsPage />}
+              />
 
               <Route
                 path="/administration/configuration"

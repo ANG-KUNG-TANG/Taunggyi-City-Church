@@ -1,12 +1,11 @@
 """Read-only API for financial audit history."""
 
 from rest_framework.pagination import PageNumberPagination
-from rest_framework.response import Response
-from rest_framework.views import APIView
 
 from apps.audit.selectors.audit_selectors import (
     get_financial_audit_history,
 )
+from apps.audit.views.read_only import AuditReadOnlyAPIView
 from apps.finance.permissions.finance_permissions import CanManageFinance
 from apps.finance.serializers.financial_audit_serializers import (
     FinancialAuditHistoryQuerySerializer,
@@ -22,11 +21,10 @@ class FinancialAuditPagination(PageNumberPagination):
     max_page_size = 100
 
 
-class FinancialAuditHistoryView(APIView):
+class FinancialAuditHistoryView(AuditReadOnlyAPIView):
     """Retrieve immutable audit events for financial records."""
 
     permission_classes = [CanManageFinance]
-    http_method_names = ["get", "head", "options"]
 
     def get(self, request):
         query_serializer = FinancialAuditHistoryQuerySerializer(

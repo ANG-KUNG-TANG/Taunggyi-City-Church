@@ -19,6 +19,7 @@ import {
 import { formatDashboardNumber } from "@/features/dashboard/utils/dashboardFormatting";
 
 import { administrationService } from "../services/administrationService";
+import { auditLabels } from "@/features/audit/i18n/auditLabels";
 
 interface AdministrationOverviewProps {
   compact?: boolean;
@@ -27,15 +28,24 @@ interface AdministrationOverviewProps {
 export function AdministrationOverview({
   compact = false,
 }: AdministrationOverviewProps) {
-  const { user } = useAuth();
+  const { user, isAuthenticated, isLoading } = useAuth();
 
-  if (!user || !hasRole(user, ROLE_ACCESS.administration)) {
+  if (
+    isLoading ||
+    !isAuthenticated ||
+    !user ||
+    !hasRole(user, ROLE_ACCESS.administration)
+  ) {
     return null;
   }
 
   return (
     <AdministrationContent
-      key={`${user.id}:${getAuthSessionVersion()}`}
+      key={JSON.stringify([
+        user.id,
+        getAuthSessionVersion(),
+        [...user.roles].sort(),
+      ])}
       user={user}
       compact={compact}
     />
@@ -49,16 +59,18 @@ function AdministrationContent({
   user: AuthUser;
   compact: boolean;
 }) {
-  const { translations: t, locale } = useLanguage();
+  const { translations: t, locale, language } = useLanguage();
 
   const a = t.administration;
+  const labels = auditLabels[language];
+  const session = getAuthSessionVersion();
 
   const [page, setPage] = useState(1);
 
   const accountKey = [
     "administration",
     user.id,
-    getAuthSessionVersion(),
+    session,
     [...user.roles].sort().join("|"),
   ] as const;
 
@@ -70,8 +82,18 @@ function AdministrationContent({
 
   const auditQuery = useQuery({
     queryKey: [...accountKey, "audit", page, compact ? 5 : 20],
-    queryFn: () => administrationService.getAuditLogs(page, compact ? 5 : 20),
+    queryFn: ({ signal }) =>
+      administrationService.getAuditLogs(
+        page,
+        compact ? 5 : 20,
+        session,
+        signal,
+      ),
     retry: false,
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
   });
 
   const number = (value: number) => formatDashboardNumber(value, locale);
@@ -135,7 +157,7 @@ function AdministrationContent({
     },
     {
       label: a.auditLogs,
-      path: "/administration#audit-logs",
+      path: "/administration/audit-logs",
       allowed: true,
     },
     {
@@ -155,7 +177,7 @@ function AdministrationContent({
     },
     {
       label: a.financialAudit,
-      path: null,
+      path: "/finance/audit-history",
       allowed: true,
     },
   ];
@@ -338,15 +360,7 @@ function AdministrationContent({
                 </div>
               )}
 
-              {compact ? (
-                <Link
-                  to="/administration#audit-logs"
-                  className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
-                >
-                  {a.auditLogs}
-                  <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-              ) : (
+              {!compact && (
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <button
                     type="button"
@@ -376,6 +390,13 @@ function AdministrationContent({
             </>
           )}
         </DashboardSection>
+        <Link
+          to="/administration/audit-logs"
+          className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
+        >
+          {labels.general}
+          <ArrowRight size={16} aria-hidden="true" />
+        </Link>
       </div>
 
       <section

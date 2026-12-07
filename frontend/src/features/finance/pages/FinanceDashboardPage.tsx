@@ -11,7 +11,9 @@ import {
   usePendingAuthorisationsReport,
 } from "@/features/finance/hooks/useFinance";
 import type { DecimalString } from "@/features/finance/types/finance.types";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useLanguage } from "@/i18n/useLanguage";
+import { auditLabels } from "@/features/audit/i18n/auditLabels";
 import { Button } from "@/components/ui/Button";
 
 function formatDecimalAmount(amount: DecimalString): string {
@@ -101,6 +103,8 @@ export default function FinanceDashboardPage() {
   const summaryQuery = useFinancialSummary();
   const pendingQuery = usePendingAuthorisationsReport();
   const navigate = useNavigate();
+  const { language } = useLanguage();
+  const audit = auditLabels[language];
 
   const summary = summaryQuery.data;
   const pending = pendingQuery.data?.pending;
@@ -129,6 +133,12 @@ export default function FinanceDashboardPage() {
           <Button onClick={() => navigate("/finance/donations")}>
             Manage Donations
           </Button>
+          <Link
+            to="/finance/audit-history"
+            className="rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-primary hover:bg-sage focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            {audit.financial}
+          </Link>
           <Badge variant="info">Financial Overview</Badge>
         </div>
       </div>
