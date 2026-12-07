@@ -145,7 +145,7 @@ function AdministrationContent({
     },
     {
       label: a.roles,
-      path: null,
+      path: "/administration/roles",
       allowed: true,
     },
     {
