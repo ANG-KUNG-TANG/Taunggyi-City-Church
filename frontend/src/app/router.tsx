@@ -2,49 +2,67 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 
 import { ProtectedRoute } from "@/app/ProtectedRoute";
 import { PublicRoute } from "@/app/routes/PublicRoute";
+
 import { DashboardLayout } from "@/layouts/DashboardLayout";
 import { PublicLayout } from "@/layouts/PublicLayout";
+
 import { ForbiddenPage } from "@/pages/ForbiddenPage";
 import { HomePage } from "@/pages/HomePage";
 import { LoginPage } from "@/pages/LoginPage";
 import { NotFoundPage } from "@/pages/NotfoundPage";
-// import { PlaceholderPage } from "@/pages/PlaceholderPage";
+
 import { ROLE_ACCESS } from "@/permissions/roleAccess";
+
 import { ProfilePage } from "@/features/profile/pages/ProfilePage";
 import { SettingsPage } from "@/features/settings/pages/SettingsPage";
+
 import { MemberListPage } from "@/features/members/pages/MemberListPage";
 import { MemberDetailPage } from "@/features/members/pages/MemberDetailPage";
+
 import { ZoneListPage } from "@/features/zones/pages/ZoneListPage";
+
 import { ActivityManagementPage } from "@/features/activities/pages/ActivityManagementPage";
 import { AnnouncementManagementPage } from "@/features/announcements/pages/AnnouncementManagementPage";
+
 import { PublicActivitiesPage } from "@/features/activities/pages/PublicActivitiesPage";
 import { PublicActivityDetailPage } from "@/features/activities/pages/PublicActivityDetailPage";
+
 import { PublicAnnouncementsPage } from "@/features/announcements/pages/PublicAnnouncementsPage";
 import { PublicAnnouncementDetailPage } from "@/features/announcements/pages/PublicAnnouncementDetailPage";
+
 import { AttendanceManagementPage } from "@/features/attendance/pages/AttendanceManagementPage";
+
 import FinanceDashboardPage from "@/features/finance/pages/FinanceDashboardPage";
 import { DonationManagementPage } from "@/features/finance/pages/DonationManagementPage";
+
 import { ReportsDashboardPage } from "@/features/reports/pages/ReportsDashboardPage";
 import { DashboardPage } from "@/features/dashboard/pages/DashboardPage";
+
 import { AdministrationPage } from "@/features/administration/pages/AdministrationPage";
+import { StaffManagementPage } from "@/features/administration/pages/StaffManagementPage";
+import { StaffAccountDetailsPage } from "@/features/administration/pages/StaffAccountDetailsPage";
 
 export function AppRouter() {
   return (
     <BrowserRouter>
       <Routes>
         {/* Public church website */}
-        {/* Public church website */}
+
         <Route element={<PublicLayout />}>
           <Route path="/" element={<HomePage />} />
+
           <Route path="/public/activities" element={<PublicActivitiesPage />} />
+
           <Route
             path="/public/activities/:id"
             element={<PublicActivityDetailPage />}
           />
+
           <Route
             path="/public/announcements"
             element={<PublicAnnouncementsPage />}
           />
+
           <Route
             path="/public/announcements/:id"
             element={<PublicAnnouncementDetailPage />}
@@ -52,27 +70,38 @@ export function AppRouter() {
         </Route>
 
         {/* Authentication */}
+
         <Route element={<PublicRoute />}>
           <Route path="/login" element={<LoginPage />} />
         </Route>
 
         {/* Protected management system */}
+
         <Route element={<ProtectedRoute />}>
           <Route element={<DashboardLayout />}>
+            {/* Dashboard and personal account */}
+
             <Route
               element={<ProtectedRoute allowedRoles={ROLE_ACCESS.dashboard} />}
             >
-              <Route path="/settings" element={<SettingsPage />} />
-              <Route path="/profile" element={<ProfilePage />} />
               <Route path="/dashboard" element={<DashboardPage />} />
+
+              <Route path="/settings" element={<SettingsPage />} />
+
+              <Route path="/profile" element={<ProfilePage />} />
             </Route>
+
+            {/* Member management */}
 
             <Route
               element={<ProtectedRoute allowedRoles={ROLE_ACCESS.members} />}
             >
               <Route path="/members" element={<MemberListPage />} />
+
               <Route path="/members/:id" element={<MemberDetailPage />} />
             </Route>
+
+            {/* Attendance management */}
 
             <Route
               element={<ProtectedRoute allowedRoles={ROLE_ACCESS.attendance} />}
@@ -83,17 +112,23 @@ export function AppRouter() {
               />
             </Route>
 
+            {/* Zone management */}
+
             <Route
               element={<ProtectedRoute allowedRoles={ROLE_ACCESS.zones} />}
             >
               <Route path="/zones" element={<ZoneListPage />} />
             </Route>
 
+            {/* Activity management */}
+
             <Route
               element={<ProtectedRoute allowedRoles={ROLE_ACCESS.activities} />}
             >
               <Route path="/activities" element={<ActivityManagementPage />} />
             </Route>
+
+            {/* Announcement management */}
 
             <Route
               element={
@@ -105,15 +140,21 @@ export function AppRouter() {
                 element={<AnnouncementManagementPage />}
               />
             </Route>
+
+            {/* Finance management */}
+
             <Route
               element={<ProtectedRoute allowedRoles={ROLE_ACCESS.finance} />}
             >
               <Route path="/finance" element={<FinanceDashboardPage />} />
+
               <Route
                 path="/finance/donations"
                 element={<DonationManagementPage />}
               />
             </Route>
+
+            {/* Operational reports */}
 
             <Route
               element={<ProtectedRoute allowedRoles={ROLE_ACCESS.reports} />}
@@ -121,27 +162,32 @@ export function AppRouter() {
               <Route path="/reports" element={<ReportsDashboardPage />} />
             </Route>
 
+            {/* Administrator-only management */}
+
             <Route
               element={
                 <ProtectedRoute allowedRoles={ROLE_ACCESS.administration} />
               }
             >
+              <Route path="/administration" element={<AdministrationPage />} />
+
               <Route
-                element={
-                  <ProtectedRoute allowedRoles={ROLE_ACCESS.administration} />
-                }
-              >
-                <Route
-                  path="/administration"
-                  element={<AdministrationPage />}
-                />
-              </Route>
+                path="/administration/staff"
+                element={<StaffManagementPage />}
+              />
+
+              <Route
+                path="/administration/staff/:id"
+                element={<StaffAccountDetailsPage />}
+              />
             </Route>
           </Route>
         </Route>
 
         {/* Other routes */}
+
         <Route path="/forbidden" element={<ForbiddenPage />} />
+
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>

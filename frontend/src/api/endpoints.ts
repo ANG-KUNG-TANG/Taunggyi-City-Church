@@ -101,5 +101,10 @@ export const API_ENDPOINTS = {
   administration: {
     summary: "/administration/summary/",
     auditLogs: "/administration/audit-logs/",
+    staff: "/administration/staff/",
+    staffDetail: (id: string) => `/administration/staff/${id}/`,
+    roles: "/administration/roles/",
+    staffStatus: (id: string) => `/administration/staff/${id}/status/`,
+    staffRoles: (id: string) => `/administration/staff/${id}/roles/`,
   },
 } as const;

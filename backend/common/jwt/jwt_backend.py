@@ -14,7 +14,6 @@ import jwt as pyjwt
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.core.exceptions import ObjectDoesNotExist
 from django.db import transaction
 from django.utils import timezone
 
@@ -483,7 +482,10 @@ class JWTBackend:
 
         with transaction.atomic():
             try:
-                user = User.objects.get(pk=user_uuid)
+                user = User.objects.select_for_update().get(
+                    pk=user_uuid,
+                )
+
             except User.DoesNotExist:
                 raise ValueError("User does not exist.") from None
 
@@ -587,13 +589,11 @@ class JWTBackend:
         self,
         refresh_token: str,
     ) -> Dict[str, Any]:
-        """
-        Rotate a refresh token atomically.
+        """Rotate refresh tokens atomically, using user-first locking.
 
-        Reuse of a consumed token revokes every refresh token belonging
-        to the same user session.
+        Account lifecycle changes, token issuance and session logout use
+        the same user lock. Reuse of a consumed token revokes the session.
         """
-
         from apps.tcc.models.refresh_token import RefreshToken
 
         is_valid, payload = self.jwt_manager.verify_token_sync(
@@ -608,25 +608,24 @@ class JWTBackend:
             payload["sub"],
             "user ID",
         )
-
         session_uuid = self.jwt_manager._normalize_uuid(
             payload["session_id"],
             "session ID",
         )
-
         jti = payload["jti"]
-        now = timezone.now()
+        User = get_user_model()
 
         failure = None
         response = None
 
         with transaction.atomic():
-            record = (
-                RefreshToken.objects.select_for_update()
-                .select_related("user")
-                .filter(jti=jti)
-                .first()
-            )
+            user = User.objects.select_for_update().filter(pk=user_uuid).first()
+
+            if user is None:
+                raise ValueError("User does not exist.")
+
+            record = RefreshToken.objects.select_for_update().filter(jti=jti).first()
+            now = timezone.now()
 
             if record is None:
                 failure = "Refresh token does not exist."
@@ -649,7 +648,7 @@ class JWTBackend:
             elif record.expires_at <= now:
                 failure = "Refresh token has expired."
 
-            elif not record.user.is_active:
+            elif not user.is_active:
                 RefreshToken.objects.filter(
                     user_id=user_uuid,
                     session_id=session_uuid,
@@ -667,15 +666,13 @@ class JWTBackend:
                     session_id=str(record.session_id),
                 )
 
+        # Raise outside atomic() so revocations on rejection are committed.
+        # Unexpected issuance errors propagate inside atomic() and roll back.
         if failure:
-            logger.warning(
-                "Refresh-token rotation rejected: %s",
-                failure,
-            )
+            logger.warning("Refresh-token rotation rejected: %s", failure)
             raise ValueError(failure)
 
         logger.info("Refresh token rotated successfully.")
-
         return response
 
     def refresh_tokens_sync(
@@ -683,17 +680,13 @@ class JWTBackend:
         refresh_token: str,
     ) -> Dict[str, Any]:
         """Public synchronous interface for refresh-token rotation."""
-
-        return self._refresh_tokens_sync(
-            refresh_token=refresh_token,
-        )
+        return self._refresh_tokens_sync(refresh_token=refresh_token)
 
     async def refresh_tokens(
         self,
         refresh_token: str,
     ) -> Dict[str, Any]:
         """Asynchronous wrapper for refresh-token rotation."""
-
         loop = asyncio.get_running_loop()
 
         return await loop.run_in_executor(
@@ -809,9 +802,15 @@ class JWTBackend:
             "session ID",
         )
 
-        now = timezone.now()
+        User = get_user_model()
 
         with transaction.atomic():
+            # Match the user-first lock order used by issuance and refresh.
+            user = User.objects.select_for_update().filter(pk=user_uuid).first()
+            if user is None:
+                return 0
+
+            now = timezone.now()
             revoked_count = RefreshToken.objects.filter(
                 user_id=user_uuid,
                 session_id=session_uuid,

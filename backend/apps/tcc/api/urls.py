@@ -1,5 +1,16 @@
 from django.urls import include, path
 
+from apps.accounts.views.staff_lifecycle_view import (
+    StaffRolesView,
+    StaffStatusView,
+)
+
+from apps.accounts.views.staff_management_view import (
+    StaffDetailView,
+    StaffListCreateView,
+    StaffRoleListView,
+)
+
 from apps.tcc.api.administration_view import (
     AdministrationSummaryView,
     GeneralAuditLogView,
@@ -26,5 +37,30 @@ urlpatterns = [
         "v1/administration/audit-logs/",
         GeneralAuditLogView.as_view(),
         name="administration-audit-logs",
+    ),
+    path(
+        "v1/administration/staff/",
+        StaffListCreateView.as_view(),
+        name="administration-staff-list-create",
+    ),
+    path(
+        "v1/administration/staff/<uuid:account_id>/",
+        StaffDetailView.as_view(),
+        name="administration-staff-detail",
+    ),
+    path(
+        "v1/administration/roles/",
+        StaffRoleListView.as_view(),
+        name="administration-role-list",
+    ),
+    path(
+        "v1/administration/staff/<uuid:account_id>/status/",
+        StaffStatusView.as_view(),
+        name="administration-staff-status",
+    ),
+    path(
+        "v1/administration/staff/<uuid:account_id>/roles/",
+        StaffRolesView.as_view(),
+        name="administration-staff-roles",
     ),
 ]
