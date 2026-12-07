@@ -57,18 +57,13 @@ class AttendanceSessionSelector:
 
         now = timezone.now()
 
-        accessible_zones = (
-            Zone.objects.filter(
-                is_active=True,
-                leader_assignments__user=user,
-                leader_assignments__effective_from__lte=now,
-            )
-            .filter(
-                Q(leader_assignments__effective_to__isnull=True)
-                | Q(leader_assignments__effective_to__gt=now)
-            )
-            .distinct()
-        )
+        accessible_zones = Zone.objects.filter(
+            Q(leader_assignments__effective_to__isnull=True)
+            | Q(leader_assignments__effective_to__gt=now),
+            is_active=True,
+            leader_assignments__user=user,
+            leader_assignments__effective_from__lte=now,
+        ).distinct()
 
         return AttendanceSession.objects.filter(
             scope=AttendanceSession.Scope.ZONE,

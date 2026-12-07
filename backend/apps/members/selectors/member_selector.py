@@ -53,18 +53,13 @@ def get_members_for_user(user, search=None, zone_id=None):
     elif "ZONE_LEADER" in role_codes:
         now = timezone.now()
 
-        accessible_zones = (
-            Zone.objects.filter(
-                is_active=True,
-                leader_assignments__user=user,
-                leader_assignments__effective_from__lte=now,
-            )
-            .filter(
-                Q(leader_assignments__effective_to__isnull=True)
-                | Q(leader_assignments__effective_to__gt=now)
-            )
-            .distinct()
-        )
+        accessible_zones = Zone.objects.filter(
+            Q(leader_assignments__effective_to__isnull=True)
+            | Q(leader_assignments__effective_to__gt=now),
+            is_active=True,
+            leader_assignments__user=user,
+            leader_assignments__effective_from__lte=now,
+        ).distinct()
 
     else:
         return Member.objects.none()

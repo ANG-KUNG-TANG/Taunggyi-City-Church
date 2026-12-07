@@ -45,17 +45,12 @@ def get_accessible_zones(user):
 
     now = timezone.now()
 
-    return (
-        Zone.objects.filter(
-            leader_assignments__user=user,
-            leader_assignments__effective_from__lte=now,
-        )
-        .filter(
-            Q(leader_assignments__effective_to__isnull=True)
-            | Q(leader_assignments__effective_to__gt=now)
-        )
-        .distinct()
-    )
+    return Zone.objects.filter(
+        Q(leader_assignments__effective_to__isnull=True)
+        | Q(leader_assignments__effective_to__gt=now),
+        leader_assignments__user=user,
+        leader_assignments__effective_from__lte=now,
+    ).distinct()
 
 
 def get_zone_or_404(user, zone_id):

@@ -39,6 +39,7 @@ import { ReportsDashboardPage } from "@/features/reports/pages/ReportsDashboardP
 import { DashboardPage } from "@/features/dashboard/pages/DashboardPage";
 
 import { AdministrationPage } from "@/features/administration/pages/AdministrationPage";
+import { RolesPermissionMatrixPage } from "@/features/administration/pages/RolesPermissionMatrixPage";
 import { StaffManagementPage } from "@/features/administration/pages/StaffManagementPage";
 import { StaffAccountDetailsPage } from "@/features/administration/pages/StaffAccountDetailsPage";
 
@@ -170,6 +171,11 @@ export function AppRouter() {
               }
             >
               <Route path="/administration" element={<AdministrationPage />} />
+
+              <Route
+                path="/administration/roles"
+                element={<RolesPermissionMatrixPage />}
+              />
 
               <Route
                 path="/administration/staff"
