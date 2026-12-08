@@ -1,10 +1,10 @@
+import { useOperationalLabels } from "@/i18n/operationalLabels";
 import { isAxiosError } from "axios";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { getApiErrorMessage } from "@/api/errorHandler";
 import { Button } from "@/components/ui/Button";
 import { useTransferMember } from "@/features/members/hooks/useMembers";
 import { useZones } from "@/features/members/hooks/useZones";
@@ -33,6 +33,8 @@ export function MemberTransferForm({
   onTransferred,
   onReload,
 }: MemberTransferFormProps) {
+  const { l, errorMessage, validationMessage, formatNumber } =
+    useOperationalLabels();
   const transferMutation = useTransferMember();
   const zonesQuery = useZones();
 
@@ -107,11 +109,10 @@ export function MemberTransferForm({
     <section className="space-y-5 rounded-xl border border-border bg-white p-5">
       <div>
         <h2 className="text-lg font-semibold text-text-primary">
-          Transfer member to another zone
+          {l.transferHeading}
         </h2>
         <p className="mt-1 text-sm text-text-secondary">
-          Select an active destination zone and provide a reason for this
-          transfer.
+          {l.transferDescription}
         </p>
       </div>
 
@@ -121,13 +122,10 @@ export function MemberTransferForm({
           role="alert"
         >
           <p className="text-sm font-medium text-amber-900">
-            This member has been modified by another user.
+            {l.memberConflict}
           </p>
 
-          <p className="text-sm text-amber-800">
-            The transfer was not completed. Reload the latest member information
-            before attempting another transfer.
-          </p>
+          <p className="text-sm text-amber-800">{l.transferConflict}</p>
 
           <Button
             type="button"
@@ -135,7 +133,7 @@ export function MemberTransferForm({
             onClick={handleReload}
             isLoading={isReloading}
           >
-            Reload latest information
+            {l.reloadLatest}
           </Button>
         </div>
       )}
@@ -143,7 +141,7 @@ export function MemberTransferForm({
       {zonesQuery.isError && (
         <div className="space-y-3 rounded-lg border border-danger/30 bg-red-50 p-4">
           <p className="text-sm text-danger" role="alert">
-            Unable to load the available zones.
+            {l.loadAvailableZonesError}
           </p>
 
           <Button
@@ -152,7 +150,7 @@ export function MemberTransferForm({
             variant="outline"
             onClick={() => void zonesQuery.refetch()}
           >
-            Try again
+            {l.retry}
           </Button>
         </div>
       )}
@@ -174,7 +172,7 @@ export function MemberTransferForm({
                 htmlFor="transfer-destination-zone"
                 className="block text-sm font-medium text-text-primary"
               >
-                Destination zone
+                {l.destinationZone}
                 <span className="ml-1 text-danger" aria-hidden="true">
                   *
                 </span>
@@ -189,8 +187,8 @@ export function MemberTransferForm({
               >
                 <option value="">
                   {zonesQuery.isLoading
-                    ? "Loading zones..."
-                    : "Select a destination zone"}
+                    ? l.loadingZonesDots
+                    : l.selectDestination}
                 </option>
 
                 {availableZones.map((zone) => (
@@ -205,14 +203,14 @@ export function MemberTransferForm({
                 className="text-xs text-danger"
                 role={errors.destination_zone_id ? "alert" : undefined}
               >
-                {errors.destination_zone_id?.message ?? ""}
+                {validationMessage(errors.destination_zone_id?.message) ?? ""}
               </p>
 
               {availableZones.length === 0 &&
                 !zonesQuery.isLoading &&
                 !zonesQuery.isError && (
                   <p className="text-xs text-text-secondary">
-                    No other active zones are currently available.
+                    {l.noOtherZones}
                   </p>
                 )}
             </div>
@@ -222,7 +220,7 @@ export function MemberTransferForm({
                 htmlFor="transfer-reason"
                 className="block text-sm font-medium text-text-primary"
               >
-                Reason for transfer
+                {l.reasonForTransfer}
                 <span className="ml-1 text-danger" aria-hidden="true">
                   *
                 </span>
@@ -234,7 +232,7 @@ export function MemberTransferForm({
                 {...register("reason")}
                 aria-invalid={Boolean(errors.reason)}
                 aria-describedby="transfer-reason-error"
-                placeholder="Explain why this member needs to be transferred."
+                placeholder={l.reasonPlaceholder}
                 className="w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
               />
 
@@ -244,7 +242,7 @@ export function MemberTransferForm({
                   className="text-xs text-danger"
                   role="alert"
                 >
-                  {errors.reason.message}
+                  {validationMessage(errors.reason?.message)}
                 </p>
               )}
             </div>
@@ -257,7 +255,7 @@ export function MemberTransferForm({
               onClick={onCancel}
               disabled={isPending}
             >
-              Cancel
+              {l.cancel}
             </Button>
 
             <Button
@@ -270,7 +268,7 @@ export function MemberTransferForm({
                 availableZones.length === 0
               }
             >
-              Review transfer
+              {l.reviewTransfer}
             </Button>
           </div>
         </form>
@@ -278,18 +276,19 @@ export function MemberTransferForm({
         <div className="space-y-5">
           <div className="rounded-lg border border-amber-300 bg-amber-50 p-4">
             <h3 className="font-semibold text-amber-900">
-              Confirm member transfer
+              {l.confirmTransferHeading}
             </h3>
 
             <p className="mt-1 text-sm text-amber-800">
-              Review the information below carefully. Confirming this action
-              will change the member's current zone.
+              {l.confirmTransferDescription}
             </p>
           </div>
 
           <div className="grid grid-cols-1 gap-4 rounded-lg border border-border p-4 sm:grid-cols-2">
             <div>
-              <p className="text-xs font-medium text-text-secondary">Member</p>
+              <p className="text-xs font-medium text-text-secondary">
+                {l.member}
+              </p>
               <p className="mt-1 text-sm font-semibold text-text-primary">
                 {member.full_name}
               </p>
@@ -297,7 +296,7 @@ export function MemberTransferForm({
 
             <div>
               <p className="text-xs font-medium text-text-secondary">
-                Current zone
+                {l.currentZone}
               </p>
               <p className="mt-1 text-sm font-semibold text-text-primary">
                 {member.zone_name}
@@ -306,25 +305,25 @@ export function MemberTransferForm({
 
             <div>
               <p className="text-xs font-medium text-text-secondary">
-                Destination zone
+                {l.destinationZone}
               </p>
               <p className="mt-1 text-sm font-semibold text-text-primary">
-                {selectedZone?.name ?? "Unavailable"}
+                {selectedZone?.name ?? l.unavailable}
               </p>
             </div>
 
             <div>
               <p className="text-xs font-medium text-text-secondary">
-                Record version
+                {l.version}
               </p>
               <p className="mt-1 text-sm font-semibold text-text-primary">
-                {member.version}
+                {formatNumber(member.version)}
               </p>
             </div>
 
             <div className="sm:col-span-2">
               <p className="text-xs font-medium text-text-secondary">
-                Transfer reason
+                {l.transferReason}
               </p>
               <p className="mt-1 whitespace-pre-wrap text-sm text-text-primary">
                 {review.reason}
@@ -334,10 +333,7 @@ export function MemberTransferForm({
 
           {transferMutation.isError && !hasVersionConflict && (
             <p className="text-sm text-danger" role="alert">
-              {getApiErrorMessage(
-                transferMutation.error,
-                "Unable to transfer this member.",
-              )}
+              {errorMessage(transferMutation.error, l.transferError)}
             </p>
           )}
 
@@ -348,7 +344,7 @@ export function MemberTransferForm({
               onClick={onCancel}
               disabled={isPending || isReloading}
             >
-              Cancel transfer
+              {l.cancelTransfer}
             </Button>
 
             <Button
@@ -357,7 +353,7 @@ export function MemberTransferForm({
               onClick={() => setReview(null)}
               disabled={isPending || hasVersionConflict}
             >
-              Back to form
+              {l.backForm}
             </Button>
 
             <Button
@@ -367,7 +363,7 @@ export function MemberTransferForm({
               isLoading={isPending}
               disabled={hasVersionConflict || isReloading || !selectedZone}
             >
-              Confirm transfer
+              {l.confirmTransfer}
             </Button>
           </div>
         </div>

@@ -1,10 +1,10 @@
+import { useOperationalLabels } from "@/i18n/operationalLabels";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { getApiErrorMessage } from "@/api/errorHandler";
 import { useCreateMember } from "@/features/members/hooks/useMembers";
 import { useZones } from "@/features/members/hooks/useZones";
 
@@ -31,6 +31,7 @@ export function CreateMemberForm({
   onCancel,
   onCreated,
 }: CreateMemberFormProps) {
+  const { l, errorMessage, validationMessage } = useOperationalLabels();
   const zonesQuery = useZones();
   const createMember = useCreateMember();
 
@@ -69,24 +70,22 @@ export function CreateMemberForm({
     >
       <div>
         <h3 className="text-lg font-semibold text-text-primary">
-          Register a new member
+          {l.registerHeading}
         </h3>
         <p className="mt-1 text-sm text-text-secondary">
-          Enter the member's information below.
+          {l.registerDescription}
         </p>
       </div>
 
       {zonesQuery.isLoading ? (
-        <p className="text-sm text-text-secondary">
-          Loading available zones...
-        </p>
+        <p className="text-sm text-text-secondary">{l.loadingAvailableZones}</p>
       ) : zonesQuery.isError ? (
         <p className="text-sm text-danger" role="alert">
-          Unable to load zones. Please try again.
+          {l.loadZonesRetry}
         </p>
       ) : activeZones.length === 0 ? (
         <p className="text-sm text-danger" role="alert">
-          No active zones are available for member registration.
+          {l.noActiveZones}
         </p>
       ) : (
         <>
@@ -95,7 +94,7 @@ export function CreateMemberForm({
               htmlFor="member-zone"
               className="block text-sm font-medium text-text-primary"
             >
-              Zone <span className="text-danger">*</span>
+              {l.zone} <span className="text-danger">*</span>
             </label>
 
             <select
@@ -104,7 +103,7 @@ export function CreateMemberForm({
               aria-invalid={Boolean(errors.zone_id)}
               className="w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
             >
-              <option value="">Select a zone</option>
+              <option value="">{l.selectZone}</option>
 
               {activeZones.map((zone) => (
                 <option key={zone.id} value={zone.id}>
@@ -115,24 +114,24 @@ export function CreateMemberForm({
 
             {errors.zone_id && (
               <p className="text-xs text-danger" role="alert">
-                {errors.zone_id.message}
+                {validationMessage(errors.zone_id?.message)}
               </p>
             )}
           </div>
 
           <Input
-            label="Full name"
-            placeholder="Enter full name"
+            label={l.fullName}
+            placeholder={l.enterFullName}
             required
             {...register("full_name")}
-            error={errors.full_name?.message}
+            error={validationMessage(errors.full_name?.message)}
           />
 
           <Input
-            label="Phone number"
-            placeholder="Enter phone number"
+            label={l.phoneNumber}
+            placeholder={l.enterPhone}
             {...register("phone")}
-            error={errors.phone?.message}
+            error={validationMessage(errors.phone?.message)}
           />
 
           <div className="space-y-1.5">
@@ -140,7 +139,7 @@ export function CreateMemberForm({
               htmlFor="member-address"
               className="block text-sm font-medium text-text-primary"
             >
-              Address
+              {l.address}
             </label>
 
             <textarea
@@ -148,7 +147,7 @@ export function CreateMemberForm({
               rows={3}
               {...register("address")}
               className="w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
-              placeholder="Enter residential address"
+              placeholder={l.enterAddress}
             />
           </div>
 
@@ -157,7 +156,7 @@ export function CreateMemberForm({
               htmlFor="member-notes"
               className="block text-sm font-medium text-text-primary"
             >
-              Additional notes
+              {l.notes}
             </label>
 
             <textarea
@@ -165,7 +164,7 @@ export function CreateMemberForm({
               rows={3}
               {...register("notes")}
               className="w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
-              placeholder="Optional information"
+              placeholder={l.optionalInfo}
             />
           </div>
         </>
@@ -173,10 +172,7 @@ export function CreateMemberForm({
 
       {createMember.isError && (
         <p className="text-sm text-danger" role="alert">
-          {getApiErrorMessage(
-            createMember.error,
-            "Unable to register this member. Please try again.",
-          )}
+          {errorMessage(createMember.error, l.registerError)}
         </p>
       )}
 
@@ -186,7 +182,7 @@ export function CreateMemberForm({
           onClick={onCancel}
           disabled={createMember.isPending}
         >
-          Cancel
+          {l.cancel}
         </Button>
 
         <Button
@@ -198,7 +194,7 @@ export function CreateMemberForm({
             activeZones.length === 0
           }
         >
-          Register member
+          {l.registerMember}
         </Button>
       </div>
     </form>

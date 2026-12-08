@@ -1,6 +1,11 @@
+import {
+  useAttendanceLabels,
+  attendanceStatusLabel,
+  formatAttendanceDate,
+  formatAttendanceTime,
+} from "@/features/attendance/i18n/attendanceLabels";
 import { useMemo, useState } from "react";
 
-import { getApiErrorMessage } from "@/api/errorHandler";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import {
@@ -36,22 +41,6 @@ const statusVariants = {
   ARCHIVED: "warning",
 } as const;
 
-function formatDate(value: string) {
-  const date = new Date(`${value}T00:00:00`);
-
-  if (Number.isNaN(date.getTime())) return "—";
-
-  return new Intl.DateTimeFormat(undefined, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(date);
-}
-
-function formatTime(value: string) {
-  return value.slice(0, 5);
-}
-
 function localToday() {
   const date = new Date();
   const offset = date.getTimezoneOffset();
@@ -59,10 +48,16 @@ function localToday() {
 }
 
 function SessionStatus({ status }: { status: AttendanceSessionStatus }) {
-  return <Badge variant={statusVariants[status]}>{status}</Badge>;
+  const { l } = useAttendanceLabels();
+  return (
+    <Badge variant={statusVariants[status]}>
+      {attendanceStatusLabel(status, l)}
+    </Badge>
+  );
 }
 
 export function AttendanceManagementPage() {
+  const { l, locale, errorMessage, formatNumber } = useAttendanceLabels();
   const zonesQuery = useZones();
   const activitiesQuery = useManagementActivities();
 
@@ -147,21 +142,13 @@ export function AttendanceManagementPage() {
   }
 
   function handleOpen(session: AttendanceSession) {
-    if (
-      window.confirm(
-        "Open this attendance session? Attendance can then be recorded.",
-      )
-    ) {
+    if (window.confirm(l.openConfirm)) {
       openMutation.mutate(session.id);
     }
   }
 
   function handleClose(session: AttendanceSession) {
-    if (
-      window.confirm(
-        "Close this attendance session? No further attendance entries can be submitted.",
-      )
-    ) {
+    if (window.confirm(l.closeConfirm)) {
       closeMutation.mutate(session.id);
     }
   }
@@ -172,13 +159,8 @@ export function AttendanceManagementPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-text-primary">
-          Attendance Management
-        </h1>
-        <p className="mt-1 text-sm text-text-secondary">
-          Create attendance sessions, manage their status, and review attendance
-          reports.
-        </p>
+        <h1 className="text-2xl font-bold text-text-primary">{l.management}</h1>
+        <p className="mt-1 text-sm text-text-secondary">{l.description}</p>
       </div>
 
       {mutationError && (
@@ -187,10 +169,7 @@ export function AttendanceManagementPage() {
           role="alert"
         >
           <p className="text-sm text-danger">
-            {getApiErrorMessage(
-              mutationError,
-              "The attendance operation could not be completed.",
-            )}
+            {errorMessage(mutationError, l.operationError)}
           </p>
         </div>
       )}
@@ -198,10 +177,8 @@ export function AttendanceManagementPage() {
       <Card>
         <CardHeader>
           <div>
-            <CardTitle>Create attendance session</CardTitle>
-            <CardDescription>
-              New sessions are created in draft status.
-            </CardDescription>
+            <CardTitle>{l.createHeading}</CardTitle>
+            <CardDescription>{l.createDescription}</CardDescription>
           </div>
         </CardHeader>
 
@@ -212,7 +189,7 @@ export function AttendanceManagementPage() {
                 htmlFor="attendance-date"
                 className="mb-1 block text-sm font-medium"
               >
-                Session date
+                {l.sessionDate}
               </label>
               <input
                 id="attendance-date"
@@ -229,7 +206,7 @@ export function AttendanceManagementPage() {
                 htmlFor="attendance-time"
                 className="mb-1 block text-sm font-medium"
               >
-                Start time
+                {l.startTime}
               </label>
               <input
                 id="attendance-time"
@@ -246,7 +223,7 @@ export function AttendanceManagementPage() {
                 htmlFor="attendance-scope"
                 className="mb-1 block text-sm font-medium"
               >
-                Attendance scope
+                {l.attendanceScope}
               </label>
               <select
                 id="attendance-scope"
@@ -257,8 +234,8 @@ export function AttendanceManagementPage() {
                 }}
                 className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
               >
-                <option value="ZONE">Zone</option>
-                <option value="CHURCH_WIDE">Church-wide</option>
+                <option value="ZONE">{l.zone}</option>
+                <option value="CHURCH_WIDE">{l.churchWide}</option>
               </select>
             </div>
 
@@ -268,7 +245,7 @@ export function AttendanceManagementPage() {
                   htmlFor="attendance-zone"
                   className="mb-1 block text-sm font-medium"
                 >
-                  Zone
+                  {l.zone}
                 </label>
                 <select
                   id="attendance-zone"
@@ -277,7 +254,7 @@ export function AttendanceManagementPage() {
                   onChange={(event) => setZoneId(event.target.value)}
                   className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
                 >
-                  <option value="">Select a zone</option>
+                  <option value="">{l.selectZone}</option>
                   {activeZones.map((zone) => (
                     <option key={zone.id} value={zone.id}>
                       {zone.name}
@@ -292,7 +269,7 @@ export function AttendanceManagementPage() {
                 htmlFor="attendance-activity"
                 className="mb-1 block text-sm font-medium"
               >
-                Related activity (optional)
+                {l.relatedActivity}
               </label>
               <select
                 id="attendance-activity"
@@ -300,7 +277,7 @@ export function AttendanceManagementPage() {
                 onChange={(event) => setActivityId(event.target.value)}
                 className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
               >
-                <option value="">No related activity</option>
+                <option value="">{l.noActivity}</option>
                 {activities.map((activity) => (
                   <option key={activity.id} value={activity.id}>
                     {activity.title}
@@ -313,11 +290,8 @@ export function AttendanceManagementPage() {
           {(zonesQuery.isError || activitiesQuery.isError) && (
             <p className="text-sm text-danger" role="alert">
               {zonesQuery.isError
-                ? getApiErrorMessage(zonesQuery.error, "Unable to load zones.")
-                : getApiErrorMessage(
-                    activitiesQuery.error,
-                    "Unable to load activities.",
-                  )}
+                ? errorMessage(zonesQuery.error, l.loadZonesError)
+                : errorMessage(activitiesQuery.error, l.loadActivitiesError)}
             </p>
           )}
 
@@ -331,7 +305,7 @@ export function AttendanceManagementPage() {
                 createMutation.isPending
               }
             >
-              Create session
+              {l.createSession}
             </Button>
           </div>
         </form>
@@ -340,10 +314,8 @@ export function AttendanceManagementPage() {
       <Card>
         <CardHeader>
           <div>
-            <CardTitle>Attendance sessions</CardTitle>
-            <CardDescription>
-              View and manage existing attendance sessions.
-            </CardDescription>
+            <CardTitle>{l.sessions}</CardTitle>
+            <CardDescription>{l.sessionsDescription}</CardDescription>
           </div>
         </CardHeader>
 
@@ -353,7 +325,7 @@ export function AttendanceManagementPage() {
               htmlFor="session-status-filter"
               className="mb-1 block text-sm font-medium"
             >
-              Filter by status
+              {l.filterStatus}
             </label>
             <select
               id="session-status-filter"
@@ -365,11 +337,11 @@ export function AttendanceManagementPage() {
               }
               className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
             >
-              <option value="">All statuses</option>
-              <option value="DRAFT">Draft</option>
-              <option value="OPEN">Open</option>
-              <option value="CLOSED">Closed</option>
-              <option value="ARCHIVED">Archived</option>
+              <option value="">{l.allStatuses}</option>
+              <option value="DRAFT">{l.draft}</option>
+              <option value="OPEN">{l.openStatus}</option>
+              <option value="CLOSED">{l.closed}</option>
+              <option value="ARCHIVED">{l.archived}</option>
             </select>
           </div>
 
@@ -378,7 +350,7 @@ export function AttendanceManagementPage() {
               htmlFor="session-zone-filter"
               className="mb-1 block text-sm font-medium"
             >
-              Filter by zone
+              {l.filterZone}
             </label>
             <select
               id="session-zone-filter"
@@ -386,7 +358,7 @@ export function AttendanceManagementPage() {
               onChange={(event) => setZoneFilter(event.target.value)}
               className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
             >
-              <option value="">All zones</option>
+              <option value="">{l.allZones}</option>
               {zones.map((zone) => (
                 <option key={zone.id} value={zone.id}>
                   {zone.name}
@@ -398,58 +370,56 @@ export function AttendanceManagementPage() {
 
         {sessionsQuery.isLoading ? (
           <div className="flex min-h-40 items-center justify-center">
-            <Spinner size="lg" label="Loading attendance sessions" />
+            <Spinner size="lg" label={l.loadingSessions} />
           </div>
         ) : sessionsQuery.isError ? (
-          <div className="rounded-lg bg-red-50 p-4 text-sm text-danger">
-            {getApiErrorMessage(
-              sessionsQuery.error,
-              "Unable to load attendance sessions.",
-            )}
+          <div
+            className="rounded-lg bg-red-50 p-4 text-sm text-danger"
+            role="alert"
+          >
+            {errorMessage(sessionsQuery.error, l.loadSessionsError)}
             <Button
               className="mt-3"
               size="sm"
               variant="outline"
               onClick={() => sessionsQuery.refetch()}
             >
-              Try again
+              {l.retry}
             </Button>
           </div>
         ) : sessions.length === 0 ? (
           <div className="py-10 text-center">
-            <p className="font-medium text-text-primary">
-              No attendance sessions found
-            </p>
-            <p className="mt-1 text-sm text-text-secondary">
-              Create a session to begin managing attendance.
-            </p>
+            <p className="font-medium text-text-primary">{l.noSessions}</p>
+            <p className="mt-1 text-sm text-text-secondary">{l.beginSession}</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[850px] text-left text-sm">
               <thead>
                 <tr className="border-b border-border bg-sage/40 text-text-secondary">
-                  <th className="px-4 py-3 font-medium">Date</th>
-                  <th className="px-4 py-3 font-medium">Time</th>
-                  <th className="px-4 py-3 font-medium">Scope</th>
-                  <th className="px-4 py-3 font-medium">Zone</th>
-                  <th className="px-4 py-3 font-medium">Status</th>
-                  <th className="px-4 py-3 font-medium">Actions</th>
+                  <th className="px-4 py-3 font-medium">{l.date}</th>
+                  <th className="px-4 py-3 font-medium">{l.time}</th>
+                  <th className="px-4 py-3 font-medium">{l.scope}</th>
+                  <th className="px-4 py-3 font-medium">{l.zone}</th>
+                  <th className="px-4 py-3 font-medium">{l.status}</th>
+                  <th className="px-4 py-3 font-medium">{l.actions}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {sessions.map((session) => (
                   <tr key={session.id} className="hover:bg-sage/20">
-                    <td className="px-4 py-4">{formatDate(session.date)}</td>
                     <td className="px-4 py-4">
-                      {formatTime(session.start_time)}
+                      {formatAttendanceDate(session.date, locale)}
                     </td>
                     <td className="px-4 py-4">
-                      {session.scope === "ZONE" ? "Zone" : "Church-wide"}
+                      {formatAttendanceTime(session.start_time, locale)}
+                    </td>
+                    <td className="px-4 py-4">
+                      {session.scope === "ZONE" ? l.zone : l.churchWide}
                     </td>
                     <td className="px-4 py-4">
                       {session.zone
-                        ? (zoneNames.get(session.zone) ?? "Unknown zone")
+                        ? (zoneNames.get(session.zone) ?? l.unknownZone)
                         : "—"}
                     </td>
                     <td className="px-4 py-4">
@@ -463,7 +433,7 @@ export function AttendanceManagementPage() {
                           variant="outline"
                           onClick={() => setSelectedSession(session)}
                         >
-                          Manage Attendance
+                          {l.manageAttendance}
                         </Button>
 
                         {session.status === "DRAFT" && (
@@ -476,14 +446,8 @@ export function AttendanceManagementPage() {
                             disabled={openMutation.isPending}
                             onClick={() => handleOpen(session)}
                           >
-                            Open
+                            {l.open}
                           </Button>
-                        )}
-                        {selectedSession && (
-                          <AttendanceSessionPanel
-                            session={selectedSession}
-                            onClose={() => setSelectedSession(null)}
-                          />
                         )}
 
                         {session.status === "OPEN" && (
@@ -497,7 +461,7 @@ export function AttendanceManagementPage() {
                             disabled={closeMutation.isPending}
                             onClick={() => handleClose(session)}
                           >
-                            Close
+                            {l.close}
                           </Button>
                         )}
                       </div>
@@ -510,13 +474,19 @@ export function AttendanceManagementPage() {
         )}
       </Card>
 
+      {selectedSession && (
+        <AttendanceSessionPanel
+          key={selectedSession.id}
+          session={selectedSession}
+          onClose={() => setSelectedSession(null)}
+        />
+      )}
+
       <Card>
         <CardHeader>
           <div>
-            <CardTitle>Attendance reports</CardTitle>
-            <CardDescription>
-              Review attendance totals for a selected date range.
-            </CardDescription>
+            <CardTitle>{l.reports}</CardTitle>
+            <CardDescription>{l.reportsDescription}</CardDescription>
           </div>
         </CardHeader>
 
@@ -526,7 +496,7 @@ export function AttendanceManagementPage() {
               htmlFor="report-start"
               className="mb-1 block text-sm font-medium"
             >
-              Start date
+              {l.startDate}
             </label>
             <input
               id="report-start"
@@ -541,7 +511,7 @@ export function AttendanceManagementPage() {
               htmlFor="report-end"
               className="mb-1 block text-sm font-medium"
             >
-              End date
+              {l.endDate}
             </label>
             <input
               id="report-end"
@@ -556,44 +526,52 @@ export function AttendanceManagementPage() {
 
         {reportQuery.isLoading ? (
           <div className="flex min-h-32 items-center justify-center">
-            <Spinner label="Loading attendance report" />
+            <Spinner label={l.loadingReport} />
           </div>
         ) : reportQuery.isError ? (
-          <div className="rounded-lg bg-red-50 p-4 text-sm text-danger">
-            {getApiErrorMessage(
-              reportQuery.error,
-              "Unable to load attendance report.",
-            )}
+          <div
+            className="rounded-lg bg-red-50 p-4 text-sm text-danger"
+            role="alert"
+          >
+            {errorMessage(reportQuery.error, l.loadReportError)}
           </div>
         ) : reports.length === 0 ? (
           <p className="py-8 text-center text-sm text-text-secondary">
-            No attendance report data is available for this date range.
+            {l.noReport}
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[750px] text-left text-sm">
               <thead>
                 <tr className="border-b border-border bg-sage/40 text-text-secondary">
-                  <th className="px-4 py-3 font-medium">Date</th>
-                  <th className="px-4 py-3 font-medium">Scope</th>
-                  <th className="px-4 py-3 font-medium">Zone</th>
-                  <th className="px-4 py-3 font-medium">Present</th>
-                  <th className="px-4 py-3 font-medium">Absent</th>
-                  <th className="px-4 py-3 font-medium">Visitors</th>
-                  <th className="px-4 py-3 font-medium">Status</th>
+                  <th className="px-4 py-3 font-medium">{l.date}</th>
+                  <th className="px-4 py-3 font-medium">{l.scope}</th>
+                  <th className="px-4 py-3 font-medium">{l.zone}</th>
+                  <th className="px-4 py-3 font-medium">{l.present}</th>
+                  <th className="px-4 py-3 font-medium">{l.absent}</th>
+                  <th className="px-4 py-3 font-medium">{l.visitors}</th>
+                  <th className="px-4 py-3 font-medium">{l.status}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {reports.map((report) => (
                   <tr key={report.session_id}>
-                    <td className="px-4 py-4">{formatDate(report.date)}</td>
                     <td className="px-4 py-4">
-                      {report.scope === "ZONE" ? "Zone" : "Church-wide"}
+                      {formatAttendanceDate(report.date, locale)}
+                    </td>
+                    <td className="px-4 py-4">
+                      {report.scope === "ZONE" ? l.zone : l.churchWide}
                     </td>
                     <td className="px-4 py-4">{report.zone ?? "—"}</td>
-                    <td className="px-4 py-4">{report.present_count}</td>
-                    <td className="px-4 py-4">{report.absent_count}</td>
-                    <td className="px-4 py-4">{report.visitor_count}</td>
+                    <td className="px-4 py-4">
+                      {formatNumber(report.present_count)}
+                    </td>
+                    <td className="px-4 py-4">
+                      {formatNumber(report.absent_count)}
+                    </td>
+                    <td className="px-4 py-4">
+                      {formatNumber(report.visitor_count)}
+                    </td>
                     <td className="px-4 py-4">
                       <SessionStatus status={report.status} />
                     </td>

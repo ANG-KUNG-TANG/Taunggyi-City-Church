@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { renderEnglish as render } from "@/tests/support/renderEnglish";
+import { fireEvent, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ZoneLeaderAssignments } from "@/features/zones/components/ZoneLeaderAssignments";

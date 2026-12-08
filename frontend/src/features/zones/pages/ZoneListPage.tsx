@@ -1,6 +1,6 @@
+import { useOperationalLabels } from "@/i18n/operationalLabels";
 import { useState } from "react";
 
-import { getApiErrorMessage } from "@/api/errorHandler";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import {
@@ -17,14 +17,15 @@ import { useDeactivateZone } from "@/features/zones/hooks/useZoneMutations";
 import type { Zone } from "@/features/members/services/zoneService";
 import { ZoneLeaderAssignments } from "@/features/zones/components/ZoneLeaderAssignments";
 
-function formatDate(value: string): string {
+function formatDate(value: string, locale: string): string {
   const date = new Date(value);
 
   if (Number.isNaN(date.getTime())) {
     return "—";
   }
 
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(locale, {
+    timeZone: "UTC",
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -32,6 +33,7 @@ function formatDate(value: string): string {
 }
 
 export function ZoneListPage() {
+  const { l, locale, errorMessage, formatNumber } = useOperationalLabels();
   const zonesQuery = useZones();
   const deactivateMutation = useDeactivateZone();
 
@@ -60,7 +62,7 @@ export function ZoneListPage() {
 
   function handleDeactivate(zone: Zone) {
     const confirmed = window.confirm(
-      `Are you sure you want to deactivate "${zone.name}"? This will preserve its records but make the zone inactive.`,
+      l.deactivateConfirm.replace("{zone}", () => zone.name),
     );
 
     if (confirmed) {
@@ -76,14 +78,14 @@ export function ZoneListPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-text-primary">Zones</h1>
+          <h1 className="text-2xl font-bold text-text-primary">{l.zones}</h1>
 
           <p className="mt-1 text-sm text-text-secondary">
-            View and manage church zones and their current status.
+            {l.zonesDescription}
           </p>
         </div>
 
-        <Button onClick={openCreateForm}>Create zone</Button>
+        <Button onClick={openCreateForm}>{l.createZone}</Button>
       </div>
 
       {isFormOpen && (
@@ -103,10 +105,7 @@ export function ZoneListPage() {
           role="alert"
         >
           <p className="text-sm text-danger">
-            {getApiErrorMessage(
-              deactivateMutation.error,
-              "Unable to deactivate this zone.",
-            )}
+            {errorMessage(deactivateMutation.error, l.deactivateError)}
           </p>
         </div>
       )}
@@ -114,19 +113,21 @@ export function ZoneListPage() {
       <Card>
         <CardHeader>
           <div>
-            <CardTitle>Zone directory</CardTitle>
+            <CardTitle>{l.zoneDirectory}</CardTitle>
 
             <CardDescription>
               {zonesQuery.data
-                ? `${zones.length} zones found`
-                : "Browse registered church zones"}
+                ? l.zonesFound.replace("{count}", () =>
+                    formatNumber(zones.length),
+                  )
+                : l.browseZones}
             </CardDescription>
           </div>
         </CardHeader>
 
         {zonesQuery.isLoading ? (
           <div className="flex min-h-48 items-center justify-center">
-            <Spinner size="lg" label="Loading zones" />
+            <Spinner size="lg" label={l.loadingZones} />
           </div>
         ) : zonesQuery.isError ? (
           <div
@@ -134,7 +135,7 @@ export function ZoneListPage() {
             role="alert"
           >
             <p className="text-sm text-danger">
-              {getApiErrorMessage(zonesQuery.error, "Unable to load zones.")}
+              {errorMessage(zonesQuery.error, l.loadZonesError)}
             </p>
 
             <Button
@@ -143,15 +144,15 @@ export function ZoneListPage() {
               size="sm"
               onClick={() => zonesQuery.refetch()}
             >
-              Try again
+              {l.retry}
             </Button>
           </div>
         ) : zones.length === 0 ? (
           <div className="flex min-h-48 flex-col items-center justify-center text-center">
-            <p className="font-medium text-text-primary">No zones found</p>
+            <p className="font-medium text-text-primary">{l.noZones}</p>
 
             <p className="mt-1 text-sm text-text-secondary">
-              There are currently no registered church zones.
+              {l.noRegisteredZones}
             </p>
           </div>
         ) : (
@@ -159,11 +160,11 @@ export function ZoneListPage() {
             <table className="w-full min-w-[850px] text-left text-sm">
               <thead>
                 <tr className="border-b border-border bg-sage/40 text-text-secondary">
-                  <th className="px-4 py-3 font-medium">Zone name</th>
-                  <th className="px-4 py-3 font-medium">Description</th>
-                  <th className="px-4 py-3 font-medium">Status</th>
-                  <th className="px-4 py-3 font-medium">Last updated</th>
-                  <th className="px-4 py-3 font-medium">Actions</th>
+                  <th className="px-4 py-3 font-medium">{l.zoneName}</th>
+                  <th className="px-4 py-3 font-medium">{l.description}</th>
+                  <th className="px-4 py-3 font-medium">{l.status}</th>
+                  <th className="px-4 py-3 font-medium">{l.updated}</th>
+                  <th className="px-4 py-3 font-medium">{l.actions}</th>
                 </tr>
               </thead>
 
@@ -183,12 +184,12 @@ export function ZoneListPage() {
 
                     <td className="px-4 py-4">
                       <Badge variant={zone.is_active ? "success" : "default"}>
-                        {zone.is_active ? "Active" : "Inactive"}
+                        {zone.is_active ? l.active : l.inactive}
                       </Badge>
                     </td>
 
                     <td className="px-4 py-4 text-text-secondary">
-                      {formatDate(zone.updated_at)}
+                      {formatDate(zone.updated_at, locale)}
                     </td>
 
                     <td className="px-4 py-4">
@@ -198,7 +199,7 @@ export function ZoneListPage() {
                           variant="outline"
                           onClick={() => openEditForm(zone)}
                         >
-                          Edit
+                          {l.edit}
                         </Button>
 
                         <Button
@@ -207,8 +208,8 @@ export function ZoneListPage() {
                           onClick={() => toggleLeaderAssignments(zone.id)}
                         >
                           {selectedZoneId === zone.id
-                            ? "Hide leaders"
-                            : "Leaders"}
+                            ? l.hideLeaders
+                            : l.leaders}
                         </Button>
 
                         {zone.is_active && (
@@ -222,7 +223,7 @@ export function ZoneListPage() {
                             disabled={deactivateMutation.isPending}
                             onClick={() => handleDeactivate(zone)}
                           >
-                            Deactivate
+                            {l.deactivate}
                           </Button>
                         )}
                       </div>

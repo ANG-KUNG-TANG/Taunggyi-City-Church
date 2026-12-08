@@ -1,6 +1,10 @@
+import {
+  useContentLabels,
+  contentStatusLabel,
+  formatContentDate,
+} from "@/features/content/i18n/contentLabels";
 import { useState } from "react";
 
-import { getApiErrorMessage } from "@/api/errorHandler";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import {
@@ -35,21 +39,8 @@ function getStatusVariant(status: Announcement["status"]) {
   }
 }
 
-function formatDate(value: string) {
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return "—";
-  }
-
-  return new Intl.DateTimeFormat(undefined, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(date);
-}
-
 export function AnnouncementManagementPage() {
+  const { l, locale, errorMessage, formatMessage } = useContentLabels();
   const [page, setPage] = useState(1);
   const [formMode, setFormMode] = useState<FormMode>(null);
   const [selectedAnnouncement, setSelectedAnnouncement] =
@@ -107,7 +98,11 @@ export function AnnouncementManagementPage() {
   }
 
   async function handlePublish(announcement: Announcement) {
-    if (!window.confirm(`Publish "${announcement.title}"?`)) {
+    if (
+      !window.confirm(
+        formatMessage(l.publishConfirm, { title: announcement.title }),
+      )
+    ) {
       return;
     }
 
@@ -119,7 +114,11 @@ export function AnnouncementManagementPage() {
   }
 
   async function handleArchive(announcement: Announcement) {
-    if (!window.confirm(`Archive "${announcement.title}"?`)) {
+    if (
+      !window.confirm(
+        formatMessage(l.archiveConfirm, { title: announcement.title }),
+      )
+    ) {
       return;
     }
 
@@ -134,23 +133,23 @@ export function AnnouncementManagementPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-text-primary">
-          Announcement Management
+          {l.announcementManagement}
         </h1>
 
         <p className="mt-1 text-sm text-text-secondary">
-          Create, edit, publish, and archive church announcements.
+          {l.announcementDescription}
         </p>
       </div>
 
       <Card>
         <CardHeader className="flex-wrap">
           <div>
-            <CardTitle>Announcements</CardTitle>
+            <CardTitle>{l.announcements}</CardTitle>
 
             <CardDescription>
               {announcementsQuery.data
-                ? `${totalCount} announcements found`
-                : "Manage church announcements"}
+                ? formatMessage(l.announcementCount, { count: totalCount })
+                : l.manageAnnouncements}
             </CardDescription>
           </div>
 
@@ -160,7 +159,7 @@ export function AnnouncementManagementPage() {
               setFormMode("create");
             }}
           >
-            Create announcement
+            {l.createAnnouncement}
           </Button>
         </CardHeader>
 
@@ -177,7 +176,7 @@ export function AnnouncementManagementPage() {
                   : undefined
               }
               submitLabel={
-                formMode === "create" ? "Create draft" : "Save changes"
+                formMode === "create" ? l.createDraft : l.saveChanges
               }
               isSubmitting={
                 createAnnouncement.isPending || updateAnnouncement.isPending
@@ -193,14 +192,14 @@ export function AnnouncementManagementPage() {
               }
               errorMessage={
                 createAnnouncement.isError
-                  ? getApiErrorMessage(
+                  ? errorMessage(
                       createAnnouncement.error,
-                      "Unable to create announcement.",
+                      l.createAnnouncementError,
                     )
                   : updateAnnouncement.isError
-                    ? getApiErrorMessage(
+                    ? errorMessage(
                         updateAnnouncement.error,
-                        "Unable to update announcement.",
+                        l.updateAnnouncementError,
                       )
                     : undefined
               }
@@ -212,24 +211,18 @@ export function AnnouncementManagementPage() {
 
         {mutationError && (
           <p className="mb-4 text-sm text-danger" role="alert">
-            {getApiErrorMessage(
-              mutationError,
-              "Unable to complete the requested action.",
-            )}
+            {errorMessage(mutationError, l.actionError)}
           </p>
         )}
 
         {announcementsQuery.isLoading ? (
           <div className="flex min-h-48 items-center justify-center">
-            <Spinner size="lg" label="Loading announcements" />
+            <Spinner size="lg" label={l.loadingAnnouncements} />
           </div>
         ) : announcementsQuery.isError ? (
           <div className="rounded-lg border border-red-200 bg-red-50 p-5 text-center">
             <p className="text-sm text-danger" role="alert">
-              {getApiErrorMessage(
-                announcementsQuery.error,
-                "Unable to load announcements.",
-              )}
+              {errorMessage(announcementsQuery.error, l.loadAnnouncementsError)}
             </p>
 
             <Button
@@ -238,17 +231,15 @@ export function AnnouncementManagementPage() {
               size="sm"
               onClick={() => announcementsQuery.refetch()}
             >
-              Try again
+              {l.retry}
             </Button>
           </div>
         ) : announcements.length === 0 ? (
           <div className="flex min-h-48 flex-col items-center justify-center text-center">
-            <p className="font-medium text-text-primary">
-              No announcements found
-            </p>
+            <p className="font-medium text-text-primary">{l.noAnnouncements}</p>
 
             <p className="mt-1 text-sm text-text-secondary">
-              Create your first announcement to get started.
+              {l.firstAnnouncement}
             </p>
           </div>
         ) : (
@@ -256,10 +247,10 @@ export function AnnouncementManagementPage() {
             <table className="w-full min-w-[760px] text-left text-sm">
               <thead>
                 <tr className="border-b border-border bg-sage/40 text-text-secondary">
-                  <th className="px-4 py-3 font-medium">Title</th>
-                  <th className="px-4 py-3 font-medium">Status</th>
-                  <th className="px-4 py-3 font-medium">Updated</th>
-                  <th className="px-4 py-3 font-medium">Actions</th>
+                  <th className="px-4 py-3 font-medium">{l.title}</th>
+                  <th className="px-4 py-3 font-medium">{l.status}</th>
+                  <th className="px-4 py-3 font-medium">{l.updated}</th>
+                  <th className="px-4 py-3 font-medium">{l.actions}</th>
                 </tr>
               </thead>
 
@@ -281,12 +272,12 @@ export function AnnouncementManagementPage() {
 
                     <td className="px-4 py-4">
                       <Badge variant={getStatusVariant(announcement.status)}>
-                        {announcement.status}
+                        {contentStatusLabel(announcement.status, l)}
                       </Badge>
                     </td>
 
                     <td className="px-4 py-4 text-text-secondary">
-                      {formatDate(announcement.updated_at)}
+                      {formatContentDate(announcement.updated_at, locale)}
                     </td>
 
                     <td className="px-4 py-4">
@@ -305,7 +296,7 @@ export function AnnouncementManagementPage() {
                               setFormMode("edit");
                             }}
                           >
-                            Edit
+                            {l.edit}
                           </Button>
                         )}
 
@@ -318,7 +309,7 @@ export function AnnouncementManagementPage() {
                             }
                             onClick={() => handlePublish(announcement)}
                           >
-                            Publish
+                            {l.publish}
                           </Button>
                         )}
 
@@ -332,7 +323,7 @@ export function AnnouncementManagementPage() {
                             }
                             onClick={() => handleArchive(announcement)}
                           >
-                            Archive
+                            {l.archive}
                           </Button>
                         )}
                       </div>
@@ -349,7 +340,11 @@ export function AnnouncementManagementPage() {
           totalCount > 0 && (
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
               <p className="text-sm text-text-secondary">
-                Page {page} of {totalPages} · {totalCount} announcements
+                {formatMessage(l.announcementPage, {
+                  page,
+                  total: totalPages,
+                  count: totalCount,
+                })}
               </p>
 
               <div className="flex gap-2">
@@ -359,7 +354,7 @@ export function AnnouncementManagementPage() {
                   disabled={page === 1 || announcementsQuery.isFetching}
                   onClick={() => changePage(page - 1)}
                 >
-                  Previous
+                  {l.previous}
                 </Button>
 
                 <Button
@@ -368,7 +363,7 @@ export function AnnouncementManagementPage() {
                   disabled={page >= totalPages || announcementsQuery.isFetching}
                   onClick={() => changePage(page + 1)}
                 >
-                  Next
+                  {l.next}
                 </Button>
               </div>
             </div>

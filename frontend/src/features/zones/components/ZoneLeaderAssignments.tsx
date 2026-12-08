@@ -1,4 +1,4 @@
-import { getApiErrorMessage } from "@/api/errorHandler";
+import { useOperationalLabels } from "@/i18n/operationalLabels";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
@@ -18,9 +18,13 @@ interface ZoneLeaderAssignmentsProps {
 
 type AssignmentStatus = "Upcoming" | "Active" | "Ended" | "Unknown";
 
-function formatDate(value: string | null): string {
+function formatDate(
+  value: string | null,
+  locale: string,
+  noEndDate: string,
+): string {
   if (!value) {
-    return "No end date";
+    return noEndDate;
   }
 
   const date = new Date(value);
@@ -29,9 +33,10 @@ function formatDate(value: string | null): string {
     return "—";
   }
 
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(locale, {
+    timeZone: "UTC",
     dateStyle: "medium",
-    timeStyle: "short",
+    timeStyle: "long",
   }).format(date);
 }
 
@@ -83,6 +88,7 @@ export function ZoneLeaderAssignments({
   zoneName,
   isActive,
 }: ZoneLeaderAssignmentsProps) {
+  const { l, locale, errorMessage } = useOperationalLabels();
   const assignmentsQuery = useZoneAssignments(zoneId);
   const endMutation = useEndZoneLeaderAssignment();
 
@@ -90,7 +96,9 @@ export function ZoneLeaderAssignments({
 
   function handleEndAssignment(assignment: ZoneLeaderAssignment) {
     const confirmed = window.confirm(
-      `End the leadership assignment for ${assignment.user_email} in ${zoneName}? This will preserve the assignment history.`,
+      l.endConfirm.replace(/\{(email|zone)\}/g, (_, key: string) =>
+        key === "email" ? assignment.user_email : zoneName,
+      ),
     );
 
     if (!confirmed) {
@@ -107,38 +115,34 @@ export function ZoneLeaderAssignments({
     <section className="space-y-4 rounded-xl border border-border bg-white p-5">
       <div>
         <h3 className="text-lg font-semibold text-text-primary">
-          Leader assignments
+          {l.leaderAssignments}
         </h3>
 
         <p className="mt-1 text-sm text-text-secondary">
-          Assignment history for {zoneName}.
+          {l.assignmentHistory.replace("{zone}", () => zoneName)}
         </p>
       </div>
 
       {!isActive ? (
         <p className="rounded-lg border border-border bg-sage/20 p-4 text-sm text-text-secondary">
-          This zone is inactive. New Zone Leader assignments cannot be created.
+          {l.inactiveZoneNotice}
         </p>
       ) : assignmentsQuery.isSuccess ? (
         <ZoneLeaderAssignmentForm zoneId={zoneId} assignments={assignments} />
       ) : (
         <p className="rounded-lg border border-border bg-sage/20 p-4 text-sm text-text-secondary">
-          Assignment history must be loaded successfully before creating new
-          assignments. Please wait or retry if loading fails.
+          {l.loadHistoryFirst}
         </p>
       )}
 
       {assignmentsQuery.isLoading ? (
         <div className="flex min-h-32 items-center justify-center">
-          <Spinner size="lg" label="Loading leader assignments" />
+          <Spinner size="lg" label={l.loadingAssignments} />
         </div>
       ) : assignmentsQuery.isError ? (
         <div className="space-y-3" role="alert">
           <p className="text-sm text-danger">
-            {getApiErrorMessage(
-              assignmentsQuery.error,
-              "Unable to load leader assignments.",
-            )}
+            {errorMessage(assignmentsQuery.error, l.loadAssignmentsError)}
           </p>
 
           <Button
@@ -146,15 +150,15 @@ export function ZoneLeaderAssignments({
             variant="outline"
             onClick={() => assignmentsQuery.refetch()}
           >
-            Try again
+            {l.retry}
           </Button>
         </div>
       ) : assignments.length === 0 ? (
         <div className="py-6 text-center">
-          <p className="font-medium text-text-primary">No leader assignments</p>
+          <p className="font-medium text-text-primary">{l.noAssignments}</p>
 
           <p className="mt-1 text-sm text-text-secondary">
-            No leader assignments have been recorded for this zone.
+            {l.noAssignmentHistory}
           </p>
         </div>
       ) : (
@@ -162,12 +166,12 @@ export function ZoneLeaderAssignments({
           <table className="w-full min-w-[850px] text-left text-sm">
             <thead>
               <tr className="border-b border-border text-text-secondary">
-                <th className="px-3 py-3 font-medium">Leader email</th>
-                <th className="px-3 py-3 font-medium">Assigned by</th>
-                <th className="px-3 py-3 font-medium">Effective from</th>
-                <th className="px-3 py-3 font-medium">Effective to</th>
-                <th className="px-3 py-3 font-medium">Status</th>
-                <th className="px-3 py-3 font-medium">Action</th>
+                <th className="px-3 py-3 font-medium">{l.leaderEmail}</th>
+                <th className="px-3 py-3 font-medium">{l.assignedBy}</th>
+                <th className="px-3 py-3 font-medium">{l.effectiveFrom}</th>
+                <th className="px-3 py-3 font-medium">{l.effectiveTo}</th>
+                <th className="px-3 py-3 font-medium">{l.status}</th>
+                <th className="px-3 py-3 font-medium">{l.action}</th>
               </tr>
             </thead>
 
@@ -191,15 +195,28 @@ export function ZoneLeaderAssignments({
                     </td>
 
                     <td className="px-3 py-4 text-text-secondary">
-                      {formatDate(assignment.effective_from)}
+                      {formatDate(
+                        assignment.effective_from,
+                        locale,
+                        l.noEndDate,
+                      )}
                     </td>
 
                     <td className="px-3 py-4 text-text-secondary">
-                      {formatDate(assignment.effective_to)}
+                      {formatDate(assignment.effective_to, locale, l.noEndDate)}
                     </td>
 
                     <td className="px-3 py-4">
-                      <Badge variant={getStatusVariant(status)}>{status}</Badge>
+                      <Badge variant={getStatusVariant(status)}>
+                        {
+                          {
+                            Active: l.active,
+                            Upcoming: l.upcoming,
+                            Ended: l.ended,
+                            Unknown: l.unknown,
+                          }[status]
+                        }
+                      </Badge>
                     </td>
 
                     <td className="px-3 py-4">
@@ -211,7 +228,7 @@ export function ZoneLeaderAssignments({
                           isLoading={isEnding}
                           onClick={() => handleEndAssignment(assignment)}
                         >
-                          End assignment
+                          {l.endAssignment}
                         </Button>
                       )}
                     </td>
@@ -226,10 +243,7 @@ export function ZoneLeaderAssignments({
       {endMutation.isError && (
         <div className="rounded-lg border border-red-200 bg-red-50 p-3">
           <p className="text-sm text-danger" role="alert">
-            {getApiErrorMessage(
-              endMutation.error,
-              "Unable to end this leader assignment.",
-            )}
+            {errorMessage(endMutation.error, l.endAssignmentError)}
           </p>
         </div>
       )}

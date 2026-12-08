@@ -1,3 +1,4 @@
+import { useContentLabels } from "@/features/content/i18n/contentLabels";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -42,6 +43,7 @@ export function ContentForm({
   onCancel,
   mediaParent,
 }: ContentFormProps) {
+  const { l, validationMessage } = useContentLabels();
   const {
     register,
     handleSubmit,
@@ -61,19 +63,19 @@ export function ContentForm({
     >
       <div>
         <h3 className="text-lg font-semibold text-text-primary">
-          Content information
+          {l.contentInfo}
         </h3>
         <p className="mt-1 text-sm text-text-secondary">
-          Provide a clear title and the content you want to share.
+          {l.contentDescription}
         </p>
       </div>
 
       <Input
-        label="Title"
-        placeholder="Enter a title"
+        label={l.title}
+        placeholder={l.enterTitle}
         required
         {...register("title")}
-        error={errors.title?.message}
+        error={validationMessage(errors.title?.message)}
       />
 
       <div className="space-y-1.5">
@@ -81,7 +83,7 @@ export function ContentForm({
           htmlFor="content-body"
           className="block text-sm font-medium text-text-primary"
         >
-          Body <span className="text-danger">*</span>
+          {l.body} <span className="text-danger">*</span>
         </label>
 
         <textarea
@@ -90,12 +92,12 @@ export function ContentForm({
           {...register("body")}
           aria-invalid={Boolean(errors.body)}
           className="w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
-          placeholder="Write your content here..."
+          placeholder={l.enterBody}
         />
 
         {errors.body && (
           <p className="text-xs text-danger" role="alert">
-            {errors.body.message}
+            {validationMessage(errors.body.message)}
           </p>
         )}
       </div>
@@ -116,7 +118,7 @@ export function ContentForm({
 
       <div className="flex flex-wrap justify-end gap-3 border-t border-border pt-4">
         <Button variant="outline" onClick={onCancel} disabled={isSubmitting}>
-          Cancel
+          {l.cancel}
         </Button>
 
         <Button type="submit" isLoading={isSubmitting}>

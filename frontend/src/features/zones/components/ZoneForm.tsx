@@ -1,8 +1,8 @@
+import { useOperationalLabels } from "@/i18n/operationalLabels";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { getApiErrorMessage } from "@/api/errorHandler";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import {
@@ -29,6 +29,7 @@ interface ZoneFormProps {
 }
 
 export function ZoneForm({ zone, onCancel, onSaved }: ZoneFormProps) {
+  const { l, errorMessage, validationMessage } = useOperationalLabels();
   const createZone = useCreateZone();
   const updateZone = useUpdateZone();
 
@@ -73,22 +74,20 @@ export function ZoneForm({ zone, onCancel, onSaved }: ZoneFormProps) {
     >
       <div>
         <h3 className="text-lg font-semibold text-text-primary">
-          {isEditing ? "Edit zone" : "Create a new zone"}
+          {isEditing ? l.editZone : l.createZoneHeading}
         </h3>
         <p className="mt-1 text-sm text-text-secondary">
-          {isEditing
-            ? "Update the zone information below."
-            : "Enter the details for the new church zone."}
+          {isEditing ? l.editZoneDescription : l.createZoneDescription}
         </p>
       </div>
 
       <Input
-        label="Zone name"
-        placeholder="Enter zone name"
+        label={l.zoneName}
+        placeholder={l.enterZoneName}
         required
         maxLength={100}
         {...register("name")}
-        error={errors.name?.message}
+        error={validationMessage(errors.name?.message)}
       />
 
       <div className="space-y-1.5">
@@ -96,7 +95,7 @@ export function ZoneForm({ zone, onCancel, onSaved }: ZoneFormProps) {
           htmlFor="zone-description"
           className="block text-sm font-medium text-text-primary"
         >
-          Description
+          {l.description}
         </label>
 
         <textarea
@@ -104,29 +103,27 @@ export function ZoneForm({ zone, onCancel, onSaved }: ZoneFormProps) {
           rows={4}
           {...register("description")}
           className="w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
-          placeholder="Enter an optional description"
+          placeholder={l.optionalDescription}
         />
-        <p className="text-xs text-text-secondary">
-          Optional information about this zone.
-        </p>
+        <p className="text-xs text-text-secondary">{l.zoneInfoOptional}</p>
       </div>
 
       {isError && (
         <p className="text-sm text-danger" role="alert">
-          {getApiErrorMessage(
+          {errorMessage(
             mutationError,
-            `Unable to ${isEditing ? "update" : "create"} this zone. Please try again.`,
+            isEditing ? l.updateZoneError : l.createZoneError,
           )}
         </p>
       )}
 
       <div className="flex flex-wrap justify-end gap-3 border-t border-border pt-4">
         <Button variant="outline" onClick={onCancel} disabled={isPending}>
-          Cancel
+          {l.cancel}
         </Button>
 
         <Button type="submit" isLoading={isPending}>
-          {isEditing ? "Save changes" : "Create zone"}
+          {isEditing ? l.save : l.createZone}
         </Button>
       </div>
     </form>

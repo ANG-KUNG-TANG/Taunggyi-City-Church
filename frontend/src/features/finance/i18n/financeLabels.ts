@@ -1,0 +1,339 @@
+import { isAxiosError } from "axios";
+import { getApiErrorMessage } from "@/api/errorHandler";
+import { useLanguage } from "@/i18n/useLanguage";
+import type { Language } from "@/i18n/config";
+
+const en = {
+  financeManagement: "Finance Management",
+  financeDescription:
+    "Monitor church donations, fund transactions, and financial authorisations.",
+  manageDonations: "Manage Donations",
+  financialOverview: "Financial Overview",
+  confirmedSummary: "Confirmed Financial Summary",
+  summaryDescription:
+    "Authorised financial totals, displayed separately by currency.",
+  loadingSummary: "Loading financial summary",
+  loadSummaryError: "Unable to load the financial summary. Please try again.",
+  retry: "Retry",
+  reportingPeriod: "Reporting period: {start} — {end}",
+  allDates: "All available dates",
+  untilPresent: "Present",
+  donations: "Donations",
+  donationIncome: "Authorised donation income",
+  fundIncome: "Fund Income",
+  fundIncomeDescription: "Authorised fund income",
+  fundExpenses: "Fund Expenses",
+  fundExpensesDescription: "Authorised fund expenses",
+  noSummary: "No financial summary is currently available.",
+  pendingAuthorisations: "Pending Authorisations",
+  pendingDescription: "Financial records awaiting an authorisation decision.",
+  pendingOne: "{count} pending record",
+  pendingMany: "{count} pending records",
+  loadingPending: "Loading pending authorisations",
+  loadPendingError: "Unable to load pending authorisations. Please try again.",
+  pendingDonations: "Pending Donations",
+  pendingFunds: "Pending Fund Transactions",
+  pendingAdjustments: "Pending Adjustments",
+  noPending: "No pending authorisation information is currently available.",
+  financialControl: "Financial Control",
+  controlDescription:
+    "Overview of the financial management principles applied by this system.",
+  confirmedRule:
+    "Only authorised financial records contribute to confirmed financial totals.",
+  currencyRule:
+    "Different currencies are displayed independently and are never combined without an approved conversion process.",
+  pendingRule:
+    "Pending records remain separate until an authorisation decision is made.",
+  adjustmentRule:
+    "Authorised financial records must be corrected through financial adjustments rather than direct modification.",
+  authorised: "Authorised",
+  pending: "Pending",
+  rejected: "Rejected",
+  clear: "Clear",
+  noTotals: "No authorised totals available.",
+  donationManagement: "Donation Management",
+  donationDescription: "Record, review and manage church donations.",
+  recordDonation: "Record donation",
+  recordHeading: "Record a donation",
+  editHeading: "Edit pending donation",
+  recordDescription:
+    "Enter the donation details below. New donations require authorisation.",
+  onlyPending: "Only pending donations can be edited.",
+  cancel: "Cancel",
+  transactionDate: "Transaction date",
+  donationAmount: "Donation amount",
+  currencyCode: "Currency code",
+  currencyHint: "Use a three-letter currency code.",
+  donationCategory: "Donation category",
+  selectCategory: "Select a category",
+  loadCategoriesError: "Unable to load donation categories.",
+  paymentMethod: "Payment method",
+  paymentPlaceholder: "Cash, bank transfer, etc.",
+  anonymousDonation: "Anonymous donation",
+  donorIdentity: "Donor identity",
+  donorPlaceholder: "Donor name or identification",
+  donorHint:
+    "Optional. This information is not displayed in the donation table.",
+  notes: "Notes",
+  notesPlaceholder: "Additional information (optional)",
+  saveError: "Unable to save the donation.",
+  saveDonation: "Save donation",
+  saveChanges: "Save changes",
+  records: "Donation records",
+  recordCount: "{count} donation records found",
+  recordsDescription: "Review and manage recorded donations.",
+  status: "Status",
+  allStatuses: "All statuses",
+  category: "Category",
+  allCategories: "All categories",
+  fromDate: "From date",
+  toDate: "To date",
+  clearFilters: "Clear filters",
+  loadingDonations: "Loading donations",
+  loadDonationsError: "Unable to load donation records.",
+  tryAgain: "Try again",
+  noDonations: "No donations found",
+  noDonationsDescription: "Record a donation or adjust your filters.",
+  date: "Date",
+  amount: "Amount",
+  donor: "Donor",
+  action: "Action",
+  unknownCategory: "Unknown category",
+  anonymous: "Anonymous",
+  notDisplayed: "Not displayed",
+  edit: "Edit",
+  locked: "Locked",
+  networkError:
+    "Unable to connect to the server. Please check your connection.",
+  authRequired: "Please sign in again.",
+  accessDenied: "You do not have permission to access financial data.",
+  conflict: "The finance operation conflicts with existing data.",
+  financeError: "A finance operation failed.",
+  validUser: "A valid user is required.",
+  inactiveUser: "An inactive user cannot manage donations.",
+  managerOnly: "Only an active Pastor or Administrator can manage donations.",
+  validDonation: "A valid donation ID is required.",
+  donorText: "Donor identity must be text.",
+  validCategory: "A valid financial category is required.",
+  fieldSupplied: "At least one donation field must be supplied.",
+  fieldProvided: "At least one donation field must be provided.",
+  notFound: "Donation does not exist.",
+  paymentRequired: "Payment method is required.",
+  requiredField: "This field is required.",
+  invalidNumber: "A valid number is required.",
+  invalidDate:
+    "Date has wrong format. Use one of these formats instead: YYYY-MM-DD.",
+};
+const my: Record<keyof typeof en, string> = {
+  financeManagement: "ဘဏ္ဍာရေး စီမံခန့်ခွဲခြင်း",
+  financeDescription:
+    "အသင်းတော်၏ အလှူငွေများ၊ ရန်ပုံငွေ အဝင်အထွက်များနှင့် ဘဏ္ဍာရေး အတည်ပြုမှုများကို စောင့်ကြည့်ပါ။",
+  manageDonations: "အလှူငွေများ စီမံရန်",
+  financialOverview: "ဘဏ္ဍာရေး အနှစ်ချုပ်",
+  confirmedSummary: "အတည်ပြုပြီး ဘဏ္ဍာရေး အနှစ်ချုပ်",
+  summaryDescription:
+    "အတည်ပြုပြီး ဘဏ္ဍာရေး စုစုပေါင်းငွေများကို ငွေကြေးအမျိုးအစားအလိုက် သီးခြားဖော်ပြထားသည်။",
+  loadingSummary: "ဘဏ္ဍာရေး အနှစ်ချုပ် ရယူနေသည်",
+  loadSummaryError: "ဘဏ္ဍာရေး အနှစ်ချုပ် ရယူ၍မရပါ။ ထပ်မံကြိုးစားပါ။",
+  retry: "ထပ်မံကြိုးစားရန်",
+  reportingPeriod: "အစီရင်ခံစာ ကာလ - {start} မှ {end} အထိ",
+  allDates: "ရရှိနိုင်သော ရက်စွဲအားလုံး",
+  untilPresent: "လက်ရှိအချိန်",
+  donations: "အလှူငွေများ",
+  donationIncome: "အတည်ပြုပြီး အလှူဝင်ငွေ",
+  fundIncome: "ရန်ပုံငွေ ဝင်ငွေ",
+  fundIncomeDescription: "အတည်ပြုပြီး ရန်ပုံငွေ ဝင်ငွေ",
+  fundExpenses: "ရန်ပုံငွေ ထွက်ငွေ",
+  fundExpensesDescription: "အတည်ပြုပြီး ရန်ပုံငွေ ထွက်ငွေ",
+  noSummary: "လက်ရှိ ဘဏ္ဍာရေး အနှစ်ချုပ် မရရှိနိုင်ပါ။",
+  pendingAuthorisations: "အတည်ပြုရန် ဆိုင်းငံ့ထားသော မှတ်တမ်းများ",
+  pendingDescription: "အတည်ပြုဆုံးဖြတ်ချက်ကို စောင့်ဆိုင်းနေသော ဘဏ္ဍာရေး မှတ်တမ်းများ။",
+  pendingOne: "ဆိုင်းငံ့ထားသော မှတ်တမ်း {count} ခု",
+  pendingMany: "ဆိုင်းငံ့ထားသော မှတ်တမ်း {count} ခု",
+  loadingPending: "ဆိုင်းငံ့ထားသော မှတ်တမ်းများ ရယူနေသည်",
+  loadPendingError: "ဆိုင်းငံ့ထားသော မှတ်တမ်းများ ရယူ၍မရပါ။ ထပ်မံကြိုးစားပါ။",
+  pendingDonations: "ဆိုင်းငံ့ထားသော အလှူငွေများ",
+  pendingFunds: "ဆိုင်းငံ့ထားသော ရန်ပုံငွေ အဝင်အထွက်များ",
+  pendingAdjustments: "ဆိုင်းငံ့ထားသော ဘဏ္ဍာရေး ပြင်ဆင်ချက်များ",
+  noPending: "လက်ရှိ ဆိုင်းငံ့ထားသော အတည်ပြုမှု အချက်အလက် မရရှိနိုင်ပါ။",
+  financialControl: "ဘဏ္ဍာရေး ထိန်းချုပ်မှု",
+  controlDescription: "ဤစနစ်တွင် ကျင့်သုံးသော ဘဏ္ဍာရေး စီမံခန့်ခွဲမှု မူဝါဒများ၏ အနှစ်ချုပ်။",
+  confirmedRule: "အတည်ပြုပြီး ဘဏ္ဍာရေး မှတ်တမ်းများကိုသာ အတည်ပြုစုစုပေါင်းငွေတွင် ထည့်သွင်းတွက်ချက်သည်။",
+  currencyRule:
+    "ငွေကြေးအမျိုးအစား မတူလျှင် သီးခြားဖော်ပြပြီး အတည်ပြုထားသော ငွေကြေးပြောင်းလဲမှု လုပ်ငန်းစဉ်မရှိဘဲ ပေါင်းစပ်တွက်ချက်ခြင်း မပြုပါ။",
+  pendingRule: "ဆိုင်းငံ့ထားသော မှတ်တမ်းများကို အတည်ပြုဆုံးဖြတ်ချက် မချမချင်း သီးခြားထားရှိသည်။",
+  adjustmentRule:
+    "အတည်ပြုပြီး ဘဏ္ဍာရေး မှတ်တမ်းများကို တိုက်ရိုက် ပြင်ဆင်ခြင်းမပြုဘဲ ဘဏ္ဍာရေး ပြင်ဆင်ချက်များဖြင့်သာ ပြင်ဆင်ရမည်။",
+  authorised: "အတည်ပြုပြီး",
+  pending: "ဆိုင်းငံ့",
+  rejected: "ပယ်ချပြီး",
+  clear: "ဆိုင်းငံ့မှုမရှိ",
+  noTotals: "အတည်ပြုပြီး စုစုပေါင်းငွေ မရရှိနိုင်ပါ။",
+  donationManagement: "အလှူငွေ စီမံခန့်ခွဲခြင်း",
+  donationDescription: "အသင်းတော် အလှူငွေများကို မှတ်တမ်းတင်၊ စစ်ဆေး၍ စီမံပါ။",
+  recordDonation: "အလှူငွေ မှတ်တမ်းတင်ရန်",
+  recordHeading: "အလှူငွေ မှတ်တမ်းတင်ခြင်း",
+  editHeading: "ဆိုင်းငံ့ထားသော အလှူငွေ ပြင်ဆင်ရန်",
+  recordDescription:
+    "အောက်တွင် အလှူငွေ အသေးစိတ် ထည့်သွင်းပါ။ အလှူငွေအသစ်များအတွက် အတည်ပြုချက် လိုအပ်သည်။",
+  onlyPending: "ဆိုင်းငံ့ထားသော အလှူငွေများကိုသာ ပြင်ဆင်နိုင်သည်။",
+  cancel: "ပယ်ဖျက်ရန်",
+  transactionDate: "ငွေပေးချေမှု ရက်စွဲ",
+  donationAmount: "အလှူငွေ ပမာဏ",
+  currencyCode: "ငွေကြေး ကုဒ်",
+  currencyHint: "အက္ခရာသုံးလုံးပါ ငွေကြေးကုဒ်ကို အသုံးပြုပါ။",
+  donationCategory: "အလှူငွေ အမျိုးအစား",
+  selectCategory: "အမျိုးအစား ရွေးချယ်ပါ",
+  loadCategoriesError: "အလှူငွေ အမျိုးအစားများ ရယူ၍မရပါ။",
+  paymentMethod: "ငွေပေးချေမှု နည်းလမ်း",
+  paymentPlaceholder: "ငွေသား၊ ဘဏ်ငွေလွှဲ စသည်ဖြင့်",
+  anonymousDonation: "အမည်မဖော်သော အလှူငွေ",
+  donorIdentity: "အလှူရှင် အချက်အလက်",
+  donorPlaceholder: "အလှူရှင် အမည် သို့မဟုတ် အထောက်အထား",
+  donorHint: "မဖြည့်လည်း ရပါသည်။ ဤအချက်အလက်ကို အလှူငွေ စာရင်းဇယားတွင် မဖော်ပြပါ။",
+  notes: "မှတ်ချက်များ",
+  notesPlaceholder: "အပိုအချက်အလက် (မဖြည့်လည်းရသည်)",
+  saveError: "အလှူငွေကို သိမ်းဆည်း၍မရပါ။",
+  saveDonation: "အလှူငွေ သိမ်းဆည်းရန်",
+  saveChanges: "ပြင်ဆင်ချက်များ သိမ်းဆည်းရန်",
+  records: "အလှူငွေ မှတ်တမ်းများ",
+  recordCount: "အလှူငွေ မှတ်တမ်း {count} ခု တွေ့ရှိသည်",
+  recordsDescription: "မှတ်တမ်းတင်ထားသော အလှူငွေများကို စစ်ဆေး၍ စီမံပါ။",
+  status: "အခြေအနေ",
+  allStatuses: "အခြေအနေ အားလုံး",
+  category: "အမျိုးအစား",
+  allCategories: "အမျိုးအစား အားလုံး",
+  fromDate: "စတင်ရက်စွဲ",
+  toDate: "ပြီးဆုံးရက်စွဲ",
+  clearFilters: "စစ်ထုတ်မှုများ ရှင်းရန်",
+  loadingDonations: "အလှူငွေများ ရယူနေသည်",
+  loadDonationsError: "အလှူငွေ မှတ်တမ်းများ ရယူ၍မရပါ။",
+  tryAgain: "ထပ်မံကြိုးစားရန်",
+  noDonations: "အလှူငွေ မတွေ့ရှိပါ",
+  noDonationsDescription: "အလှူငွေ မှတ်တမ်းတင်ပါ သို့မဟုတ် စစ်ထုတ်မှုများ ပြောင်းလဲပါ။",
+  date: "ရက်စွဲ",
+  amount: "ပမာဏ",
+  donor: "အလှူရှင်",
+  action: "လုပ်ဆောင်ချက်",
+  unknownCategory: "မသိသော အမျိုးအစား",
+  anonymous: "အမည်မဖော်",
+  notDisplayed: "မဖော်ပြပါ",
+  edit: "ပြင်ဆင်ရန်",
+  locked: "ပြင်ဆင်၍မရပါ",
+  networkError: "ဆာဗာနှင့် ချိတ်ဆက်၍မရပါ။ အင်တာနက် ချိတ်ဆက်မှုကို စစ်ဆေးပါ။",
+  authRequired: "ထပ်မံ ဝင်ရောက်ပါ။",
+  accessDenied: "ဘဏ္ဍာရေး အချက်အလက်များကို ရယူရန် ခွင့်ပြုချက် မရှိပါ။",
+  conflict: "ဘဏ္ဍာရေး လုပ်ဆောင်ချက်သည် ရှိပြီးသား အချက်အလက်နှင့် မကိုက်ညီပါ။",
+  financeError: "ဘဏ္ဍာရေး လုပ်ဆောင်ချက် မအောင်မြင်ပါ။",
+  validUser: "မှန်ကန်သော အသုံးပြုသူ လိုအပ်ပါသည်။",
+  inactiveUser: "အသက်မဝင်သော အသုံးပြုသူသည် အလှူငွေများကို စီမံ၍မရပါ။",
+  managerOnly: "အသက်ဝင်သော သင်းအုပ်ဆရာ သို့မဟုတ် စီမံခန့်ခွဲသူသာ အလှူငွေများကို စီမံနိုင်ပါသည်။",
+  validDonation: "မှန်ကန်သော အလှူငွေ ID လိုအပ်ပါသည်။",
+  donorText: "အလှူရှင် အချက်အလက်သည် စာသားဖြစ်ရမည်။",
+  validCategory: "မှန်ကန်သော ဘဏ္ဍာရေး အမျိုးအစား လိုအပ်ပါသည်။",
+  fieldSupplied: "အလှူငွေ အချက်အလက် အနည်းဆုံး တစ်ခု ထည့်သွင်းရမည်။",
+  fieldProvided: "အလှူငွေ အချက်အလက် အနည်းဆုံး တစ်ခု ထည့်သွင်းရမည်။",
+  notFound: "အလှူငွေ မှတ်တမ်း မရှိပါ။",
+  paymentRequired: "ငွေပေးချေမှု နည်းလမ်း လိုအပ်ပါသည်။",
+  requiredField: "ဤအချက်အလက်ကို ဖြည့်သွင်းရန် လိုအပ်ပါသည်။",
+  invalidNumber: "မှန်ကန်သော ဂဏန်းတန်ဖိုး လိုအပ်ပါသည်။",
+  invalidDate: "ရက်စွဲပုံစံ မမှန်ကန်ပါ။ YYYY-MM-DD ပုံစံ အသုံးပြုပါ။",
+};
+export const financeLabels = { en, my } satisfies Record<
+  Language,
+  Record<keyof typeof en, string>
+>;
+export type FinanceLabels = typeof en;
+const messageKeys = new Map(
+  Object.entries(en).map(([key, value]) => [value, key as keyof FinanceLabels]),
+);
+
+export function financeErrorMessage(
+  error: unknown,
+  fallback: string,
+  language: Language,
+): string {
+  const l = financeLabels[language];
+  if (!isAxiosError(error)) return fallback;
+  if (!error.response) return l.networkError;
+  if (error.response.status === 401) return l.authRequired;
+  if (error.response.status === 403) return l.accessDenied;
+  const key = messageKeys.get(getApiErrorMessage(error, fallback));
+  if (key) return l[key];
+  // Never display unrecognised server details, which may contain private data.
+  return error.response.status === 409 ? l.conflict : fallback;
+}
+
+export function financeStatusLabel(status: string, l: FinanceLabels): string {
+  switch (status) {
+    case "PENDING":
+      return l.pending;
+    case "AUTHORISED":
+      return l.authorised;
+    case "REJECTED":
+      return l.rejected;
+    default:
+      return status;
+  }
+}
+
+// Financial totals may exceed the per-record decimal precision. Format the
+// integer as BigInt and each fractional digit individually; never round money.
+export function formatFinanceAmount(value: string, locale: string): string {
+  if (!/^-?\d+(?:\.\d+)?$/.test(value)) return value;
+  const negative = value.startsWith("-");
+  const [integer, fraction] = (negative ? value.slice(1) : value).split(".");
+  const formatter = new Intl.NumberFormat(locale);
+  const parts = formatter.formatToParts(-1.1);
+  const minus = parts.find((part) => part.type === "minusSign")?.value ?? "-";
+  const separator = parts.find((part) => part.type === "decimal")?.value ?? ".";
+  const digit = new Intl.NumberFormat(locale, { useGrouping: false });
+  return `${negative ? minus : ""}${formatter.format(BigInt(integer))}${fraction === undefined ? "" : separator + Array.from(fraction, (char) => digit.format(Number(char))).join("")}`;
+}
+
+// Date-only API values are calendar dates, not local instants. The UTC
+// formatter avoids a browser timezone shifting them to the previous day.
+export function formatFinanceDate(value: string, locale: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const date = new Date(`${value}T00:00:00Z`);
+  if (
+    !Number.isFinite(date.getTime()) ||
+    date.toISOString().slice(0, 10) !== value
+  )
+    return value;
+  return new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(date);
+}
+
+export function formatFinanceMessage(
+  template: string,
+  values: Record<string, string | number>,
+  locale: string,
+): string {
+  return template.replace(/\{(\w+)\}/g, (token, key: string) => {
+    if (!Object.hasOwn(values, key)) return token;
+    const value = values[key];
+    return typeof value === "number"
+      ? new Intl.NumberFormat(locale).format(value)
+      : value;
+  });
+}
+
+export function useFinanceLabels() {
+  const { language, locale } = useLanguage();
+  return {
+    l: financeLabels[language],
+    locale,
+    language,
+    errorMessage: (error: unknown, fallback: string) =>
+      financeErrorMessage(error, fallback, language),
+    formatMessage: (
+      template: string,
+      values: Record<string, string | number>,
+    ) => formatFinanceMessage(template, values, locale),
+  };
+}

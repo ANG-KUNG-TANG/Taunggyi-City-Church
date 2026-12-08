@@ -1,3 +1,8 @@
+import {
+  useFinanceLabels,
+  formatFinanceAmount,
+  formatFinanceDate,
+} from "@/features/finance/i18n/financeLabels";
 import { Badge } from "@/components/ui/Badge";
 import {
   Card,
@@ -12,18 +17,8 @@ import {
 } from "@/features/finance/hooks/useFinance";
 import type { DecimalString } from "@/features/finance/types/finance.types";
 import { Link, useNavigate } from "react-router-dom";
-import { useLanguage } from "@/i18n/useLanguage";
 import { auditLabels } from "@/features/audit/i18n/auditLabels";
 import { Button } from "@/components/ui/Button";
-
-function formatDecimalAmount(amount: DecimalString): string {
-  const [integerPart, fractionalPart] = amount.split(".");
-  const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-
-  return fractionalPart !== undefined
-    ? `${formattedInteger}.${fractionalPart}`
-    : formattedInteger;
-}
 
 interface FinancialTotalCardProps {
   title: string;
@@ -36,6 +31,7 @@ function FinancialTotalCard({
   description,
   totals,
 }: FinancialTotalCardProps) {
+  const { l, locale } = useFinanceLabels();
   const currencies = Object.entries(totals).sort(([a], [b]) =>
     a.localeCompare(b),
   );
@@ -47,7 +43,7 @@ function FinancialTotalCard({
           <CardTitle>{title}</CardTitle>
           <CardDescription>{description}</CardDescription>
         </div>
-        <Badge variant="success">Authorised</Badge>
+        <Badge variant="success">{l.authorised}</Badge>
       </CardHeader>
 
       {currencies.length > 0 ? (
@@ -61,15 +57,13 @@ function FinancialTotalCard({
                 {currency}
               </span>
               <span className="text-lg font-semibold tabular-nums text-text-primary">
-                {formatDecimalAmount(amount)}
+                {formatFinanceAmount(amount, locale)}
               </span>
             </div>
           ))}
         </div>
       ) : (
-        <p className="py-4 text-sm text-text-secondary">
-          No authorised totals available.
-        </p>
+        <p className="py-4 text-sm text-text-secondary">{l.noTotals}</p>
       )}
     </Card>
   );
@@ -81,18 +75,19 @@ interface PendingCountCardProps {
 }
 
 function PendingCountCard({ title, count }: PendingCountCardProps) {
+  const { l, locale } = useFinanceLabels();
   return (
     <Card className="h-full">
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-sm font-medium text-text-secondary">{title}</p>
           <p className="mt-2 text-3xl font-bold tabular-nums text-text-primary">
-            {count}
+            {new Intl.NumberFormat(locale).format(count)}
           </p>
         </div>
 
         <Badge variant={count > 0 ? "warning" : "success"}>
-          {count > 0 ? "Pending" : "Clear"}
+          {count > 0 ? l.pending : l.clear}
         </Badge>
       </div>
     </Card>
@@ -103,7 +98,7 @@ export default function FinanceDashboardPage() {
   const summaryQuery = useFinancialSummary();
   const pendingQuery = usePendingAuthorisationsReport();
   const navigate = useNavigate();
-  const { language } = useLanguage();
+  const { language, l, locale, formatMessage } = useFinanceLabels();
   const audit = auditLabels[language];
 
   const summary = summaryQuery.data;
@@ -121,17 +116,16 @@ export default function FinanceDashboardPage() {
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-bold text-text-primary">
-            Finance Management
+            {l.financeManagement}
           </h1>
           <p className="mt-1 text-sm text-text-secondary">
-            Monitor church donations, fund transactions, and financial
-            authorisations.
+            {l.financeDescription}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <Button onClick={() => navigate("/finance/donations")}>
-            Manage Donations
+            {l.manageDonations}
           </Button>
           <Link
             to="/finance/audit-history"
@@ -139,71 +133,70 @@ export default function FinanceDashboardPage() {
           >
             {audit.financial}
           </Link>
-          <Badge variant="info">Financial Overview</Badge>
+          <Badge variant="info">{l.financialOverview}</Badge>
         </div>
       </div>
 
       <section className="space-y-4">
         <div>
           <h2 className="text-lg font-semibold text-text-primary">
-            Confirmed Financial Summary
+            {l.confirmedSummary}
           </h2>
-          <p className="text-sm text-text-secondary">
-            Authorised financial totals, displayed separately by currency.
-          </p>
+          <p className="text-sm text-text-secondary">{l.summaryDescription}</p>
         </div>
         {summaryQuery.isLoading ? (
           <div className="flex justify-center rounded-xl border border-border bg-white p-10">
-            <Spinner size="lg" label="Loading financial summary" />
+            <Spinner size="lg" label={l.loadingSummary} />
           </div>
         ) : summaryQuery.isError ? (
           <Card>
             <div className="space-y-3">
-              <p className="text-sm text-red-700">
-                Unable to load the financial summary. Please try again.
-              </p>
+              <p className="text-sm text-red-700">{l.loadSummaryError}</p>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => void summaryQuery.refetch()}
               >
-                Retry
+                {l.retry}
               </Button>
             </div>
           </Card>
         ) : summary ? (
           <>
             <p className="text-xs text-text-secondary">
-              Reporting period: {summary.start_date ?? "All available dates"}
-              {" — "}
-              {summary.end_date ?? "Present"}
+              {formatMessage(l.reportingPeriod, {
+                start: summary.start_date
+                  ? formatFinanceDate(summary.start_date, locale)
+                  : l.allDates,
+                end: summary.end_date
+                  ? formatFinanceDate(summary.end_date, locale)
+                  : l.untilPresent,
+              })}
             </p>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
               <FinancialTotalCard
-                title="Donations"
-                description="Authorised donation income"
+                title={l.donations}
+                description={l.donationIncome}
                 totals={summary.confirmed.donations}
               />
 
               <FinancialTotalCard
-                title="Fund Income"
-                description="Authorised fund income"
+                title={l.fundIncome}
+                description={l.fundIncomeDescription}
                 totals={summary.confirmed.fund_income}
               />
 
               <FinancialTotalCard
-                title="Fund Expenses"
-                description="Authorised fund expenses"
+                title={l.fundExpenses}
+                description={l.fundExpensesDescription}
                 totals={summary.confirmed.fund_expenses}
               />
             </div>
           </>
         ) : (
           <Card>
-            <p className="text-sm text-text-secondary">
-              No financial summary is currently available.
-            </p>
+            <p className="text-sm text-text-secondary">{l.noSummary}</p>
           </Card>
         )}
       </section>
@@ -212,61 +205,60 @@ export default function FinanceDashboardPage() {
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-lg font-semibold text-text-primary">
-              Pending Authorisations
+              {l.pendingAuthorisations}
             </h2>
             <p className="text-sm text-text-secondary">
-              Financial records awaiting an authorisation decision.
+              {l.pendingDescription}
             </p>
           </div>
 
           {pendingQuery.isSuccess && (
             <Badge variant={totalPending > 0 ? "warning" : "success"}>
-              {totalPending} pending record{totalPending === 1 ? "" : "s"}
+              {formatMessage(
+                totalPending === 1 ? l.pendingOne : l.pendingMany,
+                { count: totalPending },
+              )}
             </Badge>
           )}
         </div>
 
         {pendingQuery.isLoading ? (
           <div className="flex justify-center rounded-xl border border-border bg-white p-10">
-            <Spinner size="lg" label="Loading pending authorisations" />
+            <Spinner size="lg" label={l.loadingPending} />
           </div>
         ) : pendingQuery.isError ? (
           <Card>
             <div className="space-y-3">
-              <p className="text-sm text-red-700">
-                Unable to load pending authorisations. Please try again.
-              </p>
+              <p className="text-sm text-red-700">{l.loadPendingError}</p>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => void pendingQuery.refetch()}
               >
-                Retry
+                {l.retry}
               </Button>
             </div>
           </Card>
         ) : pending ? (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <PendingCountCard
-              title="Pending Donations"
+              title={l.pendingDonations}
               count={pendingDonations}
             />
 
             <PendingCountCard
-              title="Pending Fund Transactions"
+              title={l.pendingFunds}
               count={pendingFundTransactions}
             />
 
             <PendingCountCard
-              title="Pending Adjustments"
+              title={l.pendingAdjustments}
               count={pendingAdjustments}
             />
           </div>
         ) : (
           <Card>
-            <p className="text-sm text-text-secondary">
-              No pending authorisation information is currently available.
-            </p>
+            <p className="text-sm text-text-secondary">{l.noPending}</p>
           </Card>
         )}
       </section>
@@ -275,31 +267,16 @@ export default function FinanceDashboardPage() {
         <Card>
           <CardHeader>
             <div>
-              <CardTitle>Financial Control</CardTitle>
-              <CardDescription>
-                Overview of the financial management principles applied by this
-                system.
-              </CardDescription>
+              <CardTitle>{l.financialControl}</CardTitle>
+              <CardDescription>{l.controlDescription}</CardDescription>
             </div>
           </CardHeader>
 
           <ul className="list-inside list-disc space-y-2 text-sm text-text-secondary">
-            <li>
-              Only authorised financial records contribute to confirmed
-              financial totals.
-            </li>
-            <li>
-              Different currencies are displayed independently and are never
-              combined without an approved conversion process.
-            </li>
-            <li>
-              Pending records remain separate until an authorisation decision is
-              made.
-            </li>
-            <li>
-              Authorised financial records must be corrected through financial
-              adjustments rather than direct modification.
-            </li>
+            <li>{l.confirmedRule}</li>
+            <li>{l.currencyRule}</li>
+            <li>{l.pendingRule}</li>
+            <li>{l.adjustmentRule}</li>
           </ul>
         </Card>
       </section>

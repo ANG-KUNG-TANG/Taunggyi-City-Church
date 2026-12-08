@@ -1,9 +1,9 @@
+import { useOperationalLabels } from "@/i18n/operationalLabels";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
-import { getApiErrorMessage } from "@/api/errorHandler";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import {
@@ -122,6 +122,7 @@ export function ZoneLeaderAssignmentForm({
   zoneId,
   assignments,
 }: ZoneLeaderAssignmentFormProps) {
+  const { l, errorMessage, validationMessage } = useOperationalLabels();
   const leadersQuery = useEligibleZoneLeaders();
   const createMutation = useCreateZoneLeaderAssignment();
 
@@ -174,7 +175,7 @@ export function ZoneLeaderAssignmentForm({
       !Number.isFinite(proposedStart) ||
       !Number.isFinite(proposedEnd) ||
       proposedEnd <= proposedStart)
-      ? "The end date must be later than the start date."
+      ? l.endAfterStart
       : null;
 
   const proposedPeriodIsValid =
@@ -269,13 +270,10 @@ export function ZoneLeaderAssignmentForm({
       className="space-y-4 rounded-lg border border-border bg-sage/20 p-4"
     >
       <div>
-        <h4 className="font-semibold text-text-primary">
-          Assign a Zone Leader
-        </h4>
+        <h4 className="font-semibold text-text-primary">{l.assignLeader}</h4>
 
         <p className="mt-1 text-sm text-text-secondary">
-          Select an eligible Zone Leader account and define its assignment
-          period.
+          {l.assignDescription}
         </p>
       </div>
 
@@ -284,7 +282,7 @@ export function ZoneLeaderAssignmentForm({
           htmlFor="zone-leader-user"
           className="block text-sm font-medium text-text-primary"
         >
-          Zone Leader <span className="text-danger">*</span>
+          {l.zoneLeader} <span className="text-danger">*</span>
         </label>
 
         <select
@@ -303,14 +301,12 @@ export function ZoneLeaderAssignmentForm({
           aria-invalid={Boolean(errors.userId)}
         >
           <option value="">
-            {leadersQuery.isLoading
-              ? "Loading eligible leaders..."
-              : "Select a Zone Leader"}
+            {leadersQuery.isLoading ? l.loadingLeaders : l.selectLeader}
           </option>
 
           {selectedLeader && !selectedLeaderIsAvailable && (
             <option value={selectedLeader.id} disabled>
-              {selectedLeader.email} — overlapping assignment
+              {selectedLeader.email} — {l.overlapping}
             </option>
           )}
 
@@ -329,14 +325,13 @@ export function ZoneLeaderAssignmentForm({
 
         {errors.userId && (
           <p className="text-xs text-danger" role="alert">
-            {errors.userId.message}
+            {validationMessage(errors.userId?.message)}
           </p>
         )}
 
         {selectedLeaderHasConflict && (
           <p className="text-xs text-danger" role="alert">
-            This leader has an existing assignment that conflicts with the
-            selected period. Choose another leader or adjust the dates.
+            {l.selectedLeaderConflict}
           </p>
         )}
       </div>
@@ -344,10 +339,7 @@ export function ZoneLeaderAssignmentForm({
       {leadersQuery.isError && (
         <div className="space-y-2" role="alert">
           <p className="text-sm text-danger">
-            {getApiErrorMessage(
-              leadersQuery.error,
-              "Unable to load eligible Zone Leaders.",
-            )}
+            {errorMessage(leadersQuery.error, l.loadLeadersError)}
           </p>
 
           <Button
@@ -356,7 +348,7 @@ export function ZoneLeaderAssignmentForm({
             variant="outline"
             onClick={() => leadersQuery.refetch()}
           >
-            Retry loading leaders
+            {l.retryLeaders}
           </Button>
         </div>
       )}
@@ -364,9 +356,7 @@ export function ZoneLeaderAssignmentForm({
       {!leadersQuery.isLoading &&
         !leadersQuery.isError &&
         leaders.length === 0 && (
-          <p className="text-sm text-text-secondary">
-            No eligible Zone Leader accounts are currently available.
-          </p>
+          <p className="text-sm text-text-secondary">{l.noEligible}</p>
         )}
 
       {!leadersQuery.isLoading &&
@@ -374,27 +364,24 @@ export function ZoneLeaderAssignmentForm({
         leaders.length > 0 &&
         availableLeaders.length === 0 &&
         proposedPeriodIsValid && (
-          <p className="text-sm text-text-secondary">
-            All eligible Zone Leaders already have assignments that overlap the
-            selected period. Try changing the assignment dates.
-          </p>
+          <p className="text-sm text-text-secondary">{l.allOverlap}</p>
         )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Input
-          label="Effective from"
+          label={l.effectiveFrom}
           type="datetime-local"
           {...register("effectiveFrom")}
-          error={errors.effectiveFrom?.message}
+          error={validationMessage(errors.effectiveFrom?.message)}
           disabled={createMutation.isPending}
         />
 
         <Input
-          label="Effective to"
+          label={l.effectiveTo}
           type="datetime-local"
           {...register("effectiveTo")}
-          error={errors.effectiveTo?.message}
-          hint="Leave empty for an ongoing assignment."
+          error={validationMessage(errors.effectiveTo?.message)}
+          hint={l.ongoingHint}
           disabled={createMutation.isPending}
         />
       </div>
@@ -407,10 +394,7 @@ export function ZoneLeaderAssignmentForm({
 
       {createMutation.isError && (
         <p className="text-sm text-danger" role="alert">
-          {getApiErrorMessage(
-            createMutation.error,
-            "Unable to create this Zone Leader assignment.",
-          )}
+          {errorMessage(createMutation.error, l.createAssignmentError)}
         </p>
       )}
 
@@ -426,7 +410,7 @@ export function ZoneLeaderAssignmentForm({
             createMutation.isPending
           }
         >
-          Create assignment
+          {l.createAssignment}
         </Button>
       </div>
     </form>
