@@ -1,10 +1,10 @@
+import { useOperationalLabels } from "@/i18n/operationalLabels";
 import { isAxiosError } from "axios";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { getApiErrorMessage } from "@/api/errorHandler";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useUpdateMember } from "@/features/members/hooks/useMembers";
@@ -36,6 +36,7 @@ export function EditMemberForm({
   onUpdated,
   onReload,
 }: EditMemberFormProps) {
+  const { l, errorMessage, validationMessage } = useOperationalLabels();
   const updateMember = useUpdateMember();
   const [hasVersionConflict, setHasVersionConflict] = useState(false);
   const [isReloading, setIsReloading] = useState(false);
@@ -93,11 +94,9 @@ export function EditMemberForm({
     >
       <div>
         <h2 className="text-lg font-semibold text-text-primary">
-          Edit member information
+          {l.editHeading}
         </h2>
-        <p className="mt-1 text-sm text-text-secondary">
-          Update the member's contact and personal information.
-        </p>
+        <p className="mt-1 text-sm text-text-secondary">{l.editDescription}</p>
       </div>
 
       {hasVersionConflict && (
@@ -106,13 +105,10 @@ export function EditMemberForm({
           role="alert"
         >
           <p className="text-sm font-medium text-amber-900">
-            This member has been modified by another user.
+            {l.memberConflict}
           </p>
 
-          <p className="text-sm text-amber-800">
-            Your changes have not been saved. Reload the latest member
-            information before making further changes.
-          </p>
+          <p className="text-sm text-amber-800">{l.editConflict}</p>
 
           <Button
             type="button"
@@ -120,7 +116,7 @@ export function EditMemberForm({
             onClick={handleReload}
             isLoading={isReloading}
           >
-            Reload latest information
+            {l.reloadLatest}
           </Button>
         </div>
       )}
@@ -130,18 +126,18 @@ export function EditMemberForm({
         className="space-y-5"
       >
         <Input
-          label="Full name"
-          placeholder="Enter full name"
+          label={l.fullName}
+          placeholder={l.enterFullName}
           required
           {...register("full_name")}
-          error={errors.full_name?.message}
+          error={validationMessage(errors.full_name?.message)}
         />
 
         <Input
-          label="Phone number"
-          placeholder="Enter phone number"
+          label={l.phoneNumber}
+          placeholder={l.enterPhone}
           {...register("phone")}
-          error={errors.phone?.message}
+          error={validationMessage(errors.phone?.message)}
         />
 
         <div className="space-y-1.5">
@@ -149,7 +145,7 @@ export function EditMemberForm({
             htmlFor="edit-member-address"
             className="block text-sm font-medium text-text-primary"
           >
-            Address
+            {l.address}
           </label>
 
           <textarea
@@ -157,7 +153,7 @@ export function EditMemberForm({
             rows={3}
             {...register("address")}
             className="w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
-            placeholder="Enter residential address"
+            placeholder={l.enterAddress}
           />
         </div>
 
@@ -166,7 +162,7 @@ export function EditMemberForm({
             htmlFor="edit-member-notes"
             className="block text-sm font-medium text-text-primary"
           >
-            Additional notes
+            {l.notes}
           </label>
 
           <textarea
@@ -174,17 +170,14 @@ export function EditMemberForm({
             rows={3}
             {...register("notes")}
             className="w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
-            placeholder="Optional information"
+            placeholder={l.optionalInfo}
           />
         </div>
       </fieldset>
 
       {updateMember.isError && !hasVersionConflict && (
         <p className="text-sm text-danger" role="alert">
-          {getApiErrorMessage(
-            updateMember.error,
-            "Unable to update member information.",
-          )}
+          {errorMessage(updateMember.error, l.editError)}
         </p>
       )}
 
@@ -195,7 +188,7 @@ export function EditMemberForm({
           onClick={onCancel}
           disabled={isPending || isReloading}
         >
-          Cancel
+          {l.cancel}
         </Button>
 
         <Button
@@ -203,7 +196,7 @@ export function EditMemberForm({
           isLoading={isPending}
           disabled={hasVersionConflict || isReloading}
         >
-          Save changes
+          {l.save}
         </Button>
       </div>
     </form>

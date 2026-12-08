@@ -1,3 +1,9 @@
+import {
+  useContentLabels,
+  contentCategoryLabel,
+  formatContentFileSize,
+  type MediaErrorKey,
+} from "@/features/content/i18n/contentLabels";
 import { useRef, useState } from "react";
 
 import { Button } from "@/components/ui/Button";
@@ -60,39 +66,36 @@ function getFileCategory(file: File): string | null {
   );
 }
 
-function formatFileSize(bytes: number): string {
-  if (bytes < 1024 * 1024) {
-    return `${(bytes / 1024).toFixed(1)} KB`;
-  }
-
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-}
-
 export function ContentMediaManager({
   parentType,
   parentId,
   isDraft,
 }: ContentMediaManagerProps) {
+  const { l, locale, formatMessage } = useContentLabels();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<MediaErrorKey | null>(null);
 
   const mediaQuery = useContentMedia(parentType, parentId);
   const uploadMutation = useUploadContentMedia(parentType, parentId);
   const deleteMutation = useDeleteContentMedia(parentType, parentId);
 
-  function validateFile(file: File): string | null {
+  function validateFile(file: File): MediaErrorKey | null {
     const category = getFileCategory(file);
 
     if (!category) {
-      return "Unsupported file. Select an image, MP4/WebM video or PDF.";
+      return "unsupportedFile";
     }
 
     if (file.size <= 0) {
-      return "The selected file is empty.";
+      return "emptyFile";
     }
 
     if (file.size > MAX_FILE_SIZES[category]) {
-      return `This ${category.toLowerCase()} file exceeds the permitted size limit.`;
+      return category === "IMAGE"
+        ? "imageTooLarge"
+        : category === "VIDEO"
+          ? "videoTooLarge"
+          : "documentTooLarge";
     }
 
     return null;
@@ -119,14 +122,12 @@ export function ContentMediaManager({
     try {
       await uploadMutation.mutateAsync(file);
     } catch {
-      setError("The file could not be uploaded. Please try again.");
+      setError("uploadError");
     }
   }
 
   async function handleDelete(mediaId: string) {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this attachment?",
-    );
+    const confirmed = window.confirm(l.deleteConfirm);
 
     if (!confirmed) return;
 
@@ -135,7 +136,7 @@ export function ContentMediaManager({
     try {
       await deleteMutation.mutateAsync(mediaId);
     } catch {
-      setError("The attachment could not be deleted. Please try again.");
+      setError("deleteError");
     }
   }
 
@@ -159,7 +160,7 @@ export function ContentMediaManager({
         URL.revokeObjectURL(objectUrl);
       }, 60_000);
     } catch {
-      setError("The attachment could not be opened. Please try again.");
+      setError("openError");
     }
   }
 
@@ -167,10 +168,10 @@ export function ContentMediaManager({
     <section className="space-y-4 rounded-xl border border-border bg-white p-5">
       <div>
         <h3 className="text-lg font-semibold text-text-primary">
-          Content attachments
+          {l.attachments}
         </h3>
         <p className="mt-1 text-sm text-text-secondary">
-          Add images, videos or PDF documents to this content.
+          {l.attachmentDescription}
         </p>
       </div>
 
@@ -179,6 +180,7 @@ export function ContentMediaManager({
           <input
             ref={fileInputRef}
             type="file"
+            aria-label={l.chooseFile}
             accept={ACCEPTED_FILES}
             onChange={handleFileSelection}
             disabled={uploadMutation.isPending}
@@ -186,43 +188,39 @@ export function ContentMediaManager({
           />
 
           <p className="text-xs text-text-secondary">
-            Images: 10 MB maximum. Videos: 100 MB maximum. PDFs: 20 MB maximum.
+            {formatMessage(l.fileLimits, {
+              image: MAX_FILE_SIZES.IMAGE / (1024 * 1024),
+              video: MAX_FILE_SIZES.VIDEO / (1024 * 1024),
+              document: MAX_FILE_SIZES.DOCUMENT / (1024 * 1024),
+            })}
           </p>
-
-          {mediaQuery.isLoading && (
-            <output className="text-sm text-text-secondary">
-              Loading attachments...
-            </output>
-          )}
         </div>
       )}
 
       {error && (
         <p className="text-sm text-danger" role="alert">
-          {error}
+          {l[error]}
         </p>
       )}
 
       {mediaQuery.isLoading && (
         <output className="text-sm text-text-secondary">
-          Loading attachments...
+          {l.loadingAttachments}
         </output>
       )}
       {mediaQuery.isError && (
         <div className="space-y-2">
           <p className="text-sm text-danger" role="alert">
-            Attachments could not be loaded.
+            {l.loadAttachmentsError}
           </p>
           <Button variant="outline" onClick={() => mediaQuery.refetch()}>
-            Retry
+            {l.retryAttachments}
           </Button>
         </div>
       )}
 
       {mediaQuery.isSuccess && mediaQuery.data.length === 0 && (
-        <p className="text-sm text-text-secondary">
-          No attachments have been added.
-        </p>
+        <p className="text-sm text-text-secondary">{l.noAttachments}</p>
       )}
 
       {mediaQuery.data && mediaQuery.data.length > 0 && (
@@ -234,7 +232,8 @@ export function ContentMediaManager({
             >
               <div className="min-w-0">
                 <p className="mt-1 text-xs text-text-secondary">
-                  {media.category} · {formatFileSize(media.file_size)}
+                  {contentCategoryLabel(media.category, l)} ·{" "}
+                  {formatContentFileSize(media.file_size, locale)}
                 </p>
               </div>
 
@@ -244,7 +243,7 @@ export function ContentMediaManager({
                   disabled={deleteMutation.isPending}
                   onClick={() => handleDelete(media.id)}
                 >
-                  Delete
+                  {l.delete}
                 </Button>
               )}
 

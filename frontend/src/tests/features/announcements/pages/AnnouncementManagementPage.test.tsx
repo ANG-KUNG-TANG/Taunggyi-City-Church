@@ -1,4 +1,5 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
+import { renderEnglish as render } from "@/tests/support/renderEnglish";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -216,9 +217,9 @@ describe("AnnouncementManagementPage", () => {
     expect(screen.getByText("Christmas Celebration")).toBeInTheDocument();
     expect(screen.getByText("Old Announcement")).toBeInTheDocument();
 
-    expect(screen.getByText("DRAFT")).toBeInTheDocument();
-    expect(screen.getByText("PUBLISHED")).toBeInTheDocument();
-    expect(screen.getByText("ARCHIVED")).toBeInTheDocument();
+    expect(screen.getByText("Draft")).toBeInTheDocument();
+    expect(screen.getByText("Published")).toBeInTheDocument();
+    expect(screen.getByText("Archived")).toBeInTheDocument();
   });
 
   it("shows the loading state", () => {

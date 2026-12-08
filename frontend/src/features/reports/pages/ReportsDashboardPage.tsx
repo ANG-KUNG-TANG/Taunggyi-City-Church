@@ -1,6 +1,10 @@
 import { useState } from "react";
 
-import { getApiErrorMessage } from "@/api/errorHandler";
+import {
+  useReportLabels,
+  formatReportDate,
+  formatReportRate,
+} from "@/features/reports/i18n/reportLabels";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import {
@@ -39,7 +43,8 @@ function MetricCard({ title, value, description }: MetricCardProps) {
 }
 
 function downloadCsv(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
+  const objectUrlApi = URL;
+  const url = objectUrlApi.createObjectURL(blob);
   const link = document.createElement("a");
 
   link.href = url;
@@ -48,14 +53,11 @@ function downloadCsv(blob: Blob, filename: string) {
   link.click();
   link.remove();
 
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-function formatNumber(value: number): string {
-  return new Intl.NumberFormat().format(value);
+  window.setTimeout(() => objectUrlApi.revokeObjectURL(url), 1000);
 }
 
 export function ReportsDashboardPage() {
+  const { l, locale, formatNumber, errorMessage } = useReportLabels();
   // Draft dates are changed by the user.
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -65,7 +67,10 @@ export function ReportsDashboardPage() {
 
   const [isExportingMembers, setIsExportingMembers] = useState(false);
   const [isExportingAttendance, setIsExportingAttendance] = useState(false);
-  const [exportError, setExportError] = useState("");
+  const [exportError, setExportError] = useState<{
+    kind: "members" | "attendance";
+    error: unknown;
+  } | null>(null);
 
   const invalidDateRange = Boolean(startDate && endDate && startDate > endDate);
 
@@ -93,16 +98,14 @@ export function ReportsDashboardPage() {
   }
 
   async function handleMemberExport() {
-    setExportError("");
+    setExportError(null);
     setIsExportingMembers(true);
 
     try {
       const blob = await reportService.exportMembers();
       downloadCsv(blob, "tcc-member-report.csv");
     } catch (error) {
-      setExportError(
-        getApiErrorMessage(error, "Unable to export the member report."),
-      );
+      setExportError({ kind: "members", error });
     } finally {
       setIsExportingMembers(false);
     }
@@ -113,7 +116,7 @@ export function ReportsDashboardPage() {
       return;
     }
 
-    setExportError("");
+    setExportError(null);
     setIsExportingAttendance(true);
 
     try {
@@ -128,9 +131,7 @@ export function ReportsDashboardPage() {
 
       downloadCsv(blob, filename);
     } catch (error) {
-      setExportError(
-        getApiErrorMessage(error, "Unable to export the attendance report."),
-      );
+      setExportError({ kind: "attendance", error });
     } finally {
       setIsExportingAttendance(false);
     }
@@ -140,16 +141,11 @@ export function ReportsDashboardPage() {
     <div className="space-y-6">
       <header className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold text-text-primary">
-            Operational Reports
-          </h1>
-          <p className="mt-1 text-sm text-text-secondary">
-            Review membership statistics, attendance performance, and
-            organisational activity.
-          </p>
+          <h1 className="text-2xl font-bold text-text-primary">{l.heading}</h1>
+          <p className="mt-1 text-sm text-text-secondary">{l.intro}</p>
         </div>
 
-        <Badge variant="info">Reports Overview</Badge>
+        <Badge variant="info">{l.overview}</Badge>
       </header>
 
       {/* Member summary */}
@@ -157,10 +153,10 @@ export function ReportsDashboardPage() {
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-lg font-semibold text-text-primary">
-              Membership Summary
+              {l.membership}
             </h2>
             <p className="text-sm text-text-secondary">
-              Current membership statistics within your authorised scope.
+              {l.membershipDescription}
             </p>
           </div>
 
@@ -168,31 +164,33 @@ export function ReportsDashboardPage() {
             variant="outline"
             onClick={() => void handleMemberExport()}
             isLoading={isExportingMembers}
-            disabled={memberQuery.isLoading || !memberSummary}
+            disabled={
+              memberQuery.isLoading ||
+              memberQuery.isError ||
+              !memberSummary ||
+              isExportingMembers
+            }
           >
-            Export Members CSV
+            {l.exportMembers}
           </Button>
         </div>
 
         {memberQuery.isLoading ? (
           <div className="flex justify-center rounded-xl border border-border bg-white p-10">
-            <Spinner size="lg" label="Loading membership report" />
+            <Spinner size="lg" label={l.loadingMembers} />
           </div>
         ) : memberQuery.isError ? (
           <Card>
             <div className="space-y-3">
-              <p className="text-sm text-red-700">
-                {getApiErrorMessage(
-                  memberQuery.error,
-                  "Unable to load the membership report.",
-                )}
+              <p className="text-sm text-red-700" role="alert">
+                {errorMessage(memberQuery.error, l.loadMembersError)}
               </p>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => void memberQuery.refetch()}
               >
-                Retry
+                {l.retry}
               </Button>
             </div>
           </Card>
@@ -200,30 +198,27 @@ export function ReportsDashboardPage() {
           <>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <MetricCard
-                title="Total Members"
+                title={l.totalMembers}
                 value={formatNumber(memberSummary.total)}
-                description="All members in your authorised scope"
+                description={l.totalMembersDescription}
               />
               <MetricCard
-                title="Active Members"
+                title={l.activeMembers}
                 value={formatNumber(memberSummary.active)}
-                description="Currently active membership records"
+                description={l.activeMembersDescription}
               />
               <MetricCard
-                title="Inactive Members"
+                title={l.inactiveMembers}
                 value={formatNumber(memberSummary.inactive)}
-                description="Currently inactive membership records"
+                description={l.inactiveMembersDescription}
               />
             </div>
 
             <Card>
               <CardHeader>
                 <div>
-                  <CardTitle>Membership by Zone</CardTitle>
-                  <CardDescription>
-                    Distribution of active and inactive members across
-                    accessible zones.
-                  </CardDescription>
+                  <CardTitle>{l.byZone}</CardTitle>
+                  <CardDescription>{l.byZoneDescription}</CardDescription>
                 </div>
               </CardHeader>
 
@@ -232,15 +227,15 @@ export function ReportsDashboardPage() {
                   <table className="w-full min-w-[540px] text-left text-sm">
                     <thead>
                       <tr className="border-b border-border text-text-secondary">
-                        <th className="px-3 py-3 font-medium">Zone</th>
+                        <th className="px-3 py-3 font-medium">{l.zone}</th>
                         <th className="px-3 py-3 text-right font-medium">
-                          Total
+                          {l.total}
                         </th>
                         <th className="px-3 py-3 text-right font-medium">
-                          Active
+                          {l.active}
                         </th>
                         <th className="px-3 py-3 text-right font-medium">
-                          Inactive
+                          {l.inactive}
                         </th>
                       </tr>
                     </thead>
@@ -268,17 +263,13 @@ export function ReportsDashboardPage() {
                   </table>
                 </div>
               ) : (
-                <p className="py-4 text-sm text-text-secondary">
-                  No zone membership data is currently available.
-                </p>
+                <p className="py-4 text-sm text-text-secondary">{l.noZones}</p>
               )}
             </Card>
           </>
         ) : (
           <Card>
-            <p className="text-sm text-text-secondary">
-              No membership report is currently available.
-            </p>
+            <p className="text-sm text-text-secondary">{l.noMembership}</p>
           </Card>
         )}
       </section>
@@ -287,10 +278,10 @@ export function ReportsDashboardPage() {
       <section className="space-y-4">
         <div>
           <h2 className="text-lg font-semibold text-text-primary">
-            Attendance Summary
+            {l.attendance}
           </h2>
           <p className="text-sm text-text-secondary">
-            Review attendance records within a selected reporting period.
+            {l.attendanceDescription}
           </p>
         </div>
 
@@ -298,7 +289,7 @@ export function ReportsDashboardPage() {
           <div className="space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Input
-                label="Start date"
+                label={l.startDate}
                 type="date"
                 value={startDate}
                 max={endDate || undefined}
@@ -306,7 +297,7 @@ export function ReportsDashboardPage() {
               />
 
               <Input
-                label="End date"
+                label={l.endDate}
                 type="date"
                 value={endDate}
                 min={startDate || undefined}
@@ -321,7 +312,7 @@ export function ReportsDashboardPage() {
                 onClick={applyDateRange}
                 disabled={invalidDateRange || attendanceQuery.isFetching}
               >
-                Apply date range
+                {l.applyDates}
               </Button>
 
               <Button
@@ -335,7 +326,7 @@ export function ReportsDashboardPage() {
                   !appliedDateRange.end_date
                 }
               >
-                Clear dates
+                {l.clearDates}
               </Button>
 
               <div className="sm:ml-auto">
@@ -346,17 +337,19 @@ export function ReportsDashboardPage() {
                   disabled={
                     invalidDateRange ||
                     attendanceQuery.isLoading ||
+                    attendanceQuery.isError ||
+                    isExportingAttendance ||
                     !attendanceSummary
                   }
                 >
-                  Export Attendance CSV
+                  {l.exportAttendance}
                 </Button>
               </div>
             </div>
 
             {invalidDateRange && (
               <p className="text-sm text-red-700" role="alert">
-                The start date must not be later than the end date.
+                {l.invalidRange}
               </p>
             )}
           </div>
@@ -364,23 +357,20 @@ export function ReportsDashboardPage() {
 
         {attendanceQuery.isLoading ? (
           <div className="flex justify-center rounded-xl border border-border bg-white p-10">
-            <Spinner size="lg" label="Loading attendance report" />
+            <Spinner size="lg" label={l.loadingAttendance} />
           </div>
         ) : attendanceQuery.isError ? (
           <Card>
             <div className="space-y-3">
-              <p className="text-sm text-red-700">
-                {getApiErrorMessage(
-                  attendanceQuery.error,
-                  "Unable to load the attendance report.",
-                )}
+              <p className="text-sm text-red-700" role="alert">
+                {errorMessage(attendanceQuery.error, l.loadAttendanceError)}
               </p>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => void attendanceQuery.refetch()}
               >
-                Retry
+                {l.retry}
               </Button>
             </div>
           </Card>
@@ -388,51 +378,58 @@ export function ReportsDashboardPage() {
           <>
             <div className="flex flex-wrap items-center gap-2 text-xs text-text-secondary">
               <span>
-                Reporting period:{" "}
-                {attendanceSummary.start_date ?? "All available dates"}
+                {l.reportingPeriod}{" "}
+                {attendanceSummary.start_date
+                  ? formatReportDate(attendanceSummary.start_date, locale)
+                  : l.allDates}
               </span>
               <span aria-hidden="true">—</span>
-              <span>{attendanceSummary.end_date ?? "Present"}</span>
+              <span>
+                {attendanceSummary.end_date
+                  ? formatReportDate(attendanceSummary.end_date, locale)
+                  : l.untilPresent}
+              </span>
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               <MetricCard
-                title="Attendance Rate"
-                value={`${attendanceSummary.attendance_rate.toFixed(1)}%`}
-                description="Present members as a percentage of recorded attendance"
+                title={l.attendanceRate}
+                value={formatReportRate(
+                  attendanceSummary.attendance_rate,
+                  locale,
+                )}
+                description={l.attendanceRateDescription}
               />
               <MetricCard
-                title="Sessions"
+                title={l.sessions}
                 value={formatNumber(attendanceSummary.session_count)}
-                description="Attendance sessions in this period"
+                description={l.sessionsDescription}
               />
               <MetricCard
-                title="Recorded Members"
+                title={l.recordedMembers}
                 value={formatNumber(attendanceSummary.recorded_members)}
-                description="Members with recorded attendance"
+                description={l.recordedMembersDescription}
               />
               <MetricCard
-                title="Present"
+                title={l.present}
                 value={formatNumber(attendanceSummary.present_count)}
-                description="Recorded member attendances marked present"
+                description={l.presentDescription}
               />
               <MetricCard
-                title="Absent"
+                title={l.absent}
                 value={formatNumber(attendanceSummary.absent_count)}
-                description="Recorded member attendances marked absent"
+                description={l.absentDescription}
               />
               <MetricCard
-                title="Visitors"
+                title={l.visitors}
                 value={formatNumber(attendanceSummary.visitor_count)}
-                description="Visitors reported across attendance sessions"
+                description={l.visitorsDescription}
               />
             </div>
           </>
         ) : (
           <Card>
-            <p className="text-sm text-text-secondary">
-              No attendance report is currently available.
-            </p>
+            <p className="text-sm text-text-secondary">{l.noAttendance}</p>
           </Card>
         )}
       </section>
@@ -440,7 +437,12 @@ export function ReportsDashboardPage() {
       {exportError && (
         <Card>
           <p className="text-sm text-red-700" role="alert">
-            {exportError}
+            {errorMessage(
+              exportError.error,
+              exportError.kind === "members"
+                ? l.exportMembersError
+                : l.exportAttendanceError,
+            )}
           </p>
         </Card>
       )}

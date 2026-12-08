@@ -1,6 +1,6 @@
+import { useOperationalLabels } from "@/i18n/operationalLabels";
 import { useEffect, useState } from "react";
 
-import { getApiErrorMessage } from "@/api/errorHandler";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import {
@@ -19,6 +19,7 @@ import { Link } from "react-router-dom";
 const PAGE_SIZE = 20;
 
 export function MemberListPage() {
+  const { l, locale, errorMessage, formatNumber } = useOperationalLabels();
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [zoneId, setZoneId] = useState("");
@@ -64,7 +65,8 @@ export function MemberListPage() {
       return "—";
     }
 
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(locale, {
+      timeZone: "UTC",
       day: "numeric",
       month: "short",
       year: "numeric",
@@ -82,27 +84,29 @@ export function MemberListPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-text-primary">Members</h1>
+        <h1 className="text-2xl font-bold text-text-primary">{l.members}</h1>
 
         <p className="mt-1 text-sm text-text-secondary">
-          View and manage church member information.
+          {l.membersDescription}
         </p>
       </div>
 
       <Card>
         <CardHeader className="flex-wrap">
           <div>
-            <CardTitle>Member directory</CardTitle>
+            <CardTitle>{l.memberDirectory}</CardTitle>
 
             <CardDescription>
               {membersQuery.data
-                ? `${membersQuery.data.count} members found`
-                : "Search and browse registered members"}
+                ? l.membersFound.replace("{count}", () =>
+                    formatNumber(membersQuery.data?.count ?? 0),
+                  )
+                : l.browseMembers}
             </CardDescription>
           </div>
 
           <Button onClick={() => setIsCreateFormOpen((open) => !open)}>
-            {isCreateFormOpen ? "Close form" : "Add member"}
+            {isCreateFormOpen ? l.closeForm : l.addMember}
           </Button>
         </CardHeader>
 
@@ -115,8 +119,8 @@ export function MemberListPage() {
 
         <div className="mb-5 grid grid-cols-1 gap-4 md:grid-cols-2">
           <Input
-            label="Search members"
-            placeholder="Search by name or phone number..."
+            label={l.searchMembers}
+            placeholder={l.searchPlaceholder}
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
           />
@@ -126,7 +130,7 @@ export function MemberListPage() {
               htmlFor="member-zone-filter"
               className="block text-sm font-medium text-text-primary"
             >
-              Filter by zone
+              {l.filterZone}
             </label>
 
             <select
@@ -136,7 +140,7 @@ export function MemberListPage() {
               disabled={zonesQuery.isLoading}
               className="w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-sage/50"
             >
-              <option value="">All accessible zones</option>
+              <option value="">{l.allZones}</option>
 
               {activeZones.map((zone) => (
                 <option key={zone.id} value={zone.id}>
@@ -147,7 +151,7 @@ export function MemberListPage() {
 
             {zonesQuery.isError && (
               <p className="text-xs text-danger" role="alert">
-                Unable to load zone filters.
+                {l.zoneFilterError}
               </p>
             )}
           </div>
@@ -155,7 +159,7 @@ export function MemberListPage() {
 
         {membersQuery.isLoading ? (
           <div className="flex min-h-48 items-center justify-center">
-            <Spinner size="lg" label="Loading members" />
+            <Spinner size="lg" label={l.loadingMembers} />
           </div>
         ) : membersQuery.isError ? (
           <div
@@ -163,10 +167,7 @@ export function MemberListPage() {
             role="alert"
           >
             <p className="text-sm text-danger">
-              {getApiErrorMessage(
-                membersQuery.error,
-                "Unable to load members.",
-              )}
+              {errorMessage(membersQuery.error, l.loadMembersError)}
             </p>
 
             <Button
@@ -175,16 +176,14 @@ export function MemberListPage() {
               size="sm"
               onClick={() => membersQuery.refetch()}
             >
-              Try again
+              {l.retry}
             </Button>
           </div>
         ) : members.length === 0 ? (
           <div className="flex min-h-48 flex-col items-center justify-center text-center">
-            <p className="font-medium text-text-primary">No members found</p>
+            <p className="font-medium text-text-primary">{l.noMembers}</p>
 
-            <p className="mt-1 text-sm text-text-secondary">
-              Try changing your search terms or zone filter.
-            </p>
+            <p className="mt-1 text-sm text-text-secondary">{l.changeSearch}</p>
           </div>
         ) : (
           <>
@@ -192,15 +191,15 @@ export function MemberListPage() {
               <table className="w-full min-w-[720px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-border bg-sage/40 text-text-secondary">
-                    <th className="px-4 py-3 font-medium">Member</th>
+                    <th className="px-4 py-3 font-medium">{l.member}</th>
 
-                    <th className="px-4 py-3 font-medium">Phone</th>
+                    <th className="px-4 py-3 font-medium">{l.phone}</th>
 
-                    <th className="px-4 py-3 font-medium">Zone</th>
+                    <th className="px-4 py-3 font-medium">{l.zone}</th>
 
-                    <th className="px-4 py-3 font-medium">Status</th>
+                    <th className="px-4 py-3 font-medium">{l.status}</th>
 
-                    <th className="px-4 py-3 font-medium">Registered</th>
+                    <th className="px-4 py-3 font-medium">{l.registered}</th>
                   </tr>
                 </thead>
 
@@ -231,7 +230,7 @@ export function MemberListPage() {
                         <Badge
                           variant={member.is_active ? "success" : "default"}
                         >
-                          {member.is_active ? "Active" : "Inactive"}
+                          {member.is_active ? l.active : l.inactive}
                         </Badge>
                       </td>
 
@@ -246,7 +245,9 @@ export function MemberListPage() {
 
             <div className="mt-5 flex flex-col items-center justify-between gap-3 border-t border-border pt-4 sm:flex-row">
               <p className="text-sm text-text-secondary">
-                Page {page} of {totalPages}
+                {l.pageOf
+                  .replace("{page}", () => formatNumber(page))
+                  .replace("{total}", () => formatNumber(totalPages))}
               </p>
 
               <div className="flex gap-2">
@@ -256,7 +257,7 @@ export function MemberListPage() {
                   disabled={page <= 1 || membersQuery.isFetching}
                   onClick={() => setPage((current) => current - 1)}
                 >
-                  Previous
+                  {l.previous}
                 </Button>
 
                 <Button
@@ -265,7 +266,7 @@ export function MemberListPage() {
                   disabled={page >= totalPages || membersQuery.isFetching}
                   onClick={() => setPage((current) => current + 1)}
                 >
-                  Next
+                  {l.next}
                 </Button>
               </div>
             </div>

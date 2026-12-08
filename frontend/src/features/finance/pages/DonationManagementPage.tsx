@@ -1,6 +1,11 @@
+import {
+  useFinanceLabels,
+  formatFinanceAmount,
+  formatFinanceDate,
+  financeStatusLabel,
+} from "@/features/finance/i18n/financeLabels";
 import { useState, type FormEvent } from "react";
 
-import { getApiErrorMessage } from "@/api/errorHandler";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import {
@@ -70,20 +75,6 @@ function getStatusVariant(status: FinancialStatus) {
   }
 }
 
-function formatDate(value: string) {
-  const date = new Date(`${value}T00:00:00`);
-
-  if (Number.isNaN(date.getTime())) {
-    return value;
-  }
-
-  return new Intl.DateTimeFormat(undefined, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(date);
-}
-
 function getInitialValues(donation: Donation): DonationFormValues {
   return {
     transaction_date: donation.transaction_date,
@@ -100,6 +91,7 @@ function getInitialValues(donation: Donation): DonationFormValues {
 }
 
 export function DonationManagementPage() {
+  const { l, locale, errorMessage, formatMessage } = useFinanceLabels();
   const [status, setStatus] = useState<FinancialStatus | "">("");
   const [categoryId, setCategoryId] = useState("");
   const [startDate, setStartDate] = useState("");
@@ -223,15 +215,15 @@ export function DonationManagementPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-text-primary">
-            Donation Management
+            {l.donationManagement}
           </h1>
 
           <p className="mt-1 text-sm text-text-secondary">
-            Record, review and manage church donations.
+            {l.donationDescription}
           </p>
         </div>
 
-        <Button onClick={openCreateForm}>Record donation</Button>
+        <Button onClick={openCreateForm}>{l.recordDonation}</Button>
       </div>
 
       {formMode && (
@@ -239,15 +231,11 @@ export function DonationManagementPage() {
           <CardHeader>
             <div>
               <CardTitle>
-                {formMode === "create"
-                  ? "Record a donation"
-                  : "Edit pending donation"}
+                {formMode === "create" ? l.recordHeading : l.editHeading}
               </CardTitle>
 
               <CardDescription>
-                {formMode === "create"
-                  ? "Enter the donation details below. New donations require authorisation."
-                  : "Only pending donations can be edited."}
+                {formMode === "create" ? l.recordDescription : l.onlyPending}
               </CardDescription>
             </div>
 
@@ -257,14 +245,14 @@ export function DonationManagementPage() {
               onClick={closeForm}
               disabled={isSubmitting}
             >
-              Cancel
+              {l.cancel}
             </Button>
           </CardHeader>
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <Input
-                label="Transaction date"
+                label={l.transactionDate}
                 type="date"
                 required
                 value={formValues.transaction_date}
@@ -274,7 +262,7 @@ export function DonationManagementPage() {
               />
 
               <Input
-                label="Donation amount"
+                label={l.donationAmount}
                 type="number"
                 min="0.01"
                 step="0.01"
@@ -285,7 +273,7 @@ export function DonationManagementPage() {
               />
 
               <Input
-                label="Currency code"
+                label={l.currencyCode}
                 required
                 maxLength={3}
                 minLength={3}
@@ -295,7 +283,7 @@ export function DonationManagementPage() {
                 onChange={(event) =>
                   updateField("currency_code", event.target.value.toUpperCase())
                 }
-                hint="Use a three-letter currency code."
+                hint={l.currencyHint}
               />
 
               <div className="w-full space-y-1.5">
@@ -303,7 +291,7 @@ export function DonationManagementPage() {
                   htmlFor="donation-category"
                   className="block text-sm font-medium text-text-primary"
                 >
-                  Donation category
+                  {l.donationCategory}
                   <span className="ml-1 text-danger">*</span>
                 </label>
 
@@ -317,7 +305,7 @@ export function DonationManagementPage() {
                   disabled={categoriesQuery.isLoading}
                   className="w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:opacity-60"
                 >
-                  <option value="">Select a category</option>
+                  <option value="">{l.selectCategory}</option>
 
                   {categories.map((category) => (
                     <option key={category.id} value={category.id}>
@@ -328,19 +316,16 @@ export function DonationManagementPage() {
 
                 {categoriesQuery.isError && (
                   <p className="text-xs text-danger" role="alert">
-                    {getApiErrorMessage(
-                      categoriesQuery.error,
-                      "Unable to load donation categories.",
-                    )}
+                    {errorMessage(categoriesQuery.error, l.loadCategoriesError)}
                   </p>
                 )}
               </div>
 
               <Input
-                label="Payment method"
+                label={l.paymentMethod}
                 required
                 maxLength={40}
-                placeholder="Cash, bank transfer, etc."
+                placeholder={l.paymentPlaceholder}
                 value={formValues.payment_method}
                 onChange={(event) =>
                   updateField("payment_method", event.target.value)
@@ -368,21 +353,21 @@ export function DonationManagementPage() {
                   htmlFor="donation-anonymous"
                   className="text-sm font-medium text-text-primary"
                 >
-                  Anonymous donation
+                  {l.anonymousDonation}
                 </label>
               </div>
 
               {!formValues.is_anonymous && (
                 <div className="md:col-span-2">
                   <Input
-                    label="Donor identity"
+                    label={l.donorIdentity}
                     maxLength={200}
-                    placeholder="Donor name or identification"
+                    placeholder={l.donorPlaceholder}
                     value={formValues.donor_identity}
                     onChange={(event) =>
                       updateField("donor_identity", event.target.value)
                     }
-                    hint="Optional. This information is not displayed in the donation table."
+                    hint={l.donorHint}
                   />
                 </div>
               )}
@@ -392,7 +377,7 @@ export function DonationManagementPage() {
                   htmlFor="donation-notes"
                   className="mb-1.5 block text-sm font-medium text-text-primary"
                 >
-                  Notes
+                  {l.notes}
                 </label>
 
                 <textarea
@@ -400,7 +385,7 @@ export function DonationManagementPage() {
                   rows={3}
                   value={formValues.notes}
                   onChange={(event) => updateField("notes", event.target.value)}
-                  placeholder="Additional information (optional)"
+                  placeholder={l.notesPlaceholder}
                   className="w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
                 />
               </div>
@@ -411,10 +396,7 @@ export function DonationManagementPage() {
                 className="rounded-lg bg-red-50 p-3 text-sm text-danger"
                 role="alert"
               >
-                {getApiErrorMessage(
-                  mutationError,
-                  "Unable to save the donation.",
-                )}
+                {errorMessage(mutationError, l.saveError)}
               </p>
             )}
 
@@ -425,7 +407,7 @@ export function DonationManagementPage() {
                 onClick={closeForm}
                 disabled={isSubmitting}
               >
-                Cancel
+                {l.cancel}
               </Button>
 
               <Button
@@ -441,7 +423,7 @@ export function DonationManagementPage() {
                   categoriesQuery.isError
                 }
               >
-                {formMode === "create" ? "Save donation" : "Save changes"}
+                {formMode === "create" ? l.saveDonation : l.saveChanges}
               </Button>
             </div>
           </form>
@@ -451,12 +433,12 @@ export function DonationManagementPage() {
       <Card>
         <CardHeader className="flex-wrap">
           <div>
-            <CardTitle>Donation records</CardTitle>
+            <CardTitle>{l.records}</CardTitle>
 
             <CardDescription>
               {donationsQuery.data
-                ? `${donations.length} donation records found`
-                : "Review and manage recorded donations."}
+                ? formatMessage(l.recordCount, { count: donations.length })
+                : l.recordsDescription}
             </CardDescription>
           </div>
         </CardHeader>
@@ -467,7 +449,7 @@ export function DonationManagementPage() {
               htmlFor="filter-status"
               className="text-sm font-medium text-text-primary"
             >
-              Status
+              {l.status}
             </label>
 
             <select
@@ -478,10 +460,10 @@ export function DonationManagementPage() {
               }
               className="w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm"
             >
-              <option value="">All statuses</option>
-              <option value="PENDING">Pending</option>
-              <option value="AUTHORISED">Authorised</option>
-              <option value="REJECTED">Rejected</option>
+              <option value="">{l.allStatuses}</option>
+              <option value="PENDING">{l.pending}</option>
+              <option value="AUTHORISED">{l.authorised}</option>
+              <option value="REJECTED">{l.rejected}</option>
             </select>
           </div>
 
@@ -490,7 +472,7 @@ export function DonationManagementPage() {
               htmlFor="filter-category"
               className="text-sm font-medium text-text-primary"
             >
-              Category
+              {l.category}
             </label>
 
             <select
@@ -499,7 +481,7 @@ export function DonationManagementPage() {
               onChange={(event) => setCategoryId(event.target.value)}
               className="w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm"
             >
-              <option value="">All categories</option>
+              <option value="">{l.allCategories}</option>
 
               {categories.map((category) => (
                 <option key={category.id} value={category.id}>
@@ -510,24 +492,26 @@ export function DonationManagementPage() {
           </div>
 
           <Input
-            label="From date"
+            label={l.fromDate}
             type="date"
             value={startDate}
             onChange={(event) => {
               const value = event.target.value;
-              setEndDate(value);
-
-              if (startDate && value && value < startDate) {
-                setStartDate("");
-              }
+              setStartDate(value);
+              if (endDate && value && endDate < value) setEndDate("");
             }}
           />
 
           <Input
-            label="To date"
+            label={l.toDate}
             type="date"
             value={endDate}
-            onChange={(event) => setEndDate(event.target.value)}
+            min={startDate || undefined}
+            onChange={(event) => {
+              const value = event.target.value;
+              setEndDate(value);
+              if (startDate && value && value < startDate) setStartDate("");
+            }}
           />
         </div>
 
@@ -538,30 +522,24 @@ export function DonationManagementPage() {
             onClick={clearFilters}
             disabled={!hasFilters}
           >
-            Clear filters
+            {l.clearFilters}
           </Button>
         </div>
 
         {categoriesQuery.isError && (
           <p className="mb-4 text-sm text-danger" role="alert">
-            {getApiErrorMessage(
-              categoriesQuery.error,
-              "Unable to load donation categories.",
-            )}
+            {errorMessage(categoriesQuery.error, l.loadCategoriesError)}
           </p>
         )}
 
         {donationsQuery.isLoading ? (
           <div className="flex min-h-48 items-center justify-center">
-            <Spinner size="lg" label="Loading donations" />
+            <Spinner size="lg" label={l.loadingDonations} />
           </div>
         ) : donationsQuery.isError ? (
           <div className="rounded-lg border border-red-200 bg-red-50 p-5 text-center">
             <p className="text-sm text-danger" role="alert">
-              {getApiErrorMessage(
-                donationsQuery.error,
-                "Unable to load donation records.",
-              )}
+              {errorMessage(donationsQuery.error, l.loadDonationsError)}
             </p>
 
             <Button
@@ -570,15 +548,15 @@ export function DonationManagementPage() {
               size="sm"
               onClick={() => donationsQuery.refetch()}
             >
-              Try again
+              {l.tryAgain}
             </Button>
           </div>
         ) : donations.length === 0 ? (
           <div className="flex min-h-48 flex-col items-center justify-center text-center">
-            <p className="font-medium text-text-primary">No donations found</p>
+            <p className="font-medium text-text-primary">{l.noDonations}</p>
 
             <p className="mt-1 text-sm text-text-secondary">
-              Record a donation or adjust your filters.
+              {l.noDonationsDescription}
             </p>
           </div>
         ) : (
@@ -586,13 +564,15 @@ export function DonationManagementPage() {
             <table className="w-full min-w-[850px] text-left text-sm">
               <thead>
                 <tr className="border-b border-border bg-sage/40 text-text-secondary">
-                  <th className="px-4 py-3 font-medium">Date</th>
-                  <th className="px-4 py-3 font-medium">Category</th>
-                  <th className="px-4 py-3 font-medium">Amount</th>
-                  <th className="px-4 py-3 font-medium">Payment method</th>
-                  <th className="px-4 py-3 font-medium">Donor</th>
-                  <th className="px-4 py-3 font-medium">Status</th>
-                  <th className="px-4 py-3 text-right font-medium">Action</th>
+                  <th className="px-4 py-3 font-medium">{l.date}</th>
+                  <th className="px-4 py-3 font-medium">{l.category}</th>
+                  <th className="px-4 py-3 font-medium">{l.amount}</th>
+                  <th className="px-4 py-3 font-medium">{l.paymentMethod}</th>
+                  <th className="px-4 py-3 font-medium">{l.donor}</th>
+                  <th className="px-4 py-3 font-medium">{l.status}</th>
+                  <th className="px-4 py-3 text-right font-medium">
+                    {l.action}
+                  </th>
                 </tr>
               </thead>
 
@@ -608,32 +588,35 @@ export function DonationManagementPage() {
                       className="border-b border-border last:border-0 hover:bg-sage/20"
                     >
                       <td className="whitespace-nowrap px-4 py-3">
-                        {formatDate(donation.transaction_date)}
+                        {formatFinanceDate(donation.transaction_date, locale)}
                       </td>
 
                       <td className="px-4 py-3">
-                        {category?.name ?? "Unknown category"}
+                        {category?.name ?? l.unknownCategory}
                       </td>
 
                       <td className="whitespace-nowrap px-4 py-3 font-medium text-text-primary">
-                        {donation.amount} {donation.currency_code}
+                        {formatFinanceAmount(donation.amount, locale)}{" "}
+                        {donation.currency_code}
                       </td>
 
                       <td className="px-4 py-3">{donation.payment_method}</td>
 
                       <td className="px-4 py-3">
                         {donation.is_anonymous ? (
-                          <span className="text-text-secondary">Anonymous</span>
+                          <span className="text-text-secondary">
+                            {l.anonymous}
+                          </span>
                         ) : (
                           <span className="text-text-secondary">
-                            Not displayed
+                            {l.notDisplayed}
                           </span>
                         )}
                       </td>
 
                       <td className="px-4 py-3">
                         <Badge variant={getStatusVariant(donation.status)}>
-                          {donation.status}
+                          {financeStatusLabel(donation.status, l)}
                         </Badge>
                       </td>
 
@@ -644,11 +627,11 @@ export function DonationManagementPage() {
                             size="sm"
                             onClick={() => openEditForm(donation)}
                           >
-                            Edit
+                            {l.edit}
                           </Button>
                         ) : (
                           <span className="text-xs text-text-secondary">
-                            Locked
+                            {l.locked}
                           </span>
                         )}
                       </td>

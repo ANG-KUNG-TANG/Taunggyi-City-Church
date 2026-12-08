@@ -1,7 +1,11 @@
+import {
+  useAttendanceLabels,
+  attendanceStatusLabel,
+  formatAttendanceDate,
+} from "@/features/attendance/i18n/attendanceLabels";
 import { useState } from "react";
 import type { FormEvent } from "react";
 
-import { getApiErrorMessage } from "@/api/errorHandler";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import {
@@ -41,6 +45,8 @@ export function AttendanceSessionPanel({
   session,
   onClose,
 }: AttendanceSessionPanelProps) {
+  const { l, locale, errorMessage, formatNumber, formatMessage } =
+    useAttendanceLabels();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
 
@@ -197,12 +203,12 @@ export function AttendanceSessionPanel({
     <Card>
       <CardHeader className="flex-wrap">
         <div>
-          <CardTitle>Manage session attendance</CardTitle>
+          <CardTitle>{l.manageSession}</CardTitle>
           <CardDescription>
-            {activeSession.date} ·{" "}
+            {formatAttendanceDate(activeSession.date, locale)} ·{" "}
             {activeSession.scope === "ZONE"
-              ? "Zone attendance"
-              : "Church-wide attendance"}
+              ? l.zoneAttendance
+              : l.churchAttendance}
           </CardDescription>
         </div>
 
@@ -216,11 +222,11 @@ export function AttendanceSessionPanel({
                   : "default"
             }
           >
-            {activeSession.status}
+            {attendanceStatusLabel(activeSession.status, l)}
           </Badge>
 
           <Button variant="outline" size="sm" onClick={onClose}>
-            Close panel
+            {l.closePanel}
           </Button>
         </div>
       </CardHeader>
@@ -230,60 +236,53 @@ export function AttendanceSessionPanel({
           className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-danger"
           role="alert"
         >
-          {getApiErrorMessage(
-            sessionQuery.error,
-            "Unable to refresh session details.",
-          )}
+          {errorMessage(sessionQuery.error, l.refreshError)}
         </p>
       )}
 
       {!canRecord && (
         <div className="mb-5 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-          This session is not open. You can review saved attendance, but new
-          attendance entries cannot be submitted.
+          {l.notOpen}
         </div>
       )}
 
       <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="rounded-lg bg-sage/40 p-4">
-          <p className="text-sm text-text-secondary">Recorded members</p>
+          <p className="text-sm text-text-secondary">{l.recordedMembers}</p>
           <p className="mt-1 text-2xl font-semibold text-text-primary">
-            {savedRecords.length}
+            {formatNumber(savedRecords.length)}
           </p>
         </div>
 
         <div className="rounded-lg bg-green-50 p-4">
-          <p className="text-sm text-green-700">Present</p>
+          <p className="text-sm text-green-700">{l.present}</p>
           <p className="mt-1 text-2xl font-semibold text-green-800">
-            {presentCount}
+            {formatNumber(presentCount)}
           </p>
         </div>
 
         <div className="rounded-lg bg-red-50 p-4">
-          <p className="text-sm text-red-700">Absent</p>
+          <p className="text-sm text-red-700">{l.absent}</p>
           <p className="mt-1 text-2xl font-semibold text-red-800">
-            {absentCount}
+            {formatNumber(absentCount)}
           </p>
         </div>
       </div>
 
       <div className="mb-5 rounded-lg border border-border p-4">
-        <h4 className="font-semibold text-text-primary">Visitor count</h4>
+        <h4 className="font-semibold text-text-primary">{l.visitorCount}</h4>
 
         <p className="mt-1 text-sm text-text-secondary">
-          Record the number of visitors who attended this session.
+          {l.visitorDescription}
         </p>
 
         {visitorCountQuery.isLoading ? (
           <div className="mt-4">
-            <Spinner label="Loading visitor count" />
+            <Spinner label={l.loadingVisitor} />
           </div>
         ) : visitorCountQuery.isError ? (
           <p className="mt-3 text-sm text-danger" role="alert">
-            {getApiErrorMessage(
-              visitorCountQuery.error,
-              "Unable to load visitor count.",
-            )}
+            {errorMessage(visitorCountQuery.error, l.loadVisitorError)}
           </p>
         ) : (
           <form
@@ -295,7 +294,7 @@ export function AttendanceSessionPanel({
                 htmlFor="attendance-visitor-count"
                 className="mb-1 block text-sm font-medium text-text-primary"
               >
-                Number of visitors
+                {l.numberVisitors}
               </label>
 
               <input
@@ -327,7 +326,7 @@ export function AttendanceSessionPanel({
                   Number(visitorCountInput) < 0
                 }
               >
-                Save visitor count
+                {l.saveVisitor}
               </Button>
             )}
           </form>
@@ -335,25 +334,24 @@ export function AttendanceSessionPanel({
 
         {visitorMutation.isError && (
           <p className="mt-3 text-sm text-danger" role="alert">
-            {getApiErrorMessage(
-              visitorMutation.error,
-              "Unable to save visitor count.",
-            )}
+            {errorMessage(visitorMutation.error, l.saveVisitorError)}
           </p>
         )}
 
         {visitorMutation.isSuccess && (
           <output className="mt-3 block text-sm text-green-700">
-            Visitor count saved successfully.
+            {l.visitorSaved}
           </output>
         )}
       </div>
 
       <div className="mb-4">
-        <h4 className="font-semibold text-text-primary">Member attendance</h4>
+        <h4 className="font-semibold text-text-primary">
+          {l.memberAttendance}
+        </h4>
 
         <p className="mt-1 text-sm text-text-secondary">
-          Search members and select their attendance status.
+          {l.memberDescription}
         </p>
       </div>
 
@@ -362,7 +360,7 @@ export function AttendanceSessionPanel({
           htmlFor="attendance-member-search"
           className="mb-1 block text-sm font-medium text-text-primary"
         >
-          Search members
+          {l.searchMembers}
         </label>
 
         <input
@@ -373,7 +371,7 @@ export function AttendanceSessionPanel({
             setSearch(event.target.value);
             setPage(1);
           }}
-          placeholder="Search by member name or phone..."
+          placeholder={l.searchPlaceholder}
           className="w-full rounded-lg border border-border px-3 py-2.5 text-sm"
         />
       </div>
@@ -383,10 +381,7 @@ export function AttendanceSessionPanel({
           className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-danger"
           role="alert"
         >
-          {getApiErrorMessage(
-            recordsQuery.error,
-            "Unable to load saved attendance records.",
-          )}
+          {errorMessage(recordsQuery.error, l.loadRecordsError)}
 
           <Button
             size="sm"
@@ -394,21 +389,21 @@ export function AttendanceSessionPanel({
             className="ml-2"
             onClick={() => recordsQuery.refetch()}
           >
-            Try again
+            {l.retry}
           </Button>
         </div>
       )}
 
       {membersQuery.isLoading || recordsQuery.isLoading ? (
         <div className="flex min-h-40 items-center justify-center">
-          <Spinner label="Loading members and attendance" />
+          <Spinner label={l.loadingMembers} />
         </div>
       ) : membersQuery.isError ? (
         <div
           className="rounded-lg bg-red-50 p-4 text-sm text-danger"
           role="alert"
         >
-          {getApiErrorMessage(membersQuery.error, "Unable to load members.")}
+          {errorMessage(membersQuery.error, l.loadMembersError)}
 
           <Button
             size="sm"
@@ -416,23 +411,29 @@ export function AttendanceSessionPanel({
             className="mt-3"
             onClick={() => membersQuery.refetch()}
           >
-            Try again
+            {l.retry}
           </Button>
         </div>
       ) : members.length === 0 ? (
         <div className="py-8 text-center text-sm text-text-secondary">
-          No members found. Try another search term.
+          {l.noMembers}
         </div>
       ) : (
         <form onSubmit={handleRecordAttendance}>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm text-text-secondary">
-              {membersQuery.data?.count ?? 0} members found · Page {page} of{" "}
-              {totalPages}
+              {formatMessage(l.membersPage, {
+                count: membersQuery.data?.count ?? 0,
+                page,
+                total: totalPages,
+              })}
             </p>
 
             <p className="text-sm text-text-secondary">
-              {selectedCount} of {members.length} members have a status
+              {formatMessage(l.selectedMembers, {
+                selected: selectedCount,
+                count: members.length,
+              })}
             </p>
           </div>
 
@@ -440,9 +441,11 @@ export function AttendanceSessionPanel({
             <table className="w-full min-w-[650px] text-left text-sm">
               <thead>
                 <tr className="border-b border-border bg-sage/40 text-text-secondary">
-                  <th className="px-4 py-3 font-medium">Member</th>
-                  <th className="px-4 py-3 font-medium">Phone</th>
-                  <th className="px-4 py-3 font-medium">Attendance status</th>
+                  <th className="px-4 py-3 font-medium">{l.member}</th>
+                  <th className="px-4 py-3 font-medium">{l.phone}</th>
+                  <th className="px-4 py-3 font-medium">
+                    {l.attendanceStatus}
+                  </th>
                 </tr>
               </thead>
 
@@ -477,8 +480,9 @@ export function AttendanceSessionPanel({
                             onClick={() =>
                               updateMemberStatus(member.id, "PRESENT")
                             }
+                            aria-pressed={status === "PRESENT"}
                           >
-                            Present
+                            {l.present}
                           </Button>
 
                           <Button
@@ -488,12 +492,13 @@ export function AttendanceSessionPanel({
                             onClick={() =>
                               updateMemberStatus(member.id, "ABSENT")
                             }
+                            aria-pressed={status === "ABSENT"}
                           >
-                            Absent
+                            {l.absent}
                           </Button>
 
                           {!status && (
-                            <Badge variant="warning">Not recorded</Badge>
+                            <Badge variant="warning">{l.notRecorded}</Badge>
                           )}
                         </div>
                       </td>
@@ -512,7 +517,7 @@ export function AttendanceSessionPanel({
                 disabled={page <= 1 || membersQuery.isFetching}
                 onClick={() => setPage((current) => current - 1)}
               >
-                Previous
+                {l.previous}
               </Button>
 
               <Button
@@ -521,7 +526,7 @@ export function AttendanceSessionPanel({
                 disabled={page >= totalPages || membersQuery.isFetching}
                 onClick={() => setPage((current) => current + 1)}
               >
-                Next
+                {l.next}
               </Button>
             </div>
 
@@ -536,7 +541,7 @@ export function AttendanceSessionPanel({
                   recordsQuery.isError
                 }
               >
-                Save attendance ({selectedCount})
+                {formatMessage(l.saveAttendance, { count: selectedCount })}
               </Button>
             )}
           </div>
@@ -548,16 +553,13 @@ export function AttendanceSessionPanel({
           className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-danger"
           role="alert"
         >
-          {getApiErrorMessage(
-            recordMutation.error,
-            "Unable to save member attendance.",
-          )}
+          {errorMessage(recordMutation.error, l.saveAttendanceError)}
         </p>
       )}
 
       {recordMutation.isSuccess && (
         <output className="mt-4 block rounded-lg bg-green-50 p-3 text-sm text-green-700">
-          Member attendance saved successfully.
+          {l.attendanceSaved}
         </output>
       )}
     </Card>

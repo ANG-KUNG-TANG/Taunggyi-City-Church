@@ -1,6 +1,10 @@
+import {
+  useContentLabels,
+  contentStatusLabel,
+  formatContentDate,
+} from "@/features/content/i18n/contentLabels";
 import { useState } from "react";
 
-import { getApiErrorMessage } from "@/api/errorHandler";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import {
@@ -33,21 +37,8 @@ function getStatusVariant(status: ContentItem["status"]) {
   }
 }
 
-function formatDate(value: string) {
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return "—";
-  }
-
-  return new Intl.DateTimeFormat(undefined, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(date);
-}
-
 export function ActivityManagementPage() {
+  const { l, locale, errorMessage, formatMessage } = useContentLabels();
   const activitiesQuery = useManagementActivities();
   const createActivity = useCreateActivity();
   const updateActivity = useUpdateActivity();
@@ -90,7 +81,11 @@ export function ActivityManagementPage() {
   }
 
   async function handlePublish(activity: ContentItem) {
-    if (!window.confirm(`Publish "${activity.title}"?`)) {
+    if (
+      !window.confirm(
+        formatMessage(l.publishConfirm, { title: activity.title }),
+      )
+    ) {
       return;
     }
 
@@ -102,7 +97,11 @@ export function ActivityManagementPage() {
   }
 
   async function handleArchive(activity: ContentItem) {
-    if (!window.confirm(`Archive "${activity.title}"?`)) {
+    if (
+      !window.confirm(
+        formatMessage(l.archiveConfirm, { title: activity.title }),
+      )
+    ) {
       return;
     }
 
@@ -119,23 +118,23 @@ export function ActivityManagementPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-text-primary">
-          Activity Management
+          {l.activityManagement}
         </h1>
 
         <p className="mt-1 text-sm text-text-secondary">
-          Create, edit, publish, and archive church activities.
+          {l.activityDescription}
         </p>
       </div>
 
       <Card>
         <CardHeader className="flex-wrap">
           <div>
-            <CardTitle>Activities</CardTitle>
+            <CardTitle>{l.activities}</CardTitle>
 
             <CardDescription>
               {activitiesQuery.data
-                ? `${activities.length} activities found`
-                : "Manage church activities"}
+                ? formatMessage(l.activityCount, { count: activities.length })
+                : l.manageActivities}
             </CardDescription>
           </div>
 
@@ -145,7 +144,7 @@ export function ActivityManagementPage() {
               setFormMode("create");
             }}
           >
-            Create activity
+            {l.createActivity}
           </Button>
         </CardHeader>
 
@@ -162,7 +161,7 @@ export function ActivityManagementPage() {
                   : undefined
               }
               submitLabel={
-                formMode === "create" ? "Create draft" : "Save changes"
+                formMode === "create" ? l.createDraft : l.saveChanges
               }
               isSubmitting={
                 createActivity.isPending || updateActivity.isPending
@@ -178,15 +177,9 @@ export function ActivityManagementPage() {
               }
               errorMessage={
                 createActivity.isError
-                  ? getApiErrorMessage(
-                      createActivity.error,
-                      "Unable to create activity.",
-                    )
+                  ? errorMessage(createActivity.error, l.createActivityError)
                   : updateActivity.isError
-                    ? getApiErrorMessage(
-                        updateActivity.error,
-                        "Unable to update activity.",
-                      )
+                    ? errorMessage(updateActivity.error, l.updateActivityError)
                     : undefined
               }
               onSubmit={handleSubmit}
@@ -197,15 +190,12 @@ export function ActivityManagementPage() {
 
         {activitiesQuery.isLoading ? (
           <div className="flex min-h-48 items-center justify-center">
-            <Spinner size="lg" label="Loading activities" />
+            <Spinner size="lg" label={l.loadingActivities} />
           </div>
         ) : activitiesQuery.isError ? (
           <div className="rounded-lg border border-red-200 bg-red-50 p-5 text-center">
             <p className="text-sm text-danger" role="alert">
-              {getApiErrorMessage(
-                activitiesQuery.error,
-                "Unable to load activities.",
-              )}
+              {errorMessage(activitiesQuery.error, l.loadActivitiesError)}
             </p>
 
             <Button
@@ -214,25 +204,22 @@ export function ActivityManagementPage() {
               size="sm"
               onClick={() => activitiesQuery.refetch()}
             >
-              Try again
+              {l.retry}
             </Button>
           </div>
         ) : activities.length === 0 ? (
           <div className="flex min-h-48 flex-col items-center justify-center text-center">
-            <p className="font-medium text-text-primary">No activities found</p>
+            <p className="font-medium text-text-primary">{l.noActivities}</p>
 
             <p className="mt-1 text-sm text-text-secondary">
-              Create your first activity to get started.
+              {l.firstActivity}
             </p>
           </div>
         ) : (
           <>
             {mutationError && (
               <p className="mb-4 text-sm text-danger" role="alert">
-                {getApiErrorMessage(
-                  mutationError,
-                  "Unable to complete the requested action.",
-                )}
+                {errorMessage(mutationError, l.actionError)}
               </p>
             )}
 
@@ -240,10 +227,10 @@ export function ActivityManagementPage() {
               <table className="w-full min-w-[760px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-border bg-sage/40 text-text-secondary">
-                    <th className="px-4 py-3 font-medium">Title</th>
-                    <th className="px-4 py-3 font-medium">Status</th>
-                    <th className="px-4 py-3 font-medium">Updated</th>
-                    <th className="px-4 py-3 font-medium">Actions</th>
+                    <th className="px-4 py-3 font-medium">{l.title}</th>
+                    <th className="px-4 py-3 font-medium">{l.status}</th>
+                    <th className="px-4 py-3 font-medium">{l.updated}</th>
+                    <th className="px-4 py-3 font-medium">{l.actions}</th>
                   </tr>
                 </thead>
 
@@ -264,12 +251,12 @@ export function ActivityManagementPage() {
 
                       <td className="px-4 py-4">
                         <Badge variant={getStatusVariant(activity.status)}>
-                          {activity.status}
+                          {contentStatusLabel(activity.status, l)}
                         </Badge>
                       </td>
 
                       <td className="px-4 py-4 text-text-secondary">
-                        {formatDate(activity.updated_at)}
+                        {formatContentDate(activity.updated_at, locale)}
                       </td>
 
                       <td className="px-4 py-4">
@@ -288,7 +275,7 @@ export function ActivityManagementPage() {
                                 setFormMode("edit");
                               }}
                             >
-                              Edit
+                              {l.edit}
                             </Button>
                           )}
 
@@ -301,7 +288,7 @@ export function ActivityManagementPage() {
                               }
                               onClick={() => handlePublish(activity)}
                             >
-                              Publish
+                              {l.publish}
                             </Button>
                           )}
 
@@ -315,7 +302,7 @@ export function ActivityManagementPage() {
                               }
                               onClick={() => handleArchive(activity)}
                             >
-                              Archive
+                              {l.archive}
                             </Button>
                           )}
                         </div>

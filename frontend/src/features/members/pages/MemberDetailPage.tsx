@@ -1,3 +1,4 @@
+import { useOperationalLabels } from "@/i18n/operationalLabels";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
@@ -17,18 +18,24 @@ import { EditMemberForm } from "@/features/members/components/EditMemberForm";
 import { MemberTransferForm } from "@/features/members/components/MemberTransferForm";
 import { useMember } from "@/features/members/hooks/useMembers";
 
-function formatDate(value: string | null | undefined): string {
+function formatDate(
+  value: string | null | undefined,
+  locale: string,
+  missing: string,
+): string {
   if (!value) {
-    return "Not available";
+    return missing;
   }
 
   const date = new Date(value);
 
   if (Number.isNaN(date.getTime())) {
-    return "Not available";
+    return missing;
   }
 
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(locale, {
+    timeZone: "UTC",
+    timeZoneName: "short",
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -43,17 +50,19 @@ interface DetailItemProps {
 }
 
 function DetailItem({ label, value }: DetailItemProps) {
+  const { l } = useOperationalLabels();
   return (
     <div className="min-w-0 space-y-1">
       <p className="text-sm font-medium text-text-secondary">{label}</p>
       <p className="break-words text-sm text-text-primary">
-        {value?.trim() || "Not provided"}
+        {value?.trim() || l.notProvided}
       </p>
     </div>
   );
 }
 
 export function MemberDetailPage() {
+  const { l, locale, formatNumber } = useOperationalLabels();
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
 
@@ -81,16 +90,16 @@ export function MemberDetailPage() {
           to="/members"
           className="text-sm font-medium text-primary hover:underline"
         >
-          ← Back to members
+          {l.backMembers}
         </Link>
 
         <Card>
           <div className="p-6">
             <h1 className="text-lg font-semibold text-text-primary">
-              Invalid member
+              {l.invalidMember}
             </h1>
             <p className="mt-2 text-sm text-text-secondary">
-              A valid member ID was not provided.
+              {l.invalidMemberId}
             </p>
           </div>
         </Card>
@@ -101,7 +110,7 @@ export function MemberDetailPage() {
   if (isLoading) {
     return (
       <div className="flex min-h-64 items-center justify-center">
-        <Spinner size="lg" />
+        <Spinner size="lg" label={l.loading} />
       </div>
     );
   }
@@ -113,19 +122,17 @@ export function MemberDetailPage() {
           to="/members"
           className="text-sm font-medium text-primary hover:underline"
         >
-          ← Back to members
+          {l.backMembers}
         </Link>
 
         <Card>
           <div className="p-6">
             <h1 className="text-lg font-semibold text-text-primary">
-              Unable to load member
+              {l.loadMemberError}
             </h1>
 
             <p className="mt-2 text-sm text-text-secondary">
-              {isError
-                ? "The member record could not be retrieved. It may have been removed, or you may not have permission to access it."
-                : "The requested member record is unavailable."}
+              {isError ? l.memberUnavailableDetail : l.memberUnavailable}
             </p>
 
             <div className="mt-4 flex flex-wrap gap-3">
@@ -134,14 +141,14 @@ export function MemberDetailPage() {
                 onClick={() => void refetch()}
                 variant="outline"
               >
-                Try again
+                {l.retry}
               </Button>
 
               <Link
                 to="/members"
                 className="inline-flex items-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-dark"
               >
-                Return to members
+                {l.returnMembers}
               </Link>
             </div>
           </div>
@@ -157,28 +164,26 @@ export function MemberDetailPage() {
           to="/members"
           className="text-sm font-medium text-primary hover:underline"
         >
-          ← Back to members
+          {l.backMembers}
         </Link>
       </div>
 
       <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
         <div className="min-w-0">
           <p className="text-sm font-medium text-text-secondary">
-            Member directory
+            {l.memberDirectory}
           </p>
 
           <h1 className="mt-1 break-words text-2xl font-bold text-text-primary">
             {member.full_name}
           </h1>
 
-          <p className="mt-1 text-sm text-text-secondary">
-            Member details and registration information
-          </p>
+          <p className="mt-1 text-sm text-text-secondary">{l.memberDetails}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           <Badge variant={member.is_active ? "success" : "default"}>
-            {member.is_active ? "Active member" : "Inactive member"}
+            {member.is_active ? l.activeMember : l.inactiveMember}
           </Badge>
 
           {!isEditing && !isTransferring && (
@@ -188,7 +193,7 @@ export function MemberDetailPage() {
                 size="sm"
                 onClick={() => setIsEditing(true)}
               >
-                Edit details
+                {l.editDetails}
               </Button>
 
               {canTransfer && (
@@ -198,7 +203,7 @@ export function MemberDetailPage() {
                   variant="outline"
                   onClick={() => setIsTransferring(true)}
                 >
-                  Transfer zone
+                  {l.transferZone}
                 </Button>
               )}
             </>
@@ -227,66 +232,65 @@ export function MemberDetailPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Personal information</CardTitle>
-            <CardDescription>
-              Basic information recorded for this member.
-            </CardDescription>
+            <CardTitle>{l.personalInfo}</CardTitle>
+            <CardDescription>{l.basicMemberInfo}</CardDescription>
           </CardHeader>
 
           <div className="grid grid-cols-1 gap-5 p-5 sm:grid-cols-2">
-            <DetailItem label="Full name" value={member.full_name} />
+            <DetailItem label={l.fullName} value={member.full_name} />
 
-            <DetailItem label="Phone number" value={member.phone} />
+            <DetailItem label={l.phoneNumber} value={member.phone} />
 
-            <DetailItem label="Zone" value={member.zone_name} />
+            <DetailItem label={l.zone} value={member.zone_name} />
 
             <DetailItem
-              label="Membership status"
-              value={member.is_active ? "Active" : "Inactive"}
+              label={l.membershipStatus}
+              value={member.is_active ? l.active : l.inactive}
             />
 
             <div className="sm:col-span-2">
-              <DetailItem label="Address" value={member.address} />
+              <DetailItem label={l.address} value={member.address} />
             </div>
 
             <div className="sm:col-span-2">
-              <DetailItem label="Additional notes" value={member.notes} />
+              <DetailItem label={l.notes} value={member.notes} />
             </div>
           </div>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle>Registration information</CardTitle>
-            <CardDescription>
-              Record creation and modification history.
-            </CardDescription>
+            <CardTitle>{l.registrationInfo}</CardTitle>
+            <CardDescription>{l.recordHistory}</CardDescription>
           </CardHeader>
 
           <div className="space-y-5 p-5">
-            <DetailItem label="Member ID" value={member.id} />
+            <DetailItem label={l.memberId} value={member.id} />
 
             <DetailItem
-              label="Created by"
+              label={l.createdBy}
               value={member.created_by_email ?? member.created_by}
             />
 
             <DetailItem
-              label="Registration date"
-              value={formatDate(member.created_at)}
+              label={l.registrationDate}
+              value={formatDate(member.created_at, locale, l.notAvailable)}
             />
 
             <DetailItem
-              label="Last updated by"
+              label={l.updatedBy}
               value={member.updated_by_email ?? member.updated_by}
             />
 
             <DetailItem
-              label="Last updated"
-              value={formatDate(member.updated_at)}
+              label={l.updated}
+              value={formatDate(member.updated_at, locale, l.notAvailable)}
             />
 
-            <DetailItem label="Record version" value={String(member.version)} />
+            <DetailItem
+              label={l.version}
+              value={formatNumber(member.version)}
+            />
           </div>
         </Card>
       </div>
