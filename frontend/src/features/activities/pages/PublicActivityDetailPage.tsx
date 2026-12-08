@@ -1,3 +1,8 @@
+import {
+  useSharedLabels,
+  formatPublicDate,
+  interpolateShared,
+} from "@/i18n/sharedLabels";
 import { Link, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -11,21 +16,8 @@ import { Card } from "@/components/ui/Card";
 import { Spinner } from "@/components/ui/Spinner";
 import { usePublicActivity } from "@/features/activities/hooks/useActivities";
 
-function formatDate(value: string | null) {
-  if (!value) return "Date not available";
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) return "Date not available";
-
-  return new Intl.DateTimeFormat(undefined, {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(date);
-}
-
 export function PublicActivityDetailPage() {
+  const { labels: l, locale } = useSharedLabels();
   const { id } = useParams<{ id: string }>();
   const activityQuery = usePublicActivity(id ?? "");
 
@@ -34,16 +26,16 @@ export function PublicActivityDetailPage() {
       <Card>
         <div className="p-8 text-center">
           <h1 className="text-xl font-semibold text-primary-dark">
-            Invalid activity
+            {l.invalidActivity}
           </h1>
           <p className="mt-2 text-sm text-text-secondary">
-            A valid activity ID was not provided.
+            {l.invalidActivityId}
           </p>
           <Link
             to="/public/activities"
             className="mt-5 inline-block text-sm font-semibold text-primary hover:underline"
           >
-            Return to activities
+            {l.returnActivities}
           </Link>
         </div>
       </Card>
@@ -53,7 +45,7 @@ export function PublicActivityDetailPage() {
   if (activityQuery.isLoading) {
     return (
       <div className="flex min-h-96 items-center justify-center">
-        <Spinner size="lg" label="Loading activity" />
+        <Spinner size="lg" label={l.loadingActivity} />
       </div>
     );
   }
@@ -64,24 +56,23 @@ export function PublicActivityDetailPage() {
         <Card>
           <div className="p-8 text-center">
             <h1 className="text-xl font-semibold text-primary-dark">
-              Unable to load activity
+              {l.activityError}
             </h1>
             <p className="mt-3 text-sm leading-7 text-text-secondary">
-              This activity may no longer be available or could not be
-              retrieved.
+              {l.activityUnavailable}
             </p>
             <div className="mt-6 flex justify-center gap-3">
               <Button
                 variant="outline"
                 onClick={() => void activityQuery.refetch()}
               >
-                Try again
+                {l.retry}
               </Button>
               <Link
                 to="/public/activities"
                 className="inline-flex items-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-dark"
               >
-                Back to activities
+                {l.backActivities}
               </Link>
             </div>
           </div>
@@ -99,12 +90,12 @@ export function PublicActivityDetailPage() {
         className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
       >
         <ArrowLeft size={16} />
-        Back to activities
+        {l.backActivities}
       </Link>
 
       <header className="mt-8 border-b border-border pb-8">
         <p className="text-sm font-semibold uppercase tracking-widest text-primary">
-          Church Activity
+          {l.activity}
         </p>
 
         <h1 className="mt-4 text-3xl font-semibold leading-tight text-primary-dark sm:text-4xl">
@@ -114,7 +105,15 @@ export function PublicActivityDetailPage() {
         <div className="mt-5 flex items-center gap-2 text-sm text-text-secondary">
           <CalendarDays size={17} />
           <time dateTime={activity.published_at ?? undefined}>
-            Published {formatDate(activity.published_at)}
+            {interpolateShared(
+              l.publishedDate,
+              "date",
+              formatPublicDate(
+                activity.published_at,
+                locale,
+                l.dateUnavailable,
+              ),
+            )}
           </time>
         </div>
       </header>
@@ -128,7 +127,7 @@ export function PublicActivityDetailPage() {
       {activity.media.length > 0 && (
         <section className="border-t border-border pt-8">
           <h2 className="mb-6 text-xl font-semibold text-primary-dark">
-            Activity media
+            {l.activityMedia}
           </h2>
 
           <div className="grid gap-6 sm:grid-cols-2">
@@ -167,7 +166,7 @@ export function PublicActivityDetailPage() {
                         rel="noopener noreferrer"
                         className="text-sm font-semibold text-primary hover:underline"
                       >
-                        Open attachment
+                        {l.openAttachment}
                       </a>
                     )}
                   </div>
@@ -184,7 +183,7 @@ export function PublicActivityDetailPage() {
           className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
         >
           <ArrowLeft size={16} />
-          View all activities
+          {l.allActivities}
         </Link>
       </div>
     </article>

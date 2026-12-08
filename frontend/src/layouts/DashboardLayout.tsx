@@ -1,3 +1,4 @@
+import { useSharedLabels } from "@/i18n/sharedLabels";
 import { useState } from "react";
 import { Outlet } from "react-router-dom";
 
@@ -5,6 +6,7 @@ import { Sidebar } from "@/layouts/components/Sidebar";
 import { Topbar } from "@/layouts/components/Topbar";
 
 export function DashboardLayout() {
+  const { labels: l } = useSharedLabels();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   function closeSidebar() {
@@ -16,7 +18,7 @@ export function DashboardLayout() {
       {isSidebarOpen && (
         <button
           type="button"
-          aria-label="Close navigation menu"
+          aria-label={l.closeNavigation}
           onClick={closeSidebar}
           className="fixed inset-0 z-30 bg-black/40 lg:hidden"
         />

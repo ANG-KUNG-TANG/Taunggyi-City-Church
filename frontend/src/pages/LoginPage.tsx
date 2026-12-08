@@ -5,7 +5,11 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useLocation, useNavigate } from "react-router-dom";
 
-import { getApiErrorMessage } from "@/api/errorHandler";
+import {
+  useSharedLabels,
+  loginErrorMessage,
+  loginValidationMessage,
+} from "@/i18n/sharedLabels";
 import { Button, Input } from "@/components/ui";
 import { useAuth } from "@/auth/hooks/useAuth";
 import { AuthLayout } from "@/layouts/AuthLayout";
@@ -26,12 +30,13 @@ interface LoginLocationState {
 }
 
 export function LoginPage() {
+  const { labels: l } = useSharedLabels();
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
   const [showPassword, setShowPassword] = useState(false);
-  const [apiError, setApiError] = useState("");
+  const [apiError, setApiError] = useState<{ error: unknown } | null>(null);
 
   const {
     register,
@@ -46,7 +51,7 @@ export function LoginPage() {
   });
 
   async function onSubmit(values: LoginFormValues) {
-    setApiError("");
+    setApiError(null);
 
     try {
       await login(values);
@@ -64,12 +69,7 @@ export function LoginPage() {
 
       navigate(destination, { replace: true });
     } catch (error) {
-      setApiError(
-        getApiErrorMessage(
-          error,
-          "Unable to sign in. Please check your credentials.",
-        ),
-      );
+      setApiError({ error });
     }
   }
 
@@ -77,15 +77,15 @@ export function LoginPage() {
     <AuthLayout>
       <div className="mb-8">
         <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-primary">
-          Welcome back
+          {l.welcomeBack}
         </p>
 
         <h2 className="text-3xl font-semibold text-text-primary">
-          Sign in to your account
+          {l.signInHeading}
         </h2>
 
         <p className="mt-2 text-sm leading-6 text-text-secondary">
-          Enter your church account credentials to continue.
+          {l.signInDescription}
         </p>
       </div>
 
@@ -95,31 +95,31 @@ export function LoginPage() {
             role="alert"
             className="rounded-lg border border-danger/20 bg-danger/5 px-4 py-3 text-sm text-danger"
           >
-            {apiError}
+            {loginErrorMessage(apiError.error, l)}
           </div>
         )}
 
         <Input
-          label="Email address"
+          label={l.emailAddress}
           type="email"
-          placeholder="Enter your email"
+          placeholder={l.enterEmail}
           autoComplete="username"
           required
           disabled={isSubmitting}
-          error={errors.email?.message}
+          error={loginValidationMessage(errors.email?.message, l)}
           {...register("email")}
         />
 
         <div className="space-y-2">
           <div className="relative">
             <Input
-              label="Password"
+              label={l.password}
               type={showPassword ? "text" : "password"}
-              placeholder="Enter your password"
+              placeholder={l.enterPassword}
               autoComplete="current-password"
               required
               disabled={isSubmitting}
-              error={errors.password?.message}
+              error={loginValidationMessage(errors.password?.message, l)}
               {...register("password")}
               className="pr-12"
             />
@@ -128,7 +128,7 @@ export function LoginPage() {
               type="button"
               onClick={() => setShowPassword((previous) => !previous)}
               disabled={isSubmitting}
-              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-label={showPassword ? l.hidePassword : l.showPassword}
               aria-pressed={showPassword}
               className="absolute right-3 top-9 rounded p-1 text-text-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
@@ -138,12 +138,12 @@ export function LoginPage() {
         </div>
 
         <Button type="submit" size="lg" fullWidth isLoading={isSubmitting}>
-          {isSubmitting ? "Signing in..." : "Sign in"}
+          {isSubmitting ? l.signingIn : l.signIn}
         </Button>
       </form>
 
       <p className="mt-8 text-center text-xs leading-5 text-text-secondary">
-        This system is restricted to authorised Taunggyi City Church personnel.
+        {l.restricted}
       </p>
     </AuthLayout>
   );

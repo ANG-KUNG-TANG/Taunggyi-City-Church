@@ -1,11 +1,13 @@
+import { useSharedLabels } from "@/i18n/sharedLabels";
 import { Link } from "react-router-dom";
 
 export function ForbiddenPage() {
+  const { labels: l } = useSharedLabels();
   return (
     <main>
-      <h1>Access denied</h1>
-      <p>You do not have permission to access this section.</p>
-      <Link to="/dashboard">Return to dashboard</Link>
+      <h1>{l.forbidden}</h1>
+      <p>{l.forbiddenDescription}</p>
+      <Link to="/dashboard">{l.returnDashboard}</Link>
     </main>
   );
 }

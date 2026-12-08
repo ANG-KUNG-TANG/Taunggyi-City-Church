@@ -1,3 +1,4 @@
+import { useSharedLabels, interpolateShared } from "@/i18n/sharedLabels";
 import { Link } from "react-router-dom";
 import { ArrowRight, CalendarDays, HeartHandshake, Users } from "lucide-react";
 
@@ -8,24 +9,23 @@ import {
   getValidWebsite,
 } from "@/features/churchInfo/utils/churchInfo.utils";
 
-const features = [
-  {
-    icon: Users,
-    title: "Our Community",
-    description:
-      "Discover the people and relationships that make up our church community.",
-    href: "#about",
-  },
-  {
-    icon: CalendarDays,
-    title: "Church Events",
-    description:
-      "Stay connected with church activities and community gatherings.",
-    href: "#events",
-  },
-];
-
 export function HomePage() {
+  const { labels: l } = useSharedLabels();
+  const features = [
+    {
+      icon: Users,
+      title: l.ourCommunity,
+      description: l.communityDescription,
+      href: "#about",
+    },
+    {
+      icon: CalendarDays,
+      title: l.churchEvents,
+      description: l.eventsDescription,
+      href: "#events",
+    },
+  ];
+
   const { data: publishedData, isError } = usePublicChurchInformation();
 
   const data = isError ? undefined : publishedData;
@@ -34,7 +34,7 @@ export function HomePage() {
   const socialLinks = getValidSocialLinks(data?.social_links);
   const website = data?.website ? getValidWebsite(data.website) : null;
 
-  const churchName = data?.church_name || "Taunggyi City Church";
+  const churchName = data?.church_name || l.churchName;
   const description = data?.description?.trim();
 
   return (
@@ -46,21 +46,20 @@ export function HomePage() {
         <div className="relative mx-auto max-w-7xl px-5 py-24 sm:py-32 lg:px-8 lg:py-40">
           <div className="max-w-3xl">
             <p className="mb-6 text-sm font-semibold uppercase tracking-[0.25em] text-gold">
-              Welcome to {churchName}
+              {interpolateShared(l.welcomeChurch, "churchName", churchName)}
             </p>
 
             <h1 className="text-4xl font-semibold leading-tight text-white sm:text-5xl lg:text-6xl">
-              A place to belong, grow in faith, and serve together.
+              {l.homeHeading}
             </h1>
 
             <p className="mt-7 max-w-2xl text-base leading-8 text-white/70 sm:text-lg">
-              {description ||
-                "We invite you to discover our church community, learn about our activities, and connect with us."}
+              {description || l.homeDescription}
             </p>
 
             {isError && (
               <output className="mt-4 block text-sm text-white/60">
-                Some church information is temporarily unavailable.
+                {l.churchInfoError}
               </output>
             )}
             <div className="mt-10 flex flex-wrap gap-4">
@@ -68,7 +67,7 @@ export function HomePage() {
                 href="#about"
                 className="inline-flex items-center gap-2 rounded-lg bg-gold px-6 py-3.5 text-sm font-semibold text-primary-dark transition hover:bg-white"
               >
-                Discover Our Church
+                {l.discoverChurch}
                 <ArrowRight size={18} />
               </a>
 
@@ -76,7 +75,7 @@ export function HomePage() {
                 href="#contact"
                 className="rounded-lg border border-white/30 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10"
               >
-                Get in Touch
+                {l.getInTouch}
               </a>
             </div>
           </div>
@@ -87,16 +86,16 @@ export function HomePage() {
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-2 lg:items-center">
           <div>
             <p className="text-sm font-semibold uppercase tracking-widest text-primary">
-              About Our Church
+              {l.aboutChurch}
             </p>
 
             <h2 className="mt-4 text-3xl font-semibold leading-tight text-primary-dark sm:text-4xl">
-              Growing together as one community.
+              {l.communityHeading}
             </h2>
 
             <p className="mt-6 leading-8 text-text-secondary">
               {description ||
-                `${churchName} welcomes you to learn more about our church, our community, and the opportunities to connect with one another.`}
+                interpolateShared(l.aboutDescription, "churchName", churchName)}
             </p>
           </div>
 
@@ -107,12 +106,11 @@ export function HomePage() {
               </div>
 
               <h3 className="mt-6 text-xl font-semibold text-primary-dark">
-                Faith. Fellowship. Service.
+                {l.faithService}
               </h3>
 
               <p className="mt-3 text-sm leading-7 text-text-secondary">
-                United through community and a shared commitment to serving one
-                another.
+                {l.faithDescription}
               </p>
             </div>
           </div>
@@ -123,11 +121,11 @@ export function HomePage() {
         <section className="border-t border-border px-5 py-16 lg:px-8">
           <div className="mx-auto max-w-7xl">
             <p className="text-sm font-semibold uppercase tracking-widest text-primary">
-              Worship
+              {l.worship}
             </p>
 
             <h2 className="mt-3 text-3xl font-semibold text-primary-dark">
-              Service Times
+              {l.serviceTimes}
             </h2>
 
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -155,15 +153,15 @@ export function HomePage() {
         <div className="mx-auto max-w-7xl">
           <div className="max-w-2xl">
             <p className="text-sm font-semibold uppercase tracking-widest text-primary">
-              Explore
+              {l.explore}
             </p>
 
             <h2 className="mt-3 text-3xl font-semibold text-primary-dark sm:text-4xl">
-              Discover our church community
+              {l.exploreHeading}
             </h2>
 
             <p className="mt-4 leading-7 text-text-secondary">
-              Find out more about the different aspects of church life.
+              {l.exploreDescription}
             </p>
           </div>
 
@@ -173,7 +171,7 @@ export function HomePage() {
 
               return (
                 <a
-                  key={feature.title}
+                  key={feature.href}
                   href={feature.href}
                   className="group rounded-2xl border border-border bg-white p-7 transition hover:-translate-y-1 hover:shadow-lg"
                 >
@@ -190,7 +188,7 @@ export function HomePage() {
                   </p>
 
                   <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary">
-                    Learn more
+                    {l.learnMore}
                     <ArrowRight
                       size={16}
                       className="transition group-hover:translate-x-1"
@@ -208,12 +206,11 @@ export function HomePage() {
           <CalendarDays className="mx-auto text-gold" size={36} />
 
           <h2 className="mt-5 text-3xl font-semibold text-white">
-            Stay connected with our church
+            {l.connectChurch}
           </h2>
 
           <p className="mx-auto mt-4 max-w-xl leading-7 text-white/70">
-            Visit our activities and announcements pages for published church
-            information and upcoming events.
+            {l.publishedInfo}
           </p>
 
           <div className="mt-8 flex flex-wrap justify-center gap-4">
@@ -221,14 +218,14 @@ export function HomePage() {
               to="/public/activities"
               className="rounded-lg bg-gold px-5 py-3 text-sm font-semibold text-primary-dark transition hover:bg-white"
             >
-              View Activities
+              {l.viewActivities}
             </Link>
 
             <Link
               to="/public/announcements"
               className="rounded-lg border border-white/30 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
             >
-              View Announcements
+              {l.viewAnnouncements}
             </Link>
           </div>
         </div>
@@ -241,22 +238,22 @@ export function HomePage() {
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-2">
           <div>
             <p className="text-sm font-semibold uppercase tracking-widest text-primary">
-              Contact
+              {l.contact}
             </p>
 
             <h2 className="mt-2 text-2xl font-semibold text-primary-dark">
-              We'd love to connect with you.
+              {l.contactHeading}
             </h2>
 
             <p className="mt-2 text-sm text-text-secondary">
-              Get in touch with {churchName}.
+              {interpolateShared(l.contactChurch, "churchName", churchName)}
             </p>
 
             <div className="mt-6 space-y-3 text-sm text-text-secondary">
               {data?.address && (
                 <p>
                   <span className="font-semibold text-primary-dark">
-                    Address:
+                    {l.address}
                   </span>{" "}
                   {data.address}
                 </p>
@@ -265,7 +262,7 @@ export function HomePage() {
               {data?.phone && (
                 <p>
                   <span className="font-semibold text-primary-dark">
-                    Phone:
+                    {l.phone}
                   </span>{" "}
                   <a href={`tel:${data.phone}`} className="hover:text-primary">
                     {data.phone}
@@ -276,7 +273,7 @@ export function HomePage() {
               {data?.email && (
                 <p>
                   <span className="font-semibold text-primary-dark">
-                    Email:
+                    {l.email}
                   </span>{" "}
                   <a
                     href={`mailto:${data.email}`}
@@ -290,7 +287,7 @@ export function HomePage() {
               {website && (
                 <p>
                   <span className="font-semibold text-primary-dark">
-                    Website:
+                    {l.website}
                   </span>{" "}
                   <a
                     href={website}
@@ -308,7 +305,9 @@ export function HomePage() {
           <div className="flex flex-col items-start gap-6 lg:items-end">
             {socialLinks.length > 0 && (
               <div className="w-full lg:text-right">
-                <h3 className="font-semibold text-primary-dark">Follow us</h3>
+                <h3 className="font-semibold text-primary-dark">
+                  {l.followUs}
+                </h3>
 
                 <div className="mt-3 flex flex-wrap gap-3 lg:justify-end">
                   {socialLinks.map((social, index) => (
@@ -330,7 +329,7 @@ export function HomePage() {
               to="/login"
               className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-white hover:bg-primary-dark"
             >
-              Member Sign In
+              {l.memberSignIn}
               <ArrowRight size={17} />
             </Link>
           </div>

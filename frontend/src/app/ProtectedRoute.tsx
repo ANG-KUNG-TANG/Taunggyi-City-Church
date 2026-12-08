@@ -1,3 +1,4 @@
+import { useSharedLabels } from "@/i18n/sharedLabels";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 
 import { useAuth } from "@/auth/hooks/useAuth";
@@ -9,11 +10,12 @@ interface ProtectedRouteProps {
 }
 
 export function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
+  const { labels: l } = useSharedLabels();
   const { user, isAuthenticated, isLoading } = useAuth();
   const location = useLocation();
 
   if (isLoading) {
-    return <p>Loading...</p>;
+    return <p>{l.loadingRoute}</p>;
   }
 
   if (!isAuthenticated || !user) {

@@ -1,3 +1,4 @@
+import { useSharedLabels } from "@/i18n/sharedLabels";
 interface SpinnerProps {
   size?: "sm" | "md" | "lg";
   label?: string;
@@ -9,16 +10,18 @@ const sizes = {
   lg: "h-10 w-10 border-[3px]",
 };
 
-export function Spinner({ size = "md", label = "Loading" }: SpinnerProps) {
+export function Spinner({ size = "md", label }: SpinnerProps) {
+  const { labels: l } = useSharedLabels();
+  const loadingLabel = label ?? l.loading;
   return (
     <output
-      aria-label={label}
+      aria-label={loadingLabel}
       className="inline-flex items-center justify-center"
     >
       <span
         className={`animate-spin rounded-full border-primary/20 border-t-primary ${sizes[size]}`}
       />
-      <span className="sr-only">{label}</span>
+      <span className="sr-only">{loadingLabel}</span>
     </output>
   );
 }

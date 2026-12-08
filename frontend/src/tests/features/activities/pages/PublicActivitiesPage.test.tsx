@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
+import { renderEnglish } from "@/tests/support/renderEnglish";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -41,7 +42,7 @@ vi.mock("@/features/activities/hooks/useActivities", () => ({
 }));
 
 function renderPage() {
-  return render(
+  return renderEnglish(
     <MemoryRouter>
       <PublicActivitiesPage />
     </MemoryRouter>,

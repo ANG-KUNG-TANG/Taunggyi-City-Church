@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
+import { renderEnglish } from "@/tests/support/renderEnglish";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -28,7 +29,7 @@ const churchInformation = {
 };
 
 function renderPage() {
-  return render(
+  return renderEnglish(
     <MemoryRouter>
       <HomePage />
     </MemoryRouter>,
