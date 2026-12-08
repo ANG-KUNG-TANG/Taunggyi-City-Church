@@ -14,7 +14,10 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.activities.models.activity import Activity
-from apps.attendance.permissions.attendance_permissions import IsAttendanceActor
+from apps.attendance.permissions.attendance_permissions import (
+    IsAttendanceActor,
+    IsAttendancePastor,
+)
 from apps.attendance.selectors.session_selector import AttendanceSessionSelector
 from apps.attendance.models.member_attendance import MemberAttendance
 from apps.attendance.selectors.attendance_selector import AttendanceSelector
@@ -29,6 +32,7 @@ from apps.attendance.serializers.session_serializers import (
     AttendanceSessionUpdateSerializer,
 )
 from apps.attendance.serializers.visitor_count_serializer import (
+    VisitorCountCorrectionSerializer,
     VisitorCountInputSerializer,
     VisitorCountSerializer,
 )
@@ -326,6 +330,38 @@ class AttendanceSessionVisitorCountView(APIView):
     """Record or update the aggregate visitor count for a session."""
 
     permission_classes = [IsAttendanceActor]
+
+    def get_permissions(self):
+        permissions = super().get_permissions()
+        if self.request.method == "PATCH":
+            permissions.append(IsAttendancePastor())
+        return permissions
+
+    def patch(self, request, session_id):
+        """Correct an existing visitor count after session closure."""
+        session = _get_accessible_session(request.user, session_id)
+        serializer = VisitorCountCorrectionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            visitor_count = AttendanceService.correct_visitor_count(
+                actor=request.user,
+                session_id=session.id,
+                count=serializer.validated_data["count"],
+                reason=serializer.validated_data["reason"],
+                correlation_id=_correlation_id(request),
+            )
+        except (
+            DjangoValidationError,
+            DjangoPermissionDenied,
+            PermissionError,
+        ) as exc:
+            _raise_service_error(exc)
+
+        return Response(
+            VisitorCountSerializer(visitor_count).data,
+            status=status.HTTP_200_OK,
+        )
 
     def post(self, request, session_id):
         session = _get_accessible_session(

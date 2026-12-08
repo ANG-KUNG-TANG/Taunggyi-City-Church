@@ -13,6 +13,7 @@ import type {
   MemberAttendanceBulkPayload,
   VisitorCount,
   VisitorCountPayload,
+  VisitorCountCorrectionPayload,
 } from "@/features/attendance/types/attendance.types";
 
 export const attendanceService = {
@@ -111,6 +112,17 @@ export const attendanceService = {
       payload,
     );
 
+    return response.data;
+  },
+
+  async correctVisitorCount(
+    sessionId: string,
+    payload: VisitorCountCorrectionPayload,
+  ): Promise<VisitorCount> {
+    const response = await apiClient.patch<VisitorCount>(
+      API_ENDPOINTS.attendance.visitorCounts(sessionId),
+      payload,
+    );
     return response.data;
   },
 

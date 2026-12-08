@@ -31,7 +31,7 @@ class VisitorCountInputSerializer(serializers.Serializer):
 class VisitorCountCorrectionSerializer(serializers.Serializer):
     """Validate a Pastor's correction to a visitor count."""
 
-    count = serializers.IntegerField(min_value=0)
+    count = serializers.IntegerField(min_value=0, max_value=2147483647)
     reason = serializers.CharField(
         max_length=500,
         trim_whitespace=True,

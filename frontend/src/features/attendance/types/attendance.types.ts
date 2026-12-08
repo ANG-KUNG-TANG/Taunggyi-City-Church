@@ -76,6 +76,10 @@ export interface VisitorCountPayload {
   count: number;
 }
 
+export interface VisitorCountCorrectionPayload extends VisitorCountPayload {
+  reason: string;
+}
+
 export interface AttendanceReportItem {
   session_id: string;
   date: string;
