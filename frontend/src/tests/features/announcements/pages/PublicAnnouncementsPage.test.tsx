@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
+import { renderEnglish } from "@/tests/support/renderEnglish";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -53,7 +54,7 @@ vi.mock("@/features/announcements/hooks/useAnnouncements", () => ({
 }));
 
 function renderPage() {
-  return render(
+  return renderEnglish(
     <MemoryRouter>
       <PublicAnnouncementsPage />
     </MemoryRouter>,

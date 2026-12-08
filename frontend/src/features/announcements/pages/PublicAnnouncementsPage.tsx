@@ -1,28 +1,19 @@
+import {
+  useSharedLabels,
+  formatPublicDate,
+  publicErrorMessage,
+} from "@/i18n/sharedLabels";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { CalendarDays, Image as ImageIcon, RefreshCw } from "lucide-react";
 
-import { getApiErrorMessage } from "@/api/errorHandler";
 import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
 import { usePublicAnnouncements } from "@/features/announcements/hooks/useAnnouncements";
 import type { Announcement } from "@/features/announcements/types/announcement.types";
 
-function formatDate(value: string | null) {
-  if (!value) return "Date not available";
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) return "Date not available";
-
-  return new Intl.DateTimeFormat(undefined, {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(date);
-}
-
 function AnnouncementCard({ announcement }: { announcement: Announcement }) {
+  const { labels: l, locale } = useSharedLabels();
   const preview = announcement.media.find((media) =>
     media.mime_type.startsWith("image/"),
   );
@@ -46,7 +37,11 @@ function AnnouncementCard({ announcement }: { announcement: Announcement }) {
         <div className="flex items-center gap-2 text-xs text-text-secondary">
           <CalendarDays size={15} />
           <time dateTime={announcement.published_at ?? undefined}>
-            {formatDate(announcement.published_at)}
+            {formatPublicDate(
+              announcement.published_at,
+              locale,
+              l.dateUnavailable,
+            )}
           </time>
         </div>
 
@@ -62,7 +57,7 @@ function AnnouncementCard({ announcement }: { announcement: Announcement }) {
           to={`/public/announcements/${announcement.id}`}
           className="mt-5 inline-flex items-center text-sm font-semibold text-primary hover:text-primary-dark"
         >
-          Read more
+          {l.readMore}
         </Link>
       </div>
     </article>
@@ -70,6 +65,7 @@ function AnnouncementCard({ announcement }: { announcement: Announcement }) {
 }
 
 export function PublicAnnouncementsPage() {
+  const { labels: l, locale } = useSharedLabels();
   const [page, setPage] = useState(1);
   const announcementsQuery = usePublicAnnouncements(page);
 
@@ -82,40 +78,40 @@ export function PublicAnnouncementsPage() {
     <div>
       <section className="bg-primary-dark px-5 py-20 text-center text-white lg:py-28">
         <p className="text-sm font-semibold uppercase tracking-[0.2em] text-gold">
-          Stay Connected
+          {l.stayConnected}
         </p>
 
         <h1 className="mt-4 text-4xl font-semibold sm:text-5xl">
-          Church Announcements
+          {l.announcements}
         </h1>
 
         <p className="mx-auto mt-5 max-w-2xl leading-8 text-white/70">
-          Keep up to date with the latest news, notices, and important
-          information from Taunggyi City Church.
+          {l.announcementsIntro}
         </p>
       </section>
 
       <section className="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-20">
         <div className="mb-10">
           <h2 className="text-2xl font-semibold text-primary-dark">
-            Latest Announcements
+            {l.latestAnnouncements}
           </h2>
 
           <p className="mt-2 text-sm text-text-secondary">
-            Browse our published church announcements and updates.
+            {l.announcementsDescription}
           </p>
         </div>
 
         {announcementsQuery.isLoading ? (
           <div className="flex min-h-64 items-center justify-center">
-            <Spinner size="lg" label="Loading announcements" />
+            <Spinner size="lg" label={l.loadingAnnouncements} />
           </div>
         ) : announcementsQuery.isError ? (
           <div className="rounded-xl border border-red-200 bg-red-50 p-8 text-center">
             <p role="alert" className="text-sm text-danger">
-              {getApiErrorMessage(
+              {publicErrorMessage(
                 announcementsQuery.error,
-                "Unable to load published announcements.",
+                l,
+                l.announcementsError,
               )}
             </p>
 
@@ -125,7 +121,7 @@ export function PublicAnnouncementsPage() {
               onClick={() => announcementsQuery.refetch()}
             >
               <RefreshCw size={16} className="mr-2" />
-              Try again
+              {l.retry}
             </Button>
           </div>
         ) : announcements.length === 0 ? (
@@ -133,11 +129,11 @@ export function PublicAnnouncementsPage() {
             <CalendarDays size={42} className="mx-auto text-primary/40" />
 
             <h3 className="mt-5 text-lg font-semibold text-primary-dark">
-              No announcements published yet
+              {l.noAnnouncements}
             </h3>
 
             <p className="mt-2 text-sm text-text-secondary">
-              Please check back later for church news and updates.
+              {l.announcementsLater}
             </p>
           </div>
         ) : (
@@ -153,8 +149,13 @@ export function PublicAnnouncementsPage() {
 
             <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-border pt-6 sm:flex-row">
               <p className="text-sm text-text-secondary">
-                {totalCount} published announcement
-                {totalCount === 1 ? "" : "s"}
+                {(totalCount === 1
+                  ? l.announcementCountOne
+                  : l.announcementCount
+                ).replace(
+                  "{count}",
+                  new Intl.NumberFormat(locale).format(totalCount),
+                )}
               </p>
 
               <div className="flex gap-3">
@@ -163,7 +164,7 @@ export function PublicAnnouncementsPage() {
                   disabled={!hasPrevious || announcementsQuery.isFetching}
                   onClick={() => setPage((current) => current - 1)}
                 >
-                  Previous
+                  {l.previous}
                 </Button>
 
                 <Button
@@ -171,7 +172,7 @@ export function PublicAnnouncementsPage() {
                   disabled={!hasNext || announcementsQuery.isFetching}
                   onClick={() => setPage((current) => current + 1)}
                 >
-                  Next
+                  {l.next}
                 </Button>
               </div>
             </div>

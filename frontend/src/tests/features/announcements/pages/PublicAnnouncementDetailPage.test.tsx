@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
+import { renderEnglish } from "@/tests/support/renderEnglish";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -46,7 +47,7 @@ vi.mock("@/features/announcements/hooks/useAnnouncements", () => ({
 }));
 
 function renderPage(path = "/public/announcements/announcement-1") {
-  return render(
+  return renderEnglish(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route
@@ -63,7 +64,7 @@ function renderPage(path = "/public/announcements/announcement-1") {
 }
 
 function renderPageWithoutAnnouncementId() {
-  return render(
+  return renderEnglish(
     <MemoryRouter initialEntries={["/public/announcements"]}>
       <Routes>
         <Route
