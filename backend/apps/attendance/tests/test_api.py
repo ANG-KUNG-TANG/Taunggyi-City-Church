@@ -1121,3 +1121,156 @@ class AttendanceSessionAPITests(TestCase):
         )
 
         self.assertEqual(response.status_code, 404)
+
+    def _visitor_correction_fixture(self, *, closed=True, with_count=True):
+        session = self.create_session(self.leader)
+        AttendanceService.open_session(actor=self.leader, session_id=session.id)
+        record = None
+        if with_count:
+            record = AttendanceService.record_visitor_count(
+                actor=self.leader, session_id=session.id, count=7
+            )
+        if closed:
+            AttendanceService.close_session(actor=self.leader, session_id=session.id)
+        url = reverse(
+            "attendance-session-visitor-counts", kwargs={"session_id": session.id}
+        )
+        return session, record, url
+
+    def _visitor_correct_events(self, record):
+        return AuditLog.objects.filter(
+            entity_type=AttendanceService.VISITOR_COUNT_ENTITY,
+            entity_id=record.id,
+            action=AuditLog.Action.CORRECT,
+        )
+
+    def test_pastor_corrects_visitor_count_to_zero_and_audits(self):
+        from uuid import uuid4
+
+        session, record, url = self._visitor_correction_fixture()
+        self.authenticate(self.pastor)
+        reason = "  စာရင်းမှားယွင်းခဲ့သည်  "
+        correlation = uuid4()
+        response = self.client.patch(
+            url,
+            {"count": 0, "reason": reason},
+            format="json",
+            HTTP_X_REQUEST_ID=str(correlation),
+        )
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(str(response.data["id"]), str(record.id))
+        self.assertEqual(response.data["count"], 0)
+        record.refresh_from_db()
+        self.assertEqual(record.count, 0)
+        self.assertEqual(record.recorded_by, self.leader)
+        self.assertEqual(record.updated_by, self.pastor)
+        self.assertEqual(VisitorCount.objects.filter(session=session).count(), 1)
+        event = self._visitor_correct_events(record).get()
+        self.assertEqual(event.actor, self.pastor)
+        self.assertEqual(event.before_data["count"], 7)
+        self.assertEqual(event.after_data["count"], 0)
+        self.assertEqual(event.after_data["correction_reason"], reason.strip())
+        self.assertEqual(event.correlation_id, correlation)
+        self.assertEqual(self.client.get(url).data["count"], 0)
+        session.refresh_from_db()
+        self.assertEqual(session.status, AttendanceSession.Status.CLOSED)
+
+    def test_visitor_correction_requires_pastor_role(self):
+        _, record, url = self._visitor_correction_fixture()
+        administrator = self.create_user("visitor-admin@example.com")
+        self.assign_role(administrator, Role.objects.get(code="ADMINISTRATOR"))
+        for actor in (
+            self.leader,
+            self.other_leader,
+            administrator,
+            self.ordinary_user,
+        ):
+            with self.subTest(actor=actor.email):
+                self.authenticate(actor)
+                response = self.client.patch(
+                    url, {"count": 9, "reason": "Attempt"}, format="json"
+                )
+                self.assertEqual(response.status_code, 403, response.data)
+        record.refresh_from_db()
+        self.assertEqual(record.count, 7)
+        self.assertFalse(self._visitor_correct_events(record).exists())
+
+    def test_visitor_correction_requires_authentication(self):
+        _, record, url = self._visitor_correction_fixture()
+        response = self.client.patch(
+            url, {"count": 9, "reason": "Attempt"}, format="json"
+        )
+        self.assertEqual(response.status_code, 401)
+        record.refresh_from_db()
+        self.assertEqual(record.count, 7)
+        self.assertFalse(self._visitor_correct_events(record).exists())
+
+    def test_visitor_correction_validates_count_and_reason(self):
+        _, record, url = self._visitor_correction_fixture()
+        self.authenticate(self.pastor)
+        invalid = (
+            {"count": -1, "reason": "Correction"},
+            {"count": 1.5, "reason": "Correction"},
+            {"count": 2147483648, "reason": "Correction"},
+            {"count": 9},
+            {"count": 9, "reason": "   "},
+            {"count": 9, "reason": "x" * 501},
+            {"reason": "Correction"},
+        )
+        for payload in invalid:
+            with self.subTest(payload=payload):
+                response = self.client.patch(url, payload, format="json")
+                self.assertEqual(response.status_code, 400, response.data)
+        record.refresh_from_db()
+        self.assertEqual(record.count, 7)
+        self.assertFalse(self._visitor_correct_events(record).exists())
+
+    def test_visitor_correction_rejects_open_and_archived_sessions(self):
+        session, record, url = self._visitor_correction_fixture(closed=False)
+        self.authenticate(self.pastor)
+        payload = {"count": 9, "reason": "Correction"}
+        response = self.client.patch(url, payload, format="json")
+        self.assertEqual(response.status_code, 400, response.data)
+        AttendanceService.close_session(actor=self.pastor, session_id=session.id)
+        AttendanceService.archive_session(actor=self.pastor, session_id=session.id)
+        response = self.client.patch(url, payload, format="json")
+        self.assertEqual(response.status_code, 400, response.data)
+        record.refresh_from_db()
+        self.assertEqual(record.count, 7)
+        self.assertFalse(self._visitor_correct_events(record).exists())
+
+    def test_visitor_correction_does_not_create_missing_record(self):
+        session, _, url = self._visitor_correction_fixture(with_count=False)
+        self.authenticate(self.pastor)
+        response = self.client.patch(
+            url, {"count": 9, "reason": "Correction"}, format="json"
+        )
+        self.assertEqual(response.status_code, 400, response.data)
+        self.assertFalse(VisitorCount.objects.filter(session=session).exists())
+
+    def test_visitor_correction_missing_session_returns_404(self):
+        from uuid import uuid4
+
+        self.authenticate(self.pastor)
+        response = self.client.patch(
+            reverse(
+                "attendance-session-visitor-counts", kwargs={"session_id": uuid4()}
+            ),
+            {"count": 9, "reason": "Correction"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 404)
+
+    def test_visitor_correction_rejects_invalid_correlation(self):
+        _, record, url = self._visitor_correction_fixture()
+        self.authenticate(self.pastor)
+        response = self.client.patch(
+            url,
+            {"count": 9, "reason": "Correction"},
+            format="json",
+            HTTP_X_REQUEST_ID="invalid",
+        )
+        self.assertEqual(response.status_code, 400, response.data)
+        record.refresh_from_db()
+        self.assertEqual(record.count, 7)
+        self.assertFalse(self._visitor_correct_events(record).exists())

@@ -10,6 +10,7 @@ import type {
   AttendanceSessionUpdatePayload,
   MemberAttendanceBulkPayload,
   VisitorCountPayload,
+  VisitorCountCorrectionPayload,
 } from "@/features/attendance/types/attendance.types";
 
 export const attendanceKeys = {
@@ -217,10 +218,36 @@ export function useCorrectMemberAttendance() {
       payload: AttendanceCorrectionPayload;
     }) => attendanceService.correctMemberAttendance(recordId, payload),
 
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: attendanceKeys.all,
-      });
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: attendanceKeys.all }),
+        queryClient.invalidateQueries({
+          queryKey: ["operational-reports", "attendance"],
+        }),
+        queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
+      ]);
+    },
+  });
+}
+
+export function useCorrectVisitorCount() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      sessionId,
+      payload,
+    }: {
+      sessionId: string;
+      payload: VisitorCountCorrectionPayload;
+    }) => attendanceService.correctVisitorCount(sessionId, payload),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: attendanceKeys.all }),
+        queryClient.invalidateQueries({
+          queryKey: ["operational-reports", "attendance"],
+        }),
+        queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
+      ]);
     },
   });
 }

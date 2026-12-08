@@ -4,6 +4,10 @@ import {
   formatAttendanceDate,
 } from "@/features/attendance/i18n/attendanceLabels";
 import { useState } from "react";
+import { useAuth } from "@/auth/hooks/useAuth";
+import { ROLE_CODES } from "@/auth/auth.types";
+import { AttendanceCorrectionForm } from "@/features/attendance/components/AttendanceCorrectionForm";
+import { VisitorCountCorrectionForm } from "@/features/attendance/components/VisitorCountCorrectionForm";
 import type { FormEvent } from "react";
 
 import { Badge } from "@/components/ui/Badge";
@@ -47,6 +51,7 @@ export function AttendanceSessionPanel({
 }: AttendanceSessionPanelProps) {
   const { l, locale, errorMessage, formatNumber, formatMessage } =
     useAttendanceLabels();
+  const { user, isAuthenticated, isLoading: authLoading } = useAuth();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
 
@@ -112,6 +117,33 @@ export function AttendanceSessionPanel({
   ).length;
 
   const canRecord = activeSession.status === "OPEN";
+  const correctionRecords = savedRecords.filter(
+    (record) => record.session === activeSession.id,
+  );
+  const canCorrect =
+    isAuthenticated &&
+    !authLoading &&
+    user?.roles.includes(ROLE_CODES.PASTOR) &&
+    sessionQuery.data?.id === session.id &&
+    sessionQuery.data?.status === "CLOSED" &&
+    !sessionQuery.isError &&
+    !recordsQuery.isError &&
+    !sessionQuery.isLoading &&
+    !recordsQuery.isLoading &&
+    correctionRecords.length > 0;
+
+  const savedVisitor = visitorCountQuery.data;
+  const canCorrectVisitor =
+    isAuthenticated &&
+    !authLoading &&
+    user?.roles.includes(ROLE_CODES.PASTOR) &&
+    sessionQuery.data?.id === session.id &&
+    sessionQuery.data?.status === "CLOSED" &&
+    !sessionQuery.isError &&
+    !sessionQuery.isLoading &&
+    !visitorCountQuery.isError &&
+    !visitorCountQuery.isLoading &&
+    savedVisitor?.session === session.id;
 
   const selectedCount = members.filter((member) => {
     const status =
@@ -269,6 +301,15 @@ export function AttendanceSessionPanel({
         </div>
       </div>
 
+      {canCorrect && (
+        <AttendanceCorrectionForm
+          key={activeSession.id}
+          records={correctionRecords}
+          members={membersQuery.isError ? [] : members}
+          disabled={sessionQuery.isFetching || recordsQuery.isFetching}
+        />
+      )}
+
       <div className="mb-5 rounded-lg border border-border p-4">
         <h4 className="font-semibold text-text-primary">{l.visitorCount}</h4>
 
@@ -344,6 +385,18 @@ export function AttendanceSessionPanel({
           </output>
         )}
       </div>
+
+      {canCorrectVisitor && savedVisitor && (
+        <VisitorCountCorrectionForm
+          key={`${session.id}:${savedVisitor.id}`}
+          record={savedVisitor}
+          disabled={
+            sessionQuery.isFetching ||
+            visitorCountQuery.isFetching ||
+            visitorMutation.isPending
+          }
+        />
+      )}
 
       <div className="mb-4">
         <h4 className="font-semibold text-text-primary">
