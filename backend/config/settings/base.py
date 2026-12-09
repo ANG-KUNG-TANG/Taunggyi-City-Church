@@ -3,6 +3,7 @@ from logging import config
 import os
 from pathlib import Path
 import environ
+from corsheaders.defaults import default_headers
 from datetime import timedelta
 import re
 import warnings
@@ -335,6 +336,8 @@ else:
 CORS_ALLOW_ALL_ORIGINS = env.bool("CORS_ALLOW_ALL", default=False)
 CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS", default=[])
 CORS_ALLOW_CREDENTIALS = True
+# Allow the explicit browser cookie transport only for configured CORS origins.
+CORS_ALLOW_HEADERS = (*default_headers, "x-auth-transport")
 CORS_EXPOSE_HEADERS = ["X-Request-ID"]
 CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS
 

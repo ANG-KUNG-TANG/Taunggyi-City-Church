@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.middleware.csrf import CsrfViewMiddleware, get_token
+from django.utils.cache import add_never_cache_headers
 
 from rest_framework import status
 from rest_framework.exceptions import AuthenticationFailed, PermissionDenied
@@ -66,7 +67,16 @@ def _clear_refresh_cookie(response):
     )
 
 
-class CSRFView(APIView):
+class AuthenticationResponseView(APIView):
+    """Prevent browser and intermediary caching of authentication responses."""
+
+    def finalize_response(self, request, response, *args, **kwargs):
+        response = super().finalize_response(request, response, *args, **kwargs)
+        add_never_cache_headers(response)
+        return response
+
+
+class CSRFView(AuthenticationResponseView):
     permission_classes = [AllowAny]
     authentication_classes = []
 
@@ -79,7 +89,7 @@ class CSRFView(APIView):
         )
 
 
-class LoginView(APIView):
+class LoginView(AuthenticationResponseView):
     permission_classes = [AllowAny]
 
     def post(self, request):
@@ -112,7 +122,7 @@ class LoginView(APIView):
         return response
 
 
-class RefreshView(APIView):
+class RefreshView(AuthenticationResponseView):
     permission_classes = [AllowAny]
 
     def post(self, request):
@@ -150,7 +160,7 @@ class RefreshView(APIView):
         return response
 
 
-class LogoutView(APIView):
+class LogoutView(AuthenticationResponseView):
     """
     Revoke the authenticated session and clear the browser refresh cookie.
     """
