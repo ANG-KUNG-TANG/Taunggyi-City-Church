@@ -1,7 +1,11 @@
 """Protected financial reporting API views."""
 
+from decimal import Decimal
+
 from rest_framework import serializers
+from rest_framework.renderers import BrowsableAPIRenderer, JSONRenderer
 from rest_framework.response import Response
+from rest_framework.utils.encoders import JSONEncoder
 from rest_framework.views import APIView
 
 from apps.finance.permissions.finance_permissions import CanManageFinance
@@ -16,6 +20,23 @@ from apps.finance.serializers.financial_report_serializers import (
     FinancialAdjustmentReportSerializer,
     FundTransactionReportSerializer,
 )
+
+
+class FinancialReportDecimalEncoder(JSONEncoder):
+    """Keep exact monetary Decimal values on the wire as strings."""
+
+    def default(self, obj):
+        if isinstance(obj, Decimal):
+            return format(obj, "f")
+        return super().default(obj)
+
+
+class FinancialReportJSONRenderer(JSONRenderer):
+    encoder_class = FinancialReportDecimalEncoder
+
+
+class FinancialReportAPIView(APIView):
+    renderer_classes = [FinancialReportJSONRenderer, BrowsableAPIRenderer]
 
 
 class FinancialSummaryQuerySerializer(serializers.Serializer):
@@ -36,7 +57,7 @@ class FinancialSummaryQuerySerializer(serializers.Serializer):
         return attrs
 
 
-class FinancialSummaryReportView(APIView):
+class FinancialSummaryReportView(FinancialReportAPIView):
     """Return authorised financial totals grouped by currency."""
 
     permission_classes = [CanManageFinance]
@@ -67,7 +88,7 @@ class DailyFundReportQuerySerializer(serializers.Serializer):
     date = serializers.DateField(required=True)
 
 
-class DailyFundReportView(APIView):
+class DailyFundReportView(FinancialReportAPIView):
     """Return daily fund totals grouped by category, type and currency."""
 
     permission_classes = [CanManageFinance]
@@ -90,7 +111,7 @@ class DailyFundReportView(APIView):
         )
 
 
-class DailyDonationReportView(APIView):
+class DailyDonationReportView(FinancialReportAPIView):
     """Return daily donation details and totals."""
 
     permission_classes = [CanManageFinance]
@@ -134,7 +155,7 @@ class MonthlyDonationReportQuerySerializer(serializers.Serializer):
     )
 
 
-class MonthlyDonationReportView(APIView):
+class MonthlyDonationReportView(FinancialReportAPIView):
     """Return monthly donation totals grouped by category and currency."""
 
     permission_classes = [CanManageFinance]
@@ -161,7 +182,7 @@ class MonthlyDonationReportView(APIView):
         )
 
 
-class MonthlyIncomeReportView(APIView):
+class MonthlyIncomeReportView(FinancialReportAPIView):
     """Return monthly confirmed donation and fund income by currency."""
 
     permission_classes = [CanManageFinance]
@@ -188,7 +209,7 @@ class MonthlyIncomeReportView(APIView):
         )
 
 
-class PendingFinancialReportView(APIView):
+class PendingFinancialReportView(FinancialReportAPIView):
     """Return pending donations, fund transactions and adjustments."""
 
     permission_classes = [CanManageFinance]

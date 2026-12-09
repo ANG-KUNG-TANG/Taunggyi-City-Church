@@ -4,6 +4,33 @@ import { useLanguage } from "@/i18n/useLanguage";
 import type { Language } from "@/i18n/config";
 
 const en = {
+  frTitle: "Financial Reports",
+  frDescription:
+    "Generate daily and monthly financial reports using the selected reporting period.",
+  frDailyDonations: "Daily donation report",
+  frDailyFunds: "Daily fund report",
+  frMonthlyDonations: "Monthly donation report",
+  frMonthlyIncome: "Monthly income report",
+  frType: "Report type",
+  frDate: "Report date",
+  frMonth: "Report month",
+  frGenerate: "Generate report",
+  frInvalid: "Select a valid reporting period.",
+  frBasis:
+    "Adjustments are attributed to the original transaction date. Results reflect current authorisation decisions, not historical as-of balances.",
+  frDraft:
+    "Changes are not applied. Generate a report to update the displayed period.",
+  frError: "Unable to load the financial report.",
+  frLoading: "Loading financial report",
+  frEmpty: "No records for this reporting period.",
+  frIncomeNote:
+    "Confirmed income only, including authorised adjustments. Fund expenses are excluded; this is not a net balance.",
+  frDailyNote:
+    "The confirmed total includes authorised adjustments. This report does not provide a separate adjustment subtotal.",
+  frAdjustments: "Authorised adjustment total",
+  frConfirmed: "Confirmed total",
+  frTotalIncome: "Total confirmed income",
+  frDonationDetails: "View donation records",
   financeManagement: "Finance Management",
   financeDescription:
     "Monitor church donations, fund transactions, and financial authorisations.",
@@ -234,6 +261,31 @@ const en = {
     "Date has wrong format. Use one of these formats instead: YYYY-MM-DD.",
 };
 const my: Record<keyof typeof en, string> = {
+  frTitle: "ဘဏ္ဍာရေး အစီရင်ခံစာများ",
+  frDescription: "ရွေးချယ်ထားသော ကာလအလိုက် နေ့စဉ်နှင့် လစဉ် ဘဏ္ဍာရေး အစီရင်ခံစာများ ထုတ်ယူပါ။",
+  frDailyDonations: "နေ့စဉ် အလှူငွေ အစီရင်ခံစာ",
+  frDailyFunds: "နေ့စဉ် ရန်ပုံငွေ အစီရင်ခံစာ",
+  frMonthlyDonations: "လစဉ် အလှူငွေ အစီရင်ခံစာ",
+  frMonthlyIncome: "လစဉ် ဝင်ငွေ အစီရင်ခံစာ",
+  frType: "အစီရင်ခံစာ အမျိုးအစား",
+  frDate: "အစီရင်ခံစာ ရက်စွဲ",
+  frMonth: "အစီရင်ခံစာ လ",
+  frGenerate: "အစီရင်ခံစာ ထုတ်ယူရန်",
+  frInvalid: "မှန်ကန်သော အစီရင်ခံစာ ကာလ ရွေးချယ်ပါ။",
+  frBasis:
+    "ပြင်ဆင်ချက်များကို မူလငွေစာရင်း ရက်စွဲအလိုက် တွက်ချက်သည်။ ရလဒ်များသည် လက်ရှိ အတည်ပြုဆုံးဖြတ်ချက်များကို ဖော်ပြပြီး ယခင်ရက်စွဲရှိ လက်ကျန်ငွေများ မဟုတ်ပါ။",
+  frDraft: "ရွေးချယ်မှုအသစ်ကို မအသုံးပြုရသေးပါ။ ဖော်ပြထားသော ကာလကို ပြောင်းရန် အစီရင်ခံစာ ထုတ်ယူပါ။",
+  frError: "ဘဏ္ဍာရေး အစီရင်ခံစာ ရယူ၍မရပါ။",
+  frLoading: "ဘဏ္ဍာရေး အစီရင်ခံစာ ရယူနေသည်",
+  frEmpty: "ဤအစီရင်ခံစာ ကာလအတွက် မှတ်တမ်း မရှိပါ။",
+  frIncomeNote:
+    "အတည်ပြုပြီး ပြင်ဆင်ချက်များ အပါအဝင် အတည်ပြုပြီး ဝင်ငွေများသာ ဖြစ်သည်။ ရန်ပုံငွေ ထွက်ငွေများ မပါဝင်သဖြင့် အသားတင် လက်ကျန်ငွေ မဟုတ်ပါ။",
+  frDailyNote:
+    "အတည်ပြု စုစုပေါင်းငွေတွင် အတည်ပြုပြီး ပြင်ဆင်ချက်များ ပါဝင်သည်။ ဤအစီရင်ခံစာတွင် ပြင်ဆင်ချက် စုစုပေါင်းကို သီးခြား မဖော်ပြပါ။",
+  frAdjustments: "အတည်ပြုပြီး ပြင်ဆင်ချက် စုစုပေါင်း",
+  frConfirmed: "အတည်ပြု စုစုပေါင်း",
+  frTotalIncome: "အတည်ပြုပြီး ဝင်ငွေ စုစုပေါင်း",
+  frDonationDetails: "အလှူငွေ မှတ်တမ်းများ ကြည့်ရန်",
   financeManagement: "ဘဏ္ဍာရေး စီမံခန့်ခွဲခြင်း",
   financeDescription:
     "အသင်းတော်၏ အလှူငွေများ၊ ရန်ပုံငွေ အဝင်အထွက်များနှင့် ဘဏ္ဍာရေး အတည်ပြုမှုများကို စောင့်ကြည့်ပါ။",
