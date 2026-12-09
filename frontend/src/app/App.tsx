@@ -8,7 +8,15 @@ function App() {
   const { user, isAuthenticated, isLoading } = useAuth();
 
   return (
-    <QueryProvider>
+    <QueryProvider
+      sessionScope={JSON.stringify([
+        user?.id ?? null,
+        getAuthSessionVersion(),
+        [...(user?.roles ?? [])].sort(),
+        isAuthenticated,
+        isLoading,
+      ])}
+    >
       <LanguageProvider
         accountId={isAuthenticated ? (user?.id ?? null) : null}
         authLoading={isLoading}

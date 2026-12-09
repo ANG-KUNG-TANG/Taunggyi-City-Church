@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apiClient } from "@/api/client";
+import { getAuthSessionVersion } from "@/auth/tokenStore";
 import {
   financeKeys,
   useAuthoriseDonation,
@@ -28,6 +29,19 @@ import {
   useUpdateFinancialAdjustment,
   useUpdateFundTransaction,
 } from "@/features/finance/hooks/useFinance";
+
+function expectBoundGet(spy: unknown, url: string, config?: object) {
+  expect(spy).toHaveBeenCalledWith(url, {
+    ...config,
+    expectedAuthSessionVersion: getAuthSessionVersion(),
+  });
+}
+
+function expectBoundWrite(spy: unknown, url: string, payload: object) {
+  expect(spy).toHaveBeenCalledExactlyOnceWith(url, payload, {
+    expectedAuthSessionVersion: getAuthSessionVersion(),
+  });
+}
 
 const id = "11111111-1111-4111-8111-111111111111";
 const category_id = "22222222-2222-4222-8222-222222222222";
@@ -192,19 +206,19 @@ describe("Finance hook and HTTP integration", () => {
       ),
     );
     expect(get).toHaveBeenCalledTimes(7);
-    expect(get).toHaveBeenCalledWith("/finance/donations/", {
+    expectBoundGet(get, "/finance/donations/", {
       params: donationFilters,
     });
-    expect(get).toHaveBeenCalledWith(`/finance/donations/${id}/`);
-    expect(get).toHaveBeenCalledWith("/finance/fund-transactions/", {
+    expectBoundGet(get, `/finance/donations/${id}/`);
+    expectBoundGet(get, "/finance/fund-transactions/", {
       params: fundFilters,
     });
-    expect(get).toHaveBeenCalledWith(`/finance/fund-transactions/${id}/`);
-    expect(get).toHaveBeenCalledWith("/finance/adjustments/", {
+    expectBoundGet(get, `/finance/fund-transactions/${id}/`);
+    expectBoundGet(get, "/finance/adjustments/", {
       params: adjustmentFilters,
     });
-    expect(get).toHaveBeenCalledWith(`/finance/adjustments/${id}/`);
-    expect(get).toHaveBeenCalledWith("/finance/categories/", {
+    expectBoundGet(get, `/finance/adjustments/${id}/`);
+    expectBoundGet(get, "/finance/categories/", {
       params: { scope: "FUND" },
     });
     expect(client.getQueryData(financeKeys.donationDetail(id))).toEqual(data);
@@ -238,25 +252,24 @@ describe("Finance hook and HTTP integration", () => {
       ),
     );
     expect(get).toHaveBeenCalledTimes(6);
-    expect(get).toHaveBeenCalledWith("/finance/reports/summary/", {
+    expectBoundGet(get, "/finance/reports/summary/", {
       params: range,
     });
-    expect(get).toHaveBeenCalledWith("/finance/reports/daily-funds/", {
+    expectBoundGet(get, "/finance/reports/daily-funds/", {
       params: { date },
     });
-    expect(get).toHaveBeenCalledWith("/finance/reports/daily-donations/", {
+    expectBoundGet(get, "/finance/reports/daily-donations/", {
       params: { date },
     });
-    expect(get).toHaveBeenCalledWith("/finance/reports/monthly-donations/", {
+    expectBoundGet(get, "/finance/reports/monthly-donations/", {
       params: { year: 2026, month: 12 },
     });
-    expect(get).toHaveBeenCalledWith("/finance/reports/monthly-income/", {
+    expectBoundGet(get, "/finance/reports/monthly-income/", {
       params: { year: 2026, month: 12 },
     });
-    expect(get).toHaveBeenCalledWith(
-      "/finance/reports/pending-authorisations/",
-      { params: range },
-    );
+    expectBoundGet(get, "/finance/reports/pending-authorisations/", {
+      params: range,
+    });
     expect(
       client.getQueryCache().findAll({ queryKey: ["finance", "reports"] }),
     ).toHaveLength(6);
@@ -329,7 +342,7 @@ describe("Finance hook and HTTP integration", () => {
       await act(async () => {
         expect(await run(result.current)).toEqual(data);
       });
-      expect(send).toHaveBeenCalledExactlyOnceWith(url, payload);
+      expectBoundWrite(send, url, payload);
       for (const key of keys)
         expect(client.getQueryState(key)?.isInvalidated).toBe(true);
       expect(client.getQueryState(unrelated)?.isInvalidated).toBe(false);
@@ -361,10 +374,7 @@ describe("Finance hook and HTTP integration", () => {
     });
     await waitFor(() => expect(result.current.summary.data).toEqual(updated));
     expect(get).toHaveBeenCalledTimes(2);
-    expect(post).toHaveBeenCalledExactlyOnceWith(
-      `/finance/adjustments/${id}/authorise/`,
-      decision,
-    );
+    expectBoundWrite(post, `/finance/adjustments/${id}/authorise/`, decision);
   });
 
   it("keeps cached records unchanged on a failed mutation", async () => {

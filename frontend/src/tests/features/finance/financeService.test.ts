@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { apiClient } from "@/api/client";
+import { getAuthSessionVersion } from "@/auth/tokenStore";
 import { financeService } from "@/features/finance/services/financeService";
 
 const id = "11111111-1111-4111-8111-111111111111";
@@ -198,7 +199,10 @@ describe("Finance HTTP contracts", () => {
       const data = { amount: "9999999999999999.30", currency_code: "MMK" };
       const get = vi.spyOn(apiClient, "get").mockResolvedValue({ data });
       expect(await run()).toBe(data);
-      expect(get).toHaveBeenCalledExactlyOnceWith(...args);
+      expect(get).toHaveBeenCalledExactlyOnceWith(args[0], {
+        ...(args[1] as object | undefined),
+        expectedAuthSessionVersion: getAuthSessionVersion(),
+      });
     },
   );
 
@@ -208,7 +212,9 @@ describe("Finance HTTP contracts", () => {
       const data = { id, amount_delta: "-0.01" };
       const send = vi.spyOn(apiClient, method).mockResolvedValue({ data });
       expect(await run()).toBe(data);
-      expect(send).toHaveBeenCalledExactlyOnceWith(...args);
+      expect(send).toHaveBeenCalledExactlyOnceWith(...args, {
+        expectedAuthSessionVersion: getAuthSessionVersion(),
+      });
     },
   );
 
@@ -221,7 +227,10 @@ describe("Finance HTTP contracts", () => {
     await financeService.getFinancialSummary();
     await financeService.getPendingAuthorisationsReport();
     expect(get.mock.calls.map((call) => call[1])).toEqual(
-      Array.from({ length: 6 }, () => ({ params: {} })),
+      Array.from({ length: 6 }, () => ({
+        params: {},
+        expectedAuthSessionVersion: getAuthSessionVersion(),
+      })),
     );
   });
 

@@ -6,6 +6,9 @@ import {
 } from "@tanstack/react-query";
 
 import { financeService } from "@/features/finance/services/financeService";
+import { getAuthSessionVersion } from "@/auth/tokenStore";
+import { useState } from "react";
+import { assertFinanceSession } from "@/features/finance/services/financeHttp";
 
 import type {
   AuthorizationRequestPayload,
@@ -30,6 +33,48 @@ type FinancialAdjustmentFilters = NonNullable<
 /* -------------------------------------------------------------------------- */
 /* Query keys                                                                 */
 /* -------------------------------------------------------------------------- */
+
+// Bind the hook to its render-time session, not the account that happens
+// to be active when React Query later executes a request or retry.
+function useBoundQuery<T>(options: {
+  queryKey: readonly unknown[];
+  queryFn: () => Promise<T>;
+  enabled?: boolean;
+}) {
+  const [session] = useState(getAuthSessionVersion);
+  return useQuery({
+    ...options,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      assertFinanceSession(session);
+      const data = await options.queryFn();
+      assertFinanceSession(session);
+      if (signal.aborted)
+        throw new Error("The financial request was cancelled.");
+      return data;
+    },
+  });
+}
+
+function useBoundMutation<TData, TVariables>(options: {
+  mutationFn: (variables: TVariables) => Promise<TData>;
+  onSuccess: (data: TData) => unknown;
+}) {
+  const [session] = useState(getAuthSessionVersion);
+  return useMutation({
+    retry: false,
+    mutationFn: async (variables: TVariables) => {
+      assertFinanceSession(session);
+      const data = await options.mutationFn(variables);
+      assertFinanceSession(session);
+      return data;
+    },
+    onSuccess: async (data) => {
+      assertFinanceSession(session);
+      await options.onSuccess(data);
+    },
+  });
+}
 
 export const financeKeys = {
   all: ["finance"] as const,
@@ -89,7 +134,7 @@ function invalidateFinanceQueries(queryClient: QueryClient) {
 /* -------------------------------------------------------------------------- */
 
 export function useFinancialCategories(scope?: FinancialCategoryScope) {
-  return useQuery({
+  return useBoundQuery({
     queryKey: financeKeys.categories(scope),
     queryFn: () => financeService.getFinancialCategories(scope),
   });
@@ -100,14 +145,14 @@ export function useFinancialCategories(scope?: FinancialCategoryScope) {
 /* -------------------------------------------------------------------------- */
 
 export function useDonations(params: DonationListFilters = {}) {
-  return useQuery({
+  return useBoundQuery({
     queryKey: financeKeys.donationList(params),
     queryFn: () => financeService.getDonations(params),
   });
 }
 
 export function useDonation(id: UUID) {
-  return useQuery({
+  return useBoundQuery({
     queryKey: financeKeys.donationDetail(id),
     queryFn: () => financeService.getDonation(id),
     enabled: Boolean(id),
@@ -121,7 +166,7 @@ export function useDonation(id: UUID) {
 export function useCreateDonation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useBoundMutation({
     mutationFn: (payload: DonationCreatePayload) =>
       financeService.createDonation(payload),
     onSuccess: () => invalidateFinanceQueries(queryClient),
@@ -131,7 +176,7 @@ export function useCreateDonation() {
 export function useUpdateDonation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useBoundMutation({
     mutationFn: ({
       id,
       payload,
@@ -152,7 +197,7 @@ export function useUpdateDonation() {
 export function useAuthoriseDonation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useBoundMutation({
     mutationFn: ({
       id,
       payload,
@@ -169,14 +214,14 @@ export function useAuthoriseDonation() {
 /* -------------------------------------------------------------------------- */
 
 export function useFundTransactions(params: FundTransactionListFilters = {}) {
-  return useQuery({
+  return useBoundQuery({
     queryKey: financeKeys.fundTransactionList(params),
     queryFn: () => financeService.getFundTransactions(params),
   });
 }
 
 export function useFundTransaction(id: UUID) {
-  return useQuery({
+  return useBoundQuery({
     queryKey: financeKeys.fundTransactionDetail(id),
     queryFn: () => financeService.getFundTransaction(id),
     enabled: Boolean(id),
@@ -190,7 +235,7 @@ export function useFundTransaction(id: UUID) {
 export function useCreateFundTransaction() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useBoundMutation({
     mutationFn: (payload: FundTransactionCreatePayload) =>
       financeService.createFundTransaction(payload),
     onSuccess: () => invalidateFinanceQueries(queryClient),
@@ -200,7 +245,7 @@ export function useCreateFundTransaction() {
 export function useUpdateFundTransaction() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useBoundMutation({
     mutationFn: ({
       id,
       payload,
@@ -221,7 +266,7 @@ export function useUpdateFundTransaction() {
 export function useAuthoriseFundTransaction() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useBoundMutation({
     mutationFn: ({
       id,
       payload,
@@ -240,14 +285,14 @@ export function useAuthoriseFundTransaction() {
 export function useFinancialAdjustments(
   params: FinancialAdjustmentFilters = {},
 ) {
-  return useQuery({
+  return useBoundQuery({
     queryKey: financeKeys.adjustmentList(params),
     queryFn: () => financeService.getAdjustments(params),
   });
 }
 
 export function useFinancialAdjustment(id: UUID) {
-  return useQuery({
+  return useBoundQuery({
     queryKey: financeKeys.adjustmentDetail(id),
     queryFn: () => financeService.getAdjustment(id),
     enabled: Boolean(id),
@@ -261,7 +306,7 @@ export function useFinancialAdjustment(id: UUID) {
 export function useCreateFinancialAdjustment() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useBoundMutation({
     mutationFn: (payload: FinancialAdjustmentCreatePayload) =>
       financeService.createAdjustment(payload),
     onSuccess: () => invalidateFinanceQueries(queryClient),
@@ -271,7 +316,7 @@ export function useCreateFinancialAdjustment() {
 export function useUpdateFinancialAdjustment() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useBoundMutation({
     mutationFn: ({
       id,
       payload,
@@ -292,7 +337,7 @@ export function useUpdateFinancialAdjustment() {
 export function useAuthoriseFinancialAdjustment() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useBoundMutation({
     mutationFn: ({
       id,
       payload,
@@ -309,14 +354,14 @@ export function useAuthoriseFinancialAdjustment() {
 /* -------------------------------------------------------------------------- */
 
 export function useFinancialSummary(params: FinancialDateRangeFilter = {}) {
-  return useQuery({
+  return useBoundQuery({
     queryKey: financeKeys.summary(params),
     queryFn: () => financeService.getFinancialSummary(params),
   });
 }
 
 export function useDailyFundReport(date: string) {
-  return useQuery({
+  return useBoundQuery({
     queryKey: financeKeys.dailyFund(date),
     queryFn: () => financeService.getDailyFundReport(date),
     enabled: Boolean(date),
@@ -324,7 +369,7 @@ export function useDailyFundReport(date: string) {
 }
 
 export function useDailyDonationReport(date: string) {
-  return useQuery({
+  return useBoundQuery({
     queryKey: financeKeys.dailyDonation(date),
     queryFn: () => financeService.getDailyDonationReport(date),
     enabled: Boolean(date),
@@ -332,7 +377,7 @@ export function useDailyDonationReport(date: string) {
 }
 
 export function useMonthlyDonationReport(year: number, month: number) {
-  return useQuery({
+  return useBoundQuery({
     queryKey: financeKeys.monthlyDonations(year, month),
     queryFn: () => financeService.getMonthlyDonationReport(year, month),
     enabled: year > 0 && month >= 1 && month <= 12,
@@ -340,7 +385,7 @@ export function useMonthlyDonationReport(year: number, month: number) {
 }
 
 export function useMonthlyIncomeReport(year: number, month: number) {
-  return useQuery({
+  return useBoundQuery({
     queryKey: financeKeys.monthlyIncome(year, month),
     queryFn: () => financeService.getMonthlyIncomeReport(year, month),
     enabled: year > 0 && month >= 1 && month <= 12,
@@ -350,7 +395,7 @@ export function useMonthlyIncomeReport(year: number, month: number) {
 export function usePendingAuthorisationsReport(
   params: FinancialDateRangeFilter = {},
 ) {
-  return useQuery({
+  return useBoundQuery({
     queryKey: financeKeys.pendingAuthorisations(params),
     queryFn: () => financeService.getPendingAuthorisationsReport(params),
   });
