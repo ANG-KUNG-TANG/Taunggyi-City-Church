@@ -99,7 +99,7 @@ describe("Protected personal routes", () => {
     const { user } = mount(pastor);
     await user.click(
       within(
-        screen.getByRole("region", { name: "Account Information" }),
+        await screen.findByRole("region", { name: "Account Information" }),
       ).getByRole("link", { name: "Account Settings" }),
     );
     expect(

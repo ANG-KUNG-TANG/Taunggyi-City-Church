@@ -143,7 +143,7 @@ describe("Roles and Permission Matrix navigation", () => {
       const main = screen.getByRole("main");
 
       expect(
-        within(main).getByRole("heading", {
+        await within(main).findByRole("heading", {
           name: t.common.administration,
         }),
       ).toBeInTheDocument();

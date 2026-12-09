@@ -130,6 +130,8 @@ const en = {
   notFoundDescription: "The page you requested does not exist.",
   loading: "Loading",
   loadingRoute: "Loading...",
+  pageLoadError: "Unable to load this page. Please reload the page.",
+  reloadPage: "Reload page",
   closeNavigation: "Close navigation menu",
 };
 const my: Record<keyof typeof en, string> = {
@@ -249,6 +251,8 @@ const my: Record<keyof typeof en, string> = {
   notFoundDescription: "သင်တောင်းဆိုသော စာမျက်နှာ မရှိပါ။",
   loading: "ဖွင့်နေသည်",
   loadingRoute: "ဖွင့်နေသည်...",
+  pageLoadError: "ဤစာမျက်နှာကို ဖွင့်၍မရပါ။ စာမျက်နှာကို ပြန်ဖွင့်ပါ။",
+  reloadPage: "စာမျက်နှာ ပြန်ဖွင့်ရန်",
   closeNavigation: "လမ်းညွှန် မီနူး ပိတ်ရန်",
 };
 
