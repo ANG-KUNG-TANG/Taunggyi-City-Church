@@ -38,6 +38,7 @@ import { DonationManagementPage } from "@/features/finance/pages/DonationManagem
 import { FundTransactionManagementPage } from "@/features/finance/pages/FundTransactionManagementPage";
 import { FinancialAuthorizationPage } from "@/features/finance/pages/FinancialAuthorizationPage";
 import { FinancialTransactionHistoryPage } from "@/features/finance/pages/FinancialTransactionHistoryPage";
+import { FinancialAdjustmentManagementPage } from "@/features/finance/pages/FinancialAdjustmentManagementPage";
 
 import { ReportsDashboardPage } from "@/features/reports/pages/ReportsDashboardPage";
 import { DashboardPage } from "@/features/dashboard/pages/DashboardPage";
@@ -178,6 +179,11 @@ export function AppRouter() {
               <Route
                 path="/finance/history"
                 element={<FinancialTransactionHistoryPage />}
+              />
+
+              <Route
+                path="/finance/adjustments"
+                element={<FinancialAdjustmentManagementPage />}
               />
             </Route>
 

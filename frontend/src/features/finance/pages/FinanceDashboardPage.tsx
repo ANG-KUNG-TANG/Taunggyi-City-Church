@@ -145,6 +145,12 @@ export default function FinanceDashboardPage() {
           >
             {l.historyManagement}
           </Button>
+          <Button
+            variant="outline"
+            onClick={() => navigate("/finance/adjustments")}
+          >
+            {l.adjustmentManagement}
+          </Button>
           <Link
             to="/finance/audit-history"
             className="rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-primary hover:bg-sage focus-visible:outline-2 focus-visible:outline-primary"

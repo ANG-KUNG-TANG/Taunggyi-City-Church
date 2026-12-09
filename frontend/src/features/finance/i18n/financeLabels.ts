@@ -8,6 +8,30 @@ const en = {
   financeDescription:
     "Monitor church donations, fund transactions, and financial authorisations.",
   manageDonations: "Manage Donations",
+  adjustmentManagement: "Financial Corrections and Reversals",
+  adjustmentDescription:
+    "Create or review adjustments linked to an authorised donation or fund transaction.",
+  adjustmentOriginalRule:
+    "Original records remain unchanged. Adjustments use the original currency and require a separate authorisation decision.",
+  adjustmentSelectSource: "Authorised original record",
+  adjustmentChooseSource: "Select an original record",
+  adjustmentNoSource: "No authorised original records found.",
+  adjustmentCreate: "Create adjustment",
+  adjustmentEdit: "Edit pending adjustment",
+  adjustmentPendingRule:
+    "New adjustments are pending. Only pending adjustments can be edited.",
+  adjustmentAmountHint:
+    "Enter a nonzero signed amount with at most 12 whole digits and 2 decimal places.",
+  adjustmentAmountInvalid: "Enter a valid nonzero decimal amount.",
+  adjustmentReversalHint:
+    "A reversal must oppose the remaining amount and cannot exceed it. The server checks authorised adjustments and pending reversals. Review linked records before submitting.",
+  adjustmentConfirm:
+    "I have reviewed the original record, currency, linked adjustments and signed amount.",
+  adjustmentSave: "Save pending adjustment",
+  adjustmentSaved:
+    "Pending adjustment saved. Review it in Financial Authorisation.",
+  adjustmentSaveError:
+    "Unable to save the adjustment. Refresh and review linked records before trying again.",
   historyManagement: "Financial Transaction History",
   historyDescription:
     "Review source transactions, linked adjustments, authorisation decisions and audit events.",
@@ -214,6 +238,29 @@ const my: Record<keyof typeof en, string> = {
   financeDescription:
     "အသင်းတော်၏ အလှူငွေများ၊ ရန်ပုံငွေ အဝင်အထွက်များနှင့် ဘဏ္ဍာရေး အတည်ပြုမှုများကို စောင့်ကြည့်ပါ။",
   manageDonations: "အလှူငွေများ စီမံရန်",
+  adjustmentManagement: "ဘဏ္ဍာရေး ပြင်ဆင်ချက်နှင့် ပြန်လည်ပယ်ဖျက်ချက်များ",
+  adjustmentDescription:
+    "အတည်ပြုပြီး အလှူငွေ သို့မဟုတ် ရန်ပုံငွေ မှတ်တမ်းနှင့် ချိတ်ဆက်ထားသော ပြင်ဆင်ချက်များကို ဖန်တီး၍ စစ်ဆေးပါ။",
+  adjustmentOriginalRule:
+    "မူလမှတ်တမ်းများကို မပြောင်းလဲပါ။ ပြင်ဆင်ချက်များသည် မူလငွေကြေးကို အသုံးပြုပြီး သီးခြားအတည်ပြုဆုံးဖြတ်ချက် လိုအပ်သည်။",
+  adjustmentSelectSource: "အတည်ပြုပြီး မူလမှတ်တမ်း",
+  adjustmentChooseSource: "မူလမှတ်တမ်း ရွေးချယ်ပါ",
+  adjustmentNoSource: "အတည်ပြုပြီး မူလမှတ်တမ်း မတွေ့ရှိပါ။",
+  adjustmentCreate: "ပြင်ဆင်ချက် ဖန်တီးရန်",
+  adjustmentEdit: "ဆိုင်းငံ့ထားသော ပြင်ဆင်ချက် ပြင်ဆင်ရန်",
+  adjustmentPendingRule:
+    "ပြင်ဆင်ချက်အသစ်များသည် ဆိုင်းငံ့အခြေအနေ ဖြစ်သည်။ ဆိုင်းငံ့ထားသော ပြင်ဆင်ချက်များကိုသာ ပြင်ဆင်နိုင်သည်။",
+  adjustmentAmountHint:
+    "သုညမဟုတ်သော အပေါင်း သို့မဟုတ် အနုတ် ငွေပမာဏကို ကိန်းပြည့် ၁၂ လုံးနှင့် ဒဿမ ၂ နေရာအထိ ထည့်ပါ။",
+  adjustmentAmountInvalid: "သုညမဟုတ်သော မှန်ကန်သည့် ဒဿမငွေပမာဏ ထည့်ပါ။",
+  adjustmentReversalHint:
+    "ပြန်လည်ပယ်ဖျက်ငွေပမာဏသည် ကျန်ရှိငွေပမာဏနှင့် ဆန့်ကျင်ဘက်ဖြစ်ရမည်၊ ထိုပမာဏထက် မကျော်ရပါ။ ဆာဗာက အတည်ပြုပြီး ပြင်ဆင်ချက်များနှင့် ဆိုင်းငံ့ထားသော ပြန်လည်ပယ်ဖျက်ချက်များကို စစ်ဆေးသည်။ မတင်သွင်းမီ ချိတ်ဆက်မှတ်တမ်းများကို စစ်ဆေးပါ။",
+  adjustmentConfirm:
+    "မူလမှတ်တမ်း၊ ငွေကြေး၊ ချိတ်ဆက်ပြင်ဆင်ချက်များနှင့် အပေါင်းအနုတ် ငွေပမာဏကို စစ်ဆေးပြီးပါပြီ။",
+  adjustmentSave: "ဆိုင်းငံ့ ပြင်ဆင်ချက် သိမ်းဆည်းရန်",
+  adjustmentSaved: "ဆိုင်းငံ့ ပြင်ဆင်ချက် သိမ်းဆည်းပြီးပါပြီ။ ဘဏ္ဍာရေး အတည်ပြုခြင်းတွင် စစ်ဆေးပါ။",
+  adjustmentSaveError:
+    "ပြင်ဆင်ချက် သိမ်းဆည်း၍မရပါ။ ထပ်မံမကြိုးစားမီ ချိတ်ဆက်မှတ်တမ်းများ ပြန်လည်ရယူ၍ စစ်ဆေးပါ။",
   historyManagement: "ဘဏ္ဍာရေး ငွေစာရင်း မှတ်တမ်း",
   historyDescription:
     "မူလငွေစာရင်းများ၊ ချိတ်ဆက်ထားသော ပြင်ဆင်ချက်များ၊ အတည်ပြုဆုံးဖြတ်ချက်များနှင့် စစ်ဆေးမှု မှတ်တမ်းများကို ကြည့်ရှုပါ။",
