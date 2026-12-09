@@ -175,7 +175,7 @@ describe("Protected audit navigation", () => {
       const t = translations[language];
       const { user } = mount("/administration");
       const main = screen.getByRole("main");
-      const modules = within(main).getByRole("region", {
+      const modules = await within(main).findByRole("region", {
         name: t.administration.systemModules,
       });
       expect(
@@ -220,7 +220,7 @@ describe("Protected audit navigation", () => {
       localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
       const l = auditLabels[language];
       const { user } = mount("/finance", [role]);
-      const link = screen.getByRole("link", { name: l.financial });
+      const link = await screen.findByRole("link", { name: l.financial });
       expect(link).toHaveAttribute("href", financialPath);
       await user.click(link);
       expect(
@@ -236,10 +236,10 @@ describe("Protected audit navigation", () => {
   );
   it("preserves the legacy audit anchor and session-binds its requests", async () => {
     const { user } = mount("/administration#audit-logs");
-    expect(document.getElementById("audit-logs")).not.toBeNull();
-    const section = screen.getByRole("region", {
+    const section = await screen.findByRole("region", {
       name: translations.en.administration.auditLogs,
     });
+    expect(document.getElementById("audit-logs")).not.toBeNull();
     expect(
       await within(section).findByText(metadata.actor_id!),
     ).toBeInTheDocument();

@@ -250,7 +250,7 @@ describe("System Configuration integration", () => {
 
       const main = screen.getByRole("main");
 
-      const card = within(main).getByRole("link", {
+      const card = await within(main).findByRole("link", {
         name: `${s.title} ${s.description}`,
       });
 

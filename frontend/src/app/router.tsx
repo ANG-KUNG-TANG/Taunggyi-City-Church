@@ -1,55 +1,191 @@
+import { lazy } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 
 import { ProtectedRoute } from "@/app/ProtectedRoute";
 import { PublicRoute } from "@/app/routes/PublicRoute";
+import { RouteContent } from "@/app/routes/RouteContent";
 
 import { DashboardLayout } from "@/layouts/DashboardLayout";
 import { PublicLayout } from "@/layouts/PublicLayout";
 
 import { ForbiddenPage } from "@/pages/ForbiddenPage";
 import { HomePage } from "@/pages/HomePage";
-import { LoginPage } from "@/pages/LoginPage";
+
 import { NotFoundPage } from "@/pages/NotfoundPage";
 
 import { ROLE_ACCESS } from "@/permissions/roleAccess";
 
-import { ProfilePage } from "@/features/profile/pages/ProfilePage";
-import { SettingsPage } from "@/features/settings/pages/SettingsPage";
+const ProfilePage = lazy(() =>
+  import("@/features/profile/pages/ProfilePage").then((module) => ({
+    default: module.ProfilePage,
+  })),
+);
 
-import { MemberListPage } from "@/features/members/pages/MemberListPage";
-import { MemberDetailPage } from "@/features/members/pages/MemberDetailPage";
+const SettingsPage = lazy(() =>
+  import("@/features/settings/pages/SettingsPage").then((module) => ({
+    default: module.SettingsPage,
+  })),
+);
 
-import { ZoneListPage } from "@/features/zones/pages/ZoneListPage";
+const MemberListPage = lazy(() =>
+  import("@/features/members/pages/MemberListPage").then((module) => ({
+    default: module.MemberListPage,
+  })),
+);
 
-import { ActivityManagementPage } from "@/features/activities/pages/ActivityManagementPage";
-import { AnnouncementManagementPage } from "@/features/announcements/pages/AnnouncementManagementPage";
+const MemberDetailPage = lazy(() =>
+  import("@/features/members/pages/MemberDetailPage").then((module) => ({
+    default: module.MemberDetailPage,
+  })),
+);
 
-import { PublicActivitiesPage } from "@/features/activities/pages/PublicActivitiesPage";
-import { PublicActivityDetailPage } from "@/features/activities/pages/PublicActivityDetailPage";
+const ZoneListPage = lazy(() =>
+  import("@/features/zones/pages/ZoneListPage").then((module) => ({
+    default: module.ZoneListPage,
+  })),
+);
 
-import { PublicAnnouncementsPage } from "@/features/announcements/pages/PublicAnnouncementsPage";
-import { PublicAnnouncementDetailPage } from "@/features/announcements/pages/PublicAnnouncementDetailPage";
+const ActivityManagementPage = lazy(() =>
+  import("@/features/activities/pages/ActivityManagementPage").then(
+    (module) => ({ default: module.ActivityManagementPage }),
+  ),
+);
 
-import { AttendanceManagementPage } from "@/features/attendance/pages/AttendanceManagementPage";
+const AnnouncementManagementPage = lazy(() =>
+  import("@/features/announcements/pages/AnnouncementManagementPage").then(
+    (module) => ({ default: module.AnnouncementManagementPage }),
+  ),
+);
 
-import FinanceDashboardPage from "@/features/finance/pages/FinanceDashboardPage";
-import { FinancialAuditHistoryPage } from "@/features/finance/pages/FinancialAuditHistoryPage";
-import { DonationManagementPage } from "@/features/finance/pages/DonationManagementPage";
-import { FundTransactionManagementPage } from "@/features/finance/pages/FundTransactionManagementPage";
-import { FinancialAuthorizationPage } from "@/features/finance/pages/FinancialAuthorizationPage";
-import { FinancialTransactionHistoryPage } from "@/features/finance/pages/FinancialTransactionHistoryPage";
-import { FinancialAdjustmentManagementPage } from "@/features/finance/pages/FinancialAdjustmentManagementPage";
-import { FinancialReportsPage } from "@/features/finance/pages/FinancialReportsPage";
+const PublicActivitiesPage = lazy(() =>
+  import("@/features/activities/pages/PublicActivitiesPage").then((module) => ({
+    default: module.PublicActivitiesPage,
+  })),
+);
 
-import { ReportsDashboardPage } from "@/features/reports/pages/ReportsDashboardPage";
-import { DashboardPage } from "@/features/dashboard/pages/DashboardPage";
+const PublicActivityDetailPage = lazy(() =>
+  import("@/features/activities/pages/PublicActivityDetailPage").then(
+    (module) => ({ default: module.PublicActivityDetailPage }),
+  ),
+);
 
-import { AdministrationPage } from "@/features/administration/pages/AdministrationPage";
-import { GeneralAuditLogsPage } from "@/features/administration/pages/GeneralAuditLogsPage";
-import { SystemConfigurationPage } from "@/features/administration/pages/SystemConfigurationPage";
-import { RolesPermissionMatrixPage } from "@/features/administration/pages/RolesPermissionMatrixPage";
-import { StaffManagementPage } from "@/features/administration/pages/StaffManagementPage";
-import { StaffAccountDetailsPage } from "@/features/administration/pages/StaffAccountDetailsPage";
+const PublicAnnouncementsPage = lazy(() =>
+  import("@/features/announcements/pages/PublicAnnouncementsPage").then(
+    (module) => ({ default: module.PublicAnnouncementsPage }),
+  ),
+);
+
+const PublicAnnouncementDetailPage = lazy(() =>
+  import("@/features/announcements/pages/PublicAnnouncementDetailPage").then(
+    (module) => ({ default: module.PublicAnnouncementDetailPage }),
+  ),
+);
+
+const AttendanceManagementPage = lazy(() =>
+  import("@/features/attendance/pages/AttendanceManagementPage").then(
+    (module) => ({ default: module.AttendanceManagementPage }),
+  ),
+);
+
+const FinanceDashboardPage = lazy(
+  () => import("@/features/finance/pages/FinanceDashboardPage"),
+);
+
+const FinancialAuditHistoryPage = lazy(() =>
+  import("@/features/finance/pages/FinancialAuditHistoryPage").then(
+    (module) => ({ default: module.FinancialAuditHistoryPage }),
+  ),
+);
+
+const DonationManagementPage = lazy(() =>
+  import("@/features/finance/pages/DonationManagementPage").then((module) => ({
+    default: module.DonationManagementPage,
+  })),
+);
+
+const FundTransactionManagementPage = lazy(() =>
+  import("@/features/finance/pages/FundTransactionManagementPage").then(
+    (module) => ({ default: module.FundTransactionManagementPage }),
+  ),
+);
+
+const FinancialAuthorizationPage = lazy(() =>
+  import("@/features/finance/pages/FinancialAuthorizationPage").then(
+    (module) => ({ default: module.FinancialAuthorizationPage }),
+  ),
+);
+
+const FinancialTransactionHistoryPage = lazy(() =>
+  import("@/features/finance/pages/FinancialTransactionHistoryPage").then(
+    (module) => ({ default: module.FinancialTransactionHistoryPage }),
+  ),
+);
+
+const FinancialAdjustmentManagementPage = lazy(() =>
+  import("@/features/finance/pages/FinancialAdjustmentManagementPage").then(
+    (module) => ({ default: module.FinancialAdjustmentManagementPage }),
+  ),
+);
+
+const FinancialReportsPage = lazy(() =>
+  import("@/features/finance/pages/FinancialReportsPage").then((module) => ({
+    default: module.FinancialReportsPage,
+  })),
+);
+
+const ReportsDashboardPage = lazy(() =>
+  import("@/features/reports/pages/ReportsDashboardPage").then((module) => ({
+    default: module.ReportsDashboardPage,
+  })),
+);
+
+const DashboardPage = lazy(() =>
+  import("@/features/dashboard/pages/DashboardPage").then((module) => ({
+    default: module.DashboardPage,
+  })),
+);
+
+const AdministrationPage = lazy(() =>
+  import("@/features/administration/pages/AdministrationPage").then(
+    (module) => ({ default: module.AdministrationPage }),
+  ),
+);
+
+const GeneralAuditLogsPage = lazy(() =>
+  import("@/features/administration/pages/GeneralAuditLogsPage").then(
+    (module) => ({ default: module.GeneralAuditLogsPage }),
+  ),
+);
+
+const SystemConfigurationPage = lazy(() =>
+  import("@/features/administration/pages/SystemConfigurationPage").then(
+    (module) => ({ default: module.SystemConfigurationPage }),
+  ),
+);
+
+const RolesPermissionMatrixPage = lazy(() =>
+  import("@/features/administration/pages/RolesPermissionMatrixPage").then(
+    (module) => ({ default: module.RolesPermissionMatrixPage }),
+  ),
+);
+
+const StaffManagementPage = lazy(() =>
+  import("@/features/administration/pages/StaffManagementPage").then(
+    (module) => ({ default: module.StaffManagementPage }),
+  ),
+);
+
+const StaffAccountDetailsPage = lazy(() =>
+  import("@/features/administration/pages/StaffAccountDetailsPage").then(
+    (module) => ({ default: module.StaffAccountDetailsPage }),
+  ),
+);
+
+const LoginPage = lazy(() =>
+  import("@/pages/LoginPage").then((module) => ({
+    default: module.LoginPage,
+  })),
+);
 
 export function AppRouter() {
   return (
@@ -60,28 +196,54 @@ export function AppRouter() {
         <Route element={<PublicLayout />}>
           <Route path="/" element={<HomePage />} />
 
-          <Route path="/public/activities" element={<PublicActivitiesPage />} />
+          <Route
+            path="/public/activities"
+            element={
+              <RouteContent>
+                <PublicActivitiesPage />
+              </RouteContent>
+            }
+          />
 
           <Route
             path="/public/activities/:id"
-            element={<PublicActivityDetailPage />}
+            element={
+              <RouteContent>
+                <PublicActivityDetailPage />
+              </RouteContent>
+            }
           />
 
           <Route
             path="/public/announcements"
-            element={<PublicAnnouncementsPage />}
+            element={
+              <RouteContent>
+                <PublicAnnouncementsPage />
+              </RouteContent>
+            }
           />
 
           <Route
             path="/public/announcements/:id"
-            element={<PublicAnnouncementDetailPage />}
+            element={
+              <RouteContent>
+                <PublicAnnouncementDetailPage />
+              </RouteContent>
+            }
           />
         </Route>
 
         {/* Authentication */}
 
         <Route element={<PublicRoute />}>
-          <Route path="/login" element={<LoginPage />} />
+          <Route
+            path="/login"
+            element={
+              <RouteContent>
+                <LoginPage />
+              </RouteContent>
+            }
+          />
         </Route>
 
         {/* Protected management system */}
@@ -93,11 +255,32 @@ export function AppRouter() {
             <Route
               element={<ProtectedRoute allowedRoles={ROLE_ACCESS.dashboard} />}
             >
-              <Route path="/dashboard" element={<DashboardPage />} />
+              <Route
+                path="/dashboard"
+                element={
+                  <RouteContent>
+                    <DashboardPage />
+                  </RouteContent>
+                }
+              />
 
-              <Route path="/settings" element={<SettingsPage />} />
+              <Route
+                path="/settings"
+                element={
+                  <RouteContent>
+                    <SettingsPage />
+                  </RouteContent>
+                }
+              />
 
-              <Route path="/profile" element={<ProfilePage />} />
+              <Route
+                path="/profile"
+                element={
+                  <RouteContent>
+                    <ProfilePage />
+                  </RouteContent>
+                }
+              />
             </Route>
 
             {/* Member management */}
@@ -105,9 +288,23 @@ export function AppRouter() {
             <Route
               element={<ProtectedRoute allowedRoles={ROLE_ACCESS.members} />}
             >
-              <Route path="/members" element={<MemberListPage />} />
+              <Route
+                path="/members"
+                element={
+                  <RouteContent>
+                    <MemberListPage />
+                  </RouteContent>
+                }
+              />
 
-              <Route path="/members/:id" element={<MemberDetailPage />} />
+              <Route
+                path="/members/:id"
+                element={
+                  <RouteContent>
+                    <MemberDetailPage />
+                  </RouteContent>
+                }
+              />
             </Route>
 
             {/* Attendance management */}
@@ -117,7 +314,11 @@ export function AppRouter() {
             >
               <Route
                 path="/attendance"
-                element={<AttendanceManagementPage />}
+                element={
+                  <RouteContent>
+                    <AttendanceManagementPage />
+                  </RouteContent>
+                }
               />
             </Route>
 
@@ -126,7 +327,14 @@ export function AppRouter() {
             <Route
               element={<ProtectedRoute allowedRoles={ROLE_ACCESS.zones} />}
             >
-              <Route path="/zones" element={<ZoneListPage />} />
+              <Route
+                path="/zones"
+                element={
+                  <RouteContent>
+                    <ZoneListPage />
+                  </RouteContent>
+                }
+              />
             </Route>
 
             {/* Activity management */}
@@ -134,7 +342,14 @@ export function AppRouter() {
             <Route
               element={<ProtectedRoute allowedRoles={ROLE_ACCESS.activities} />}
             >
-              <Route path="/activities" element={<ActivityManagementPage />} />
+              <Route
+                path="/activities"
+                element={
+                  <RouteContent>
+                    <ActivityManagementPage />
+                  </RouteContent>
+                }
+              />
             </Route>
 
             {/* Announcement management */}
@@ -146,7 +361,11 @@ export function AppRouter() {
             >
               <Route
                 path="/announcements"
-                element={<AnnouncementManagementPage />}
+                element={
+                  <RouteContent>
+                    <AnnouncementManagementPage />
+                  </RouteContent>
+                }
               />
             </Route>
 
@@ -155,41 +374,76 @@ export function AppRouter() {
             <Route
               element={<ProtectedRoute allowedRoles={ROLE_ACCESS.finance} />}
             >
-              <Route path="/finance" element={<FinanceDashboardPage />} />
+              <Route
+                path="/finance"
+                element={
+                  <RouteContent>
+                    <FinanceDashboardPage />
+                  </RouteContent>
+                }
+              />
 
               <Route
                 path="/finance/audit-history"
-                element={<FinancialAuditHistoryPage />}
+                element={
+                  <RouteContent>
+                    <FinancialAuditHistoryPage />
+                  </RouteContent>
+                }
               />
 
               <Route
                 path="/finance/donations"
-                element={<DonationManagementPage />}
+                element={
+                  <RouteContent>
+                    <DonationManagementPage />
+                  </RouteContent>
+                }
               />
 
               <Route
                 path="/finance/fund-transactions"
-                element={<FundTransactionManagementPage />}
+                element={
+                  <RouteContent>
+                    <FundTransactionManagementPage />
+                  </RouteContent>
+                }
               />
 
               <Route
                 path="/finance/authorisations"
-                element={<FinancialAuthorizationPage />}
+                element={
+                  <RouteContent>
+                    <FinancialAuthorizationPage />
+                  </RouteContent>
+                }
               />
 
               <Route
                 path="/finance/history"
-                element={<FinancialTransactionHistoryPage />}
+                element={
+                  <RouteContent>
+                    <FinancialTransactionHistoryPage />
+                  </RouteContent>
+                }
               />
 
               <Route
                 path="/finance/adjustments"
-                element={<FinancialAdjustmentManagementPage />}
+                element={
+                  <RouteContent>
+                    <FinancialAdjustmentManagementPage />
+                  </RouteContent>
+                }
               />
 
               <Route
                 path="/finance/reports"
-                element={<FinancialReportsPage />}
+                element={
+                  <RouteContent>
+                    <FinancialReportsPage />
+                  </RouteContent>
+                }
               />
             </Route>
 
@@ -198,7 +452,14 @@ export function AppRouter() {
             <Route
               element={<ProtectedRoute allowedRoles={ROLE_ACCESS.reports} />}
             >
-              <Route path="/reports" element={<ReportsDashboardPage />} />
+              <Route
+                path="/reports"
+                element={
+                  <RouteContent>
+                    <ReportsDashboardPage />
+                  </RouteContent>
+                }
+              />
             </Route>
 
             {/* Administrator-only management */}
@@ -208,31 +469,58 @@ export function AppRouter() {
                 <ProtectedRoute allowedRoles={ROLE_ACCESS.administration} />
               }
             >
-              <Route path="/administration" element={<AdministrationPage />} />
+              <Route
+                path="/administration"
+                element={
+                  <RouteContent>
+                    <AdministrationPage />
+                  </RouteContent>
+                }
+              />
 
               <Route
                 path="/administration/audit-logs"
-                element={<GeneralAuditLogsPage />}
+                element={
+                  <RouteContent>
+                    <GeneralAuditLogsPage />
+                  </RouteContent>
+                }
               />
 
               <Route
                 path="/administration/configuration"
-                element={<SystemConfigurationPage />}
+                element={
+                  <RouteContent>
+                    <SystemConfigurationPage />
+                  </RouteContent>
+                }
               />
 
               <Route
                 path="/administration/roles"
-                element={<RolesPermissionMatrixPage />}
+                element={
+                  <RouteContent>
+                    <RolesPermissionMatrixPage />
+                  </RouteContent>
+                }
               />
 
               <Route
                 path="/administration/staff"
-                element={<StaffManagementPage />}
+                element={
+                  <RouteContent>
+                    <StaffManagementPage />
+                  </RouteContent>
+                }
               />
 
               <Route
                 path="/administration/staff/:id"
-                element={<StaffAccountDetailsPage />}
+                element={
+                  <RouteContent>
+                    <StaffAccountDetailsPage />
+                  </RouteContent>
+                }
               />
             </Route>
           </Route>
