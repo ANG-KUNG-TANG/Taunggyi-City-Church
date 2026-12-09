@@ -37,6 +37,7 @@ import { FinancialAuditHistoryPage } from "@/features/finance/pages/FinancialAud
 import { DonationManagementPage } from "@/features/finance/pages/DonationManagementPage";
 import { FundTransactionManagementPage } from "@/features/finance/pages/FundTransactionManagementPage";
 import { FinancialAuthorizationPage } from "@/features/finance/pages/FinancialAuthorizationPage";
+import { FinancialTransactionHistoryPage } from "@/features/finance/pages/FinancialTransactionHistoryPage";
 
 import { ReportsDashboardPage } from "@/features/reports/pages/ReportsDashboardPage";
 import { DashboardPage } from "@/features/dashboard/pages/DashboardPage";
@@ -172,6 +173,11 @@ export function AppRouter() {
               <Route
                 path="/finance/authorisations"
                 element={<FinancialAuthorizationPage />}
+              />
+
+              <Route
+                path="/finance/history"
+                element={<FinancialTransactionHistoryPage />}
               />
             </Route>
 
