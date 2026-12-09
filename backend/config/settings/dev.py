@@ -67,8 +67,8 @@ REST_FRAMEWORK["DEFAULT_RENDERER_CLASSES"] = (
 # No throttling in development
 REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {"anon": None, "user": None}
 
-# More permissive permissions in development
-REST_FRAMEWORK["DEFAULT_PERMISSION_CLASSES"] = ["rest_framework.permissions.AllowAny"]
+# Keep the base deny-by-default API policy in development as well.
+# Public endpoints explicitly opt in to anonymous access.
 
 # ──────────────────────────────
 # Development-specific Settings

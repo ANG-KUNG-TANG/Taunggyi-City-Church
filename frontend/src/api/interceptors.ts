@@ -8,12 +8,15 @@ import {
   expireAuthSession,
   getAccessToken,
   getAuthSessionVersion,
+  getAuthSessionId,
   updateAuthTokensForSession,
 } from "@/auth/tokenStore";
 
 interface RetryableRequestConfig extends InternalAxiosRequestConfig {
   retryAttempted?: boolean;
   expectedAuthSessionVersion?: number;
+  requestSessionVersion?: number;
+  requestHadAccessToken?: boolean;
 }
 
 interface RefreshOperation {
@@ -25,6 +28,15 @@ const REFRESH_LOCK_NAME = "tcc-auth-refresh";
 
 let refreshOperation: RefreshOperation | null = null;
 let interceptorsInstalled = false;
+
+function isAuthenticationRequest(url: string): boolean {
+  return [
+    API_ENDPOINTS.auth.csrf,
+    API_ENDPOINTS.auth.login,
+    API_ENDPOINTS.auth.refresh,
+    API_ENDPOINTS.auth.logout,
+  ].some((endpoint) => url.includes(endpoint));
+}
 
 function mapTokenResponse(data: TokenResponse): AuthTokens {
   if (
@@ -38,12 +50,14 @@ function mapTokenResponse(data: TokenResponse): AuthTokens {
 
   return {
     accessToken: data.access_token,
+    sessionId: data.session_id,
     expiresIn: data.expires_in,
     expiresAt: data.expires_at,
   };
 }
 
 async function requestNewTokens(expectedVersion: number): Promise<AuthTokens> {
+  const sessionId = getAuthSessionId();
   const performRefresh = async (): Promise<AuthTokens> => {
     if (getAuthSessionVersion() !== expectedVersion) {
       throw new Error("The authentication session has changed.");
@@ -51,12 +65,20 @@ async function requestNewTokens(expectedVersion: number): Promise<AuthTokens> {
 
     const headers = await getCookieAuthHeaders();
 
+    // Cookie initialization is asynchronous; do not start a stale refresh.
+    if (getAuthSessionVersion() !== expectedVersion) {
+      throw new Error("The authentication session changed before refresh.");
+    }
+
     const response = await refreshClient.post<TokenResponse>(
       API_ENDPOINTS.auth.refresh,
-      {},
+      sessionId ? { session_id: sessionId } : {},
       { headers },
     );
 
+    if (sessionId && response.data.session_id !== sessionId) {
+      throw new Error("The authentication session changed during refresh.");
+    }
     const tokens = mapTokenResponse(response.data);
 
     const updated = updateAuthTokensForSession(tokens, expectedVersion);
@@ -116,6 +138,16 @@ export function installApiInterceptors(): void {
       throw new Error("The authentication session has changed.");
     }
 
+    if (!isAuthenticationRequest(request.url ?? "")) {
+      const sessionVersion = getAuthSessionVersion();
+      if (request.requestSessionVersion === undefined) {
+        request.requestSessionVersion = sessionVersion;
+        request.requestHadAccessToken = Boolean(accessToken);
+      } else if (request.requestSessionVersion !== sessionVersion) {
+        throw new Error("The authentication session has changed.");
+      }
+    }
+
     if (accessToken) {
       config.headers.set("Authorization", `Bearer ${accessToken}`);
     }
@@ -124,7 +156,16 @@ export function installApiInterceptors(): void {
   });
 
   apiClient.interceptors.response.use(
-    (response) => response,
+    (response) => {
+      const request = response.config as RetryableRequestConfig;
+      if (
+        request.requestSessionVersion !== undefined &&
+        request.requestSessionVersion !== getAuthSessionVersion()
+      ) {
+        throw new Error("The authentication session has changed.");
+      }
+      return response;
+    },
     async (error: AxiosError) => {
       const originalRequest = error.config as
         RetryableRequestConfig | undefined;
@@ -137,26 +178,19 @@ export function installApiInterceptors(): void {
         return Promise.reject(error);
       }
 
-      const requestUrl = originalRequest.url ?? "";
-
-      const isAuthenticationRequest = [
-        API_ENDPOINTS.auth.csrf,
-        API_ENDPOINTS.auth.login,
-        API_ENDPOINTS.auth.refresh,
-        API_ENDPOINTS.auth.logout,
-      ].some((endpoint) => requestUrl.includes(endpoint));
-
-      if (isAuthenticationRequest) {
+      if (isAuthenticationRequest(originalRequest.url ?? "")) {
         return Promise.reject(error);
       }
 
       const sessionVersion = getAuthSessionVersion();
 
       if (
-        originalRequest.expectedAuthSessionVersion !== undefined &&
-        (originalRequest.expectedAuthSessionVersion !==
-          getAuthSessionVersion() ||
-          originalRequest.signal?.aborted)
+        originalRequest.requestSessionVersion !== sessionVersion ||
+        !originalRequest.requestHadAccessToken ||
+        !getAccessToken() ||
+        originalRequest.signal?.aborted ||
+        (originalRequest.expectedAuthSessionVersion !== undefined &&
+          originalRequest.expectedAuthSessionVersion !== sessionVersion)
       ) {
         return Promise.reject(error);
       }
@@ -164,6 +198,13 @@ export function installApiInterceptors(): void {
 
       try {
         const tokens = await refreshTokensOnce(sessionVersion);
+
+        if (
+          getAuthSessionVersion() !== sessionVersion ||
+          originalRequest.signal?.aborted
+        ) {
+          return Promise.reject(error);
+        }
 
         originalRequest.headers.set(
           "Authorization",

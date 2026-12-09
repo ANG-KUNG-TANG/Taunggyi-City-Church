@@ -1,11 +1,20 @@
+from collections.abc import Mapping
+
 from django.conf import settings
 from django.middleware.csrf import CsrfViewMiddleware, get_token
+from django.utils.cache import add_never_cache_headers
 
 from rest_framework import status
-from rest_framework.exceptions import AuthenticationFailed, PermissionDenied
+from rest_framework.exceptions import (
+    AuthenticationFailed,
+    PermissionDenied,
+    ValidationError,
+)
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
+from common.jwt.jwt_backend import JWTBackend, TokenType
 
 from apps.accounts.serializers.authentication_serializer import (
     LoginSerializer,
@@ -66,7 +75,16 @@ def _clear_refresh_cookie(response):
     )
 
 
-class CSRFView(APIView):
+class AuthenticationResponseView(APIView):
+    """Prevent browser and intermediary caching of authentication responses."""
+
+    def finalize_response(self, request, response, *args, **kwargs):
+        response = super().finalize_response(request, response, *args, **kwargs)
+        add_never_cache_headers(response)
+        return response
+
+
+class CSRFView(AuthenticationResponseView):
     permission_classes = [AllowAny]
     authentication_classes = []
 
@@ -79,7 +97,7 @@ class CSRFView(APIView):
         )
 
 
-class LoginView(APIView):
+class LoginView(AuthenticationResponseView):
     permission_classes = [AllowAny]
 
     def post(self, request):
@@ -112,7 +130,7 @@ class LoginView(APIView):
         return response
 
 
-class RefreshView(APIView):
+class RefreshView(AuthenticationResponseView):
     permission_classes = [AllowAny]
 
     def post(self, request):
@@ -125,6 +143,22 @@ class RefreshView(APIView):
 
             if not refresh_token:
                 raise AuthenticationFailed("Authentication failed.")
+
+            if not isinstance(request.data, Mapping):
+                raise ValidationError("Expected an object.")
+            expected_session = request.data.get("session_id")
+            if expected_session is not None:
+                if not isinstance(expected_session, str) or not expected_session:
+                    raise ValidationError({"session_id": "Invalid session identifier."})
+                valid, payload = JWTBackend.get_instance().verify_token_sync(
+                    refresh_token, TokenType.REFRESH
+                )
+                if (
+                    not valid
+                    or not payload
+                    or payload.get("session_id") != expected_session
+                ):
+                    raise AuthenticationFailed("Authentication session changed.")
         else:
             serializer = RefreshSerializer(data=request.data)
             serializer.is_valid(raise_exception=True)
@@ -150,7 +184,7 @@ class RefreshView(APIView):
         return response
 
 
-class LogoutView(APIView):
+class LogoutView(AuthenticationResponseView):
     """
     Revoke the authenticated session and clear the browser refresh cookie.
     """
@@ -185,4 +219,44 @@ class LogoutView(APIView):
         if cookie_transport:
             _clear_refresh_cookie(response)
 
+        return response
+
+
+class CookieLogoutView(AuthenticationResponseView):
+    """End the browser cookie session even when its access token has expired."""
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def post(self, request):
+        _enforce_csrf(request)
+        if not isinstance(request.data, Mapping):
+            raise ValidationError("Expected an object.")
+        expected_session = request.data.get("session_id")
+        if expected_session is not None and (
+            not isinstance(expected_session, str) or not expected_session
+        ):
+            raise ValidationError({"session_id": "Invalid session identifier."})
+
+        refresh_token = request.COOKIES.get(settings.AUTH_REFRESH_COOKIE_NAME)
+        if refresh_token:
+            valid, payload = JWTBackend.get_instance().verify_token_sync(
+                refresh_token, TokenType.REFRESH
+            )
+            if valid and payload:
+                if (
+                    expected_session is not None
+                    and payload["session_id"] != expected_session
+                ):
+                    # Do not revoke or delete another tab's newer session.
+                    return Response(
+                        {"detail": "Authentication session changed."},
+                        status=status.HTTP_409_CONFLICT,
+                    )
+                AuthenticationService.logout(
+                    user_id=payload["sub"], session_id=payload["session_id"]
+                )
+
+        response = Response({"detail": "Successfully logged out."})
+        _clear_refresh_cookie(response)
         return response

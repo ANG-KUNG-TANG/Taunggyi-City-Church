@@ -35,6 +35,10 @@ export function invalidatePendingTokenUpdates(): void {
   tokenUpdatesInvalidated = true;
 }
 
+export function getAuthSessionId(): string | undefined {
+  return authTokens?.sessionId;
+}
+
 export function getAccessToken(): string | null {
   return authTokens?.accessToken ?? null;
 }
