@@ -1,3 +1,7 @@
+import { useState } from "react";
+import { Input } from "@/components/ui/Input";
+import { isAuditDate } from "@/features/audit/utils/auditFormatting";
+import type { FinancialDateRangeFilter } from "@/features/finance/types/finance.types";
 import {
   useFinanceLabels,
   formatFinanceAmount,
@@ -94,8 +98,48 @@ function PendingCountCard({ title, count }: PendingCountCardProps) {
   );
 }
 
+// A church week is Monday–Sunday in Taunggyi, independent of the browser zone.
+export function getChurchWeek(now = new Date(), offset = 0) {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Yangon",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now);
+  const part = (type: string) =>
+    parts.find((item) => item.type === type)?.value;
+  const start = new Date(
+    `${part("year")}-${part("month")}-${part("day")}T00:00:00Z`,
+  );
+  start.setUTCDate(
+    start.getUTCDate() - ((start.getUTCDay() + 6) % 7) + offset * 7,
+  );
+  const end = new Date(start);
+  end.setUTCDate(end.getUTCDate() + 6);
+  return {
+    start_date: start.toISOString().slice(0, 10),
+    end_date: end.toISOString().slice(0, 10),
+  };
+}
+
 export default function FinanceDashboardPage() {
-  const summaryQuery = useFinancialSummary();
+  const [period, setPeriod] = useState<FinancialDateRangeFilter>(getChurchWeek);
+  const [draft, setDraft] = useState<FinancialDateRangeFilter>(period);
+  const valid = Boolean(
+    draft.start_date &&
+    draft.end_date &&
+    isAuditDate(draft.start_date) &&
+    isAuditDate(draft.end_date) &&
+    draft.start_date <= draft.end_date,
+  );
+  function applyPeriod(next: FinancialDateRangeFilter) {
+    setPeriod(next);
+    setDraft(next);
+  }
+  const historySearch = new URLSearchParams();
+  if (period.start_date) historySearch.set("start_date", period.start_date);
+  if (period.end_date) historySearch.set("end_date", period.end_date);
+  const summaryQuery = useFinancialSummary(period);
   const pendingQuery = usePendingAuthorisationsReport();
   const navigate = useNavigate();
   const { language, l, locale, formatMessage } = useFinanceLabels();
@@ -135,37 +179,78 @@ export default function FinanceDashboardPage() {
           </Button>
           <Button
             variant="outline"
-            onClick={() => navigate("/finance/authorisations")}
-          >
-            {l.manageAuthorisations}
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => navigate("/finance/history")}
+            onClick={() =>
+              navigate({
+                pathname: "/finance/history",
+                search: historySearch.toString(),
+              })
+            }
           >
             {l.historyManagement}
           </Button>
-          <Button
-            variant="outline"
-            onClick={() => navigate("/finance/adjustments")}
-          >
-            {l.adjustmentManagement}
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => navigate("/finance/reports")}
-          >
-            {l.frTitle}
-          </Button>
-          <Link
-            to="/finance/audit-history"
-            className="rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-primary hover:bg-sage focus-visible:outline-2 focus-visible:outline-primary"
-          >
-            {audit.financial}
-          </Link>
-          <Badge variant="info">{l.financialOverview}</Badge>
         </div>
       </div>
+
+      <Card>
+        <form
+          className="space-y-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (valid) applyPeriod(draft);
+          }}
+        >
+          <h2 className="text-lg font-semibold text-text-primary">
+            {l.weeklyFinancePeriod}
+          </h2>
+          <p className="text-sm text-text-secondary">
+            {l.weeklyFinancePeriodHint}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              onClick={() => applyPeriod(getChurchWeek())}
+            >
+              {l.weeklyFinanceCurrent}
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => applyPeriod(getChurchWeek(new Date(), -1))}
+            >
+              {l.weeklyFinancePrevious}
+            </Button>
+            <Button variant="outline" onClick={() => applyPeriod({})}>
+              {l.allDates}
+            </Button>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Input
+              type="date"
+              label={l.fromDate}
+              value={draft.start_date ?? ""}
+              onChange={(event) =>
+                setDraft({ ...draft, start_date: event.target.value })
+              }
+            />
+            <Input
+              type="date"
+              label={l.toDate}
+              value={draft.end_date ?? ""}
+              onChange={(event) =>
+                setDraft({ ...draft, end_date: event.target.value })
+              }
+            />
+          </div>
+          <Button type="submit" disabled={!valid}>
+            {l.weeklyFinanceApply}
+          </Button>
+          {(draft.start_date !== period.start_date ||
+            draft.end_date !== period.end_date) && (
+            <p className="text-sm text-text-secondary">
+              {l.weeklyFinanceDraft}
+            </p>
+          )}
+        </form>
+      </Card>
 
       <section className="space-y-4">
         <div>
@@ -238,7 +323,7 @@ export default function FinanceDashboardPage() {
               {l.pendingAuthorisations}
             </h2>
             <p className="text-sm text-text-secondary">
-              {l.pendingDescription}
+              {l.weeklyFinancePending}
             </p>
           </div>
 
@@ -291,6 +376,38 @@ export default function FinanceDashboardPage() {
             <p className="text-sm text-text-secondary">{l.noPending}</p>
           </Card>
         )}
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold text-text-primary">
+          {l.weeklyFinanceTools}
+        </h2>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            onClick={() => navigate("/finance/authorisations")}
+          >
+            {l.manageAuthorisations}
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => navigate("/finance/adjustments")}
+          >
+            {l.adjustmentManagement}
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => navigate("/finance/reports")}
+          >
+            {l.frTitle}
+          </Button>
+          <Link
+            to="/finance/audit-history"
+            className="rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-primary hover:bg-sage focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            {audit.financial}
+          </Link>
+        </div>
       </section>
 
       <section>

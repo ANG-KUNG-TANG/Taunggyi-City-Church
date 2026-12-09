@@ -116,7 +116,10 @@ const page = <T,>(results: T[]): PaginatedResponse<T> => ({
   results,
 });
 let client: QueryClient;
-async function mount(role: string | null = "PASTOR") {
+async function mount(
+  role: string | null = "PASTOR",
+  path = "/finance/history",
+) {
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   await act(async () => {
     render(
@@ -137,7 +140,7 @@ async function mount(role: string | null = "PASTOR") {
             sessionVersion={getAuthSessionVersion()}
           >
             <LanguageSelector />
-            <MemoryRouter initialEntries={["/finance/history"]}>
+            <MemoryRouter initialEntries={[path]}>
               <Routes>
                 <Route
                   element={
@@ -209,6 +212,38 @@ afterEach(() => {
 });
 
 describe("Financial transaction history", () => {
+  it("opens history with the selected overview dates", async () => {
+    await mount(
+      "PASTOR",
+      "/finance/history?start_date=2026-11-30&end_date=2026-12-06",
+    );
+    await waitFor(() =>
+      expect(financeService.getDonations).toHaveBeenLastCalledWith({
+        start_date: "2026-11-30",
+        end_date: "2026-12-06",
+      }),
+    );
+    expect(screen.getByLabelText(en.fromDate)).toHaveValue("2026-11-30");
+    expect(screen.getByLabelText(en.toDate)).toHaveValue("2026-12-06");
+    await kind("FundTransaction");
+    await waitFor(() =>
+      expect(financeService.getFundTransactions).toHaveBeenLastCalledWith({
+        start_date: "2026-11-30",
+        end_date: "2026-12-06",
+      }),
+    );
+  });
+  it("ignores an invalid date range in the history URL", async () => {
+    await mount(
+      "PASTOR",
+      "/finance/history?start_date=2026-12-06&end_date=2026-11-30",
+    );
+    await waitFor(() =>
+      expect(financeService.getDonations).toHaveBeenLastCalledWith({}),
+    );
+    expect(screen.getByLabelText(en.fromDate)).toHaveValue("");
+  });
+
   it.each(["PASTOR", "ADMINISTRATOR"])(
     "allows %s to view source records without exposing donor data",
     async (role) => {
@@ -239,7 +274,7 @@ describe("Financial transaction history", () => {
       expect(financeService.getFinancialCategories).not.toHaveBeenCalled();
     },
   );
-  it("uses supported server filters and resets them on record-type change", async () => {
+  it("uses supported server filters and retains dates when switching source type", async () => {
     await mount();
     await screen.findByRole("cell", { name: donation.id });
     await userEvent.selectOptions(
@@ -271,8 +306,11 @@ describe("Financial transaction history", () => {
     expect(
       await screen.findByRole("cell", { name: "32.10 USD" }),
     ).toBeInTheDocument();
-    expect(financeService.getFundTransactions).toHaveBeenLastCalledWith({});
-    expect(screen.getByLabelText(en.fromDate)).toHaveValue("");
+    expect(financeService.getFundTransactions).toHaveBeenLastCalledWith({
+      start_date: "2026-12-01",
+      end_date: "2026-12-05",
+    });
+    expect(screen.getByLabelText(en.fromDate)).toHaveValue("2026-12-01");
   });
   it("does not submit an inverted date range", async () => {
     await mount();

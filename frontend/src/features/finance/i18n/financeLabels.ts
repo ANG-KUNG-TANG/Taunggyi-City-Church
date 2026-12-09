@@ -4,6 +4,16 @@ import { useLanguage } from "@/i18n/useLanguage";
 import type { Language } from "@/i18n/config";
 
 const en = {
+  weeklyFinancePeriod: "Financial record period",
+  weeklyFinancePeriodHint:
+    "Weeks run Monday to Sunday in Taunggyi. Choose a week or a custom date range.",
+  weeklyFinanceCurrent: "This week",
+  weeklyFinancePrevious: "Last week",
+  weeklyFinanceApply: "Apply date range",
+  weeklyFinanceDraft: "Date changes are not applied yet.",
+  weeklyFinanceTools: "Additional financial tools",
+  weeklyFinancePending:
+    "Pending records from all dates are shown here, separately from confirmed totals for the selected period.",
   frTitle: "Financial Reports",
   frDescription:
     "Generate daily and monthly financial reports using the selected reporting period.",
@@ -261,6 +271,16 @@ const en = {
     "Date has wrong format. Use one of these formats instead: YYYY-MM-DD.",
 };
 const my: Record<keyof typeof en, string> = {
+  weeklyFinancePeriod: "ဘဏ္ဍာရေး မှတ်တမ်း ကာလ",
+  weeklyFinancePeriodHint:
+    "တောင်ကြီးဒေသအချိန်အရ တနင်္လာနေ့မှ တနင်္ဂနွေနေ့အထိ ဖြစ်သည်။ အပတ် သို့မဟုတ် ရက်စွဲကာလ ရွေးချယ်ပါ။",
+  weeklyFinanceCurrent: "ယခုအပတ်",
+  weeklyFinancePrevious: "ပြီးခဲ့သောအပတ်",
+  weeklyFinanceApply: "ရက်စွဲကာလ အသုံးပြုရန်",
+  weeklyFinanceDraft: "ပြောင်းလဲထားသော ရက်စွဲများကို အသုံးမပြုရသေးပါ။",
+  weeklyFinanceTools: "အခြား ဘဏ္ဍာရေး လုပ်ဆောင်ချက်များ",
+  weeklyFinancePending:
+    "ရက်စွဲအားလုံး၏ ဆိုင်းငံ့မှတ်တမ်းများကို ရွေးချယ်ထားသော ကာလ၏ အတည်ပြု စုစုပေါင်းငွေများနှင့် သီးခြား ဖော်ပြထားသည်။",
   frTitle: "ဘဏ္ဍာရေး အစီရင်ခံစာများ",
   frDescription: "ရွေးချယ်ထားသော ကာလအလိုက် နေ့စဉ်နှင့် လစဉ် ဘဏ္ဍာရေး အစီရင်ခံစာများ ထုတ်ယူပါ။",
   frDailyDonations: "နေ့စဉ် အလှူငွေ အစီရင်ခံစာ",

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/Card";
@@ -468,7 +468,15 @@ function HistoryContent() {
   const { l, locale, language } = useFinanceLabels();
   const a = auditLabels[language];
   const [kind, setKind] = useState<FinancialEntity>("Donation");
-  const [filters, setFilters] = useState<Filters>(emptyFilters);
+  const [search] = useSearchParams();
+  const [filters, setFilters] = useState<Filters>(() => {
+    const next = {
+      ...emptyFilters,
+      start: search.get("start_date") ?? "",
+      end: search.get("end_date") ?? "",
+    };
+    return validDates(next) ? next : emptyFilters;
+  });
   const [selected, setSelected] = useState<DecisionTarget | null>(null);
   const [page, setPage] = useState(1);
   const valid = validDates(filters);
@@ -542,8 +550,20 @@ function HistoryContent() {
               className={selectClass}
               value={kind}
               onChange={(event) => {
-                setKind(event.target.value as FinancialEntity);
-                reset();
+                const nextKind = event.target.value as FinancialEntity;
+                setKind(nextKind);
+                setFilters((previous) =>
+                  kind !== "FinancialAdjustment" &&
+                  nextKind !== "FinancialAdjustment"
+                    ? {
+                        ...emptyFilters,
+                        start: previous.start,
+                        end: previous.end,
+                      }
+                    : emptyFilters,
+                );
+                setSelected(null);
+                setPage(1);
               }}
             >
               {kinds.map((value) => (
