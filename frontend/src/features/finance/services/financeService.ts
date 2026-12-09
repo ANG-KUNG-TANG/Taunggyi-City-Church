@@ -1,4 +1,4 @@
-import { apiClient } from "@/api/client";
+import { financeHttp } from "@/features/finance/services/financeHttp";
 import { API_ENDPOINTS } from "@/api/endpoints";
 
 import type {
@@ -37,7 +37,7 @@ export const financeService = {
   /* ------------------------------------------------------------------------ */
 
   async getDonations(params: DonationListFilters = {}): Promise<Donation[]> {
-    const response = await apiClient.get<Donation[]>(
+    const response = await financeHttp.get<Donation[]>(
       API_ENDPOINTS.finance.donations.list,
       { params },
     );
@@ -46,7 +46,7 @@ export const financeService = {
   },
 
   async getDonation(id: UUID): Promise<Donation> {
-    const response = await apiClient.get<Donation>(
+    const response = await financeHttp.get<Donation>(
       API_ENDPOINTS.finance.donations.detail(id),
     );
 
@@ -54,7 +54,7 @@ export const financeService = {
   },
 
   async createDonation(payload: DonationCreatePayload): Promise<Donation> {
-    const response = await apiClient.post<Donation>(
+    const response = await financeHttp.post<Donation>(
       API_ENDPOINTS.finance.donations.list,
       payload,
     );
@@ -66,7 +66,7 @@ export const financeService = {
     id: UUID,
     payload: DonationUpdatePayload,
   ): Promise<Donation> {
-    const response = await apiClient.patch<Donation>(
+    const response = await financeHttp.patch<Donation>(
       API_ENDPOINTS.finance.donations.detail(id),
       payload,
     );
@@ -78,7 +78,7 @@ export const financeService = {
     id: UUID,
     payload: AuthorizationRequestPayload,
   ): Promise<FinancialAuthorization> {
-    const response = await apiClient.post<FinancialAuthorization>(
+    const response = await financeHttp.post<FinancialAuthorization>(
       API_ENDPOINTS.finance.donations.authorise(id),
       payload,
     );
@@ -93,7 +93,7 @@ export const financeService = {
   async getFundTransactions(
     params: FundTransactionListFilters = {},
   ): Promise<FundTransaction[]> {
-    const response = await apiClient.get<FundTransaction[]>(
+    const response = await financeHttp.get<FundTransaction[]>(
       API_ENDPOINTS.finance.fundTransactions.list,
       { params },
     );
@@ -102,7 +102,7 @@ export const financeService = {
   },
 
   async getFundTransaction(id: UUID): Promise<FundTransaction> {
-    const response = await apiClient.get<FundTransaction>(
+    const response = await financeHttp.get<FundTransaction>(
       API_ENDPOINTS.finance.fundTransactions.detail(id),
     );
 
@@ -112,7 +112,7 @@ export const financeService = {
   async createFundTransaction(
     payload: FundTransactionCreatePayload,
   ): Promise<FundTransaction> {
-    const response = await apiClient.post<FundTransaction>(
+    const response = await financeHttp.post<FundTransaction>(
       API_ENDPOINTS.finance.fundTransactions.list,
       payload,
     );
@@ -124,7 +124,7 @@ export const financeService = {
     id: UUID,
     payload: FundTransactionUpdatePayload,
   ): Promise<FundTransaction> {
-    const response = await apiClient.patch<FundTransaction>(
+    const response = await financeHttp.patch<FundTransaction>(
       API_ENDPOINTS.finance.fundTransactions.detail(id),
       payload,
     );
@@ -136,7 +136,7 @@ export const financeService = {
     id: UUID,
     payload: AuthorizationRequestPayload,
   ): Promise<FinancialAuthorization> {
-    const response = await apiClient.post<FinancialAuthorization>(
+    const response = await financeHttp.post<FinancialAuthorization>(
       API_ENDPOINTS.finance.fundTransactions.authorise(id),
       payload,
     );
@@ -156,7 +156,7 @@ export const financeService = {
       fund_transaction_id?: UUID;
     } = {},
   ): Promise<FinancialAdjustment[]> {
-    const response = await apiClient.get<FinancialAdjustment[]>(
+    const response = await financeHttp.get<FinancialAdjustment[]>(
       API_ENDPOINTS.finance.adjustments.list,
       { params },
     );
@@ -165,7 +165,7 @@ export const financeService = {
   },
 
   async getAdjustment(id: UUID): Promise<FinancialAdjustment> {
-    const response = await apiClient.get<FinancialAdjustment>(
+    const response = await financeHttp.get<FinancialAdjustment>(
       API_ENDPOINTS.finance.adjustments.detail(id),
     );
 
@@ -175,7 +175,7 @@ export const financeService = {
   async createAdjustment(
     payload: FinancialAdjustmentCreatePayload,
   ): Promise<FinancialAdjustment> {
-    const response = await apiClient.post<FinancialAdjustment>(
+    const response = await financeHttp.post<FinancialAdjustment>(
       API_ENDPOINTS.finance.adjustments.list,
       payload,
     );
@@ -187,7 +187,7 @@ export const financeService = {
     id: UUID,
     payload: FinancialAdjustmentUpdatePayload,
   ): Promise<FinancialAdjustment> {
-    const response = await apiClient.patch<FinancialAdjustment>(
+    const response = await financeHttp.patch<FinancialAdjustment>(
       API_ENDPOINTS.finance.adjustments.detail(id),
       payload,
     );
@@ -199,7 +199,7 @@ export const financeService = {
     id: UUID,
     payload: AuthorizationRequestPayload,
   ): Promise<FinancialAuthorization> {
-    const response = await apiClient.post<FinancialAuthorization>(
+    const response = await financeHttp.post<FinancialAuthorization>(
       API_ENDPOINTS.finance.adjustments.authorise(id),
       payload,
     );
@@ -214,7 +214,7 @@ export const financeService = {
   async getAuditHistory(
     params: FinancialAuditFilters = {},
   ): Promise<PaginatedResponse<FinancialAuditRecord>> {
-    const response = await apiClient.get<
+    const response = await financeHttp.get<
       PaginatedResponse<FinancialAuditRecord>
     >(API_ENDPOINTS.finance.auditHistory, { params });
 
@@ -228,7 +228,7 @@ export const financeService = {
   async getFinancialSummary(
     params: FinancialDateRangeFilter = {},
   ): Promise<FinancialSummaryResponse> {
-    const response = await apiClient.get<FinancialSummaryResponse>(
+    const response = await financeHttp.get<FinancialSummaryResponse>(
       API_ENDPOINTS.finance.reports.summary,
       { params },
     );
@@ -237,7 +237,7 @@ export const financeService = {
   },
 
   async getDailyFundReport(date: string): Promise<DailyFundReportResponse> {
-    const response = await apiClient.get<DailyFundReportResponse>(
+    const response = await financeHttp.get<DailyFundReportResponse>(
       API_ENDPOINTS.finance.reports.dailyFunds,
       { params: { date } },
     );
@@ -248,7 +248,7 @@ export const financeService = {
   async getDailyDonationReport(
     date: string,
   ): Promise<DailyDonationReportResponse> {
-    const response = await apiClient.get<DailyDonationReportResponse>(
+    const response = await financeHttp.get<DailyDonationReportResponse>(
       API_ENDPOINTS.finance.reports.dailyDonations,
       { params: { date } },
     );
@@ -260,7 +260,7 @@ export const financeService = {
     year: number,
     month: number,
   ): Promise<MonthlyDonationReportResponse> {
-    const response = await apiClient.get<MonthlyDonationReportResponse>(
+    const response = await financeHttp.get<MonthlyDonationReportResponse>(
       API_ENDPOINTS.finance.reports.monthlyDonations,
       { params: { year, month } },
     );
@@ -272,7 +272,7 @@ export const financeService = {
     year: number,
     month: number,
   ): Promise<MonthlyIncomeReportResponse> {
-    const response = await apiClient.get<MonthlyIncomeReportResponse>(
+    const response = await financeHttp.get<MonthlyIncomeReportResponse>(
       API_ENDPOINTS.finance.reports.monthlyIncome,
       { params: { year, month } },
     );
@@ -283,7 +283,7 @@ export const financeService = {
   async getPendingAuthorisationsReport(
     params: FinancialDateRangeFilter = {},
   ): Promise<PendingFinancialReportResponse> {
-    const response = await apiClient.get<PendingFinancialReportResponse>(
+    const response = await financeHttp.get<PendingFinancialReportResponse>(
       API_ENDPOINTS.finance.reports.pendingAuthorisations,
       { params },
     );
@@ -298,7 +298,7 @@ export const financeService = {
   async getFinancialCategories(
     scope?: FinancialCategoryScope,
   ): Promise<FinancialCategory[]> {
-    const response = await apiClient.get<FinancialCategory[]>(
+    const response = await financeHttp.get<FinancialCategory[]>(
       API_ENDPOINTS.finance.categories,
       {
         params: scope ? { scope } : undefined,

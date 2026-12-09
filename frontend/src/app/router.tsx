@@ -35,6 +35,11 @@ import { AttendanceManagementPage } from "@/features/attendance/pages/Attendance
 import FinanceDashboardPage from "@/features/finance/pages/FinanceDashboardPage";
 import { FinancialAuditHistoryPage } from "@/features/finance/pages/FinancialAuditHistoryPage";
 import { DonationManagementPage } from "@/features/finance/pages/DonationManagementPage";
+import { FundTransactionManagementPage } from "@/features/finance/pages/FundTransactionManagementPage";
+import { FinancialAuthorizationPage } from "@/features/finance/pages/FinancialAuthorizationPage";
+import { FinancialTransactionHistoryPage } from "@/features/finance/pages/FinancialTransactionHistoryPage";
+import { FinancialAdjustmentManagementPage } from "@/features/finance/pages/FinancialAdjustmentManagementPage";
+import { FinancialReportsPage } from "@/features/finance/pages/FinancialReportsPage";
 
 import { ReportsDashboardPage } from "@/features/reports/pages/ReportsDashboardPage";
 import { DashboardPage } from "@/features/dashboard/pages/DashboardPage";
@@ -160,6 +165,31 @@ export function AppRouter() {
               <Route
                 path="/finance/donations"
                 element={<DonationManagementPage />}
+              />
+
+              <Route
+                path="/finance/fund-transactions"
+                element={<FundTransactionManagementPage />}
+              />
+
+              <Route
+                path="/finance/authorisations"
+                element={<FinancialAuthorizationPage />}
+              />
+
+              <Route
+                path="/finance/history"
+                element={<FinancialTransactionHistoryPage />}
+              />
+
+              <Route
+                path="/finance/adjustments"
+                element={<FinancialAdjustmentManagementPage />}
+              />
+
+              <Route
+                path="/finance/reports"
+                element={<FinancialReportsPage />}
               />
             </Route>
 

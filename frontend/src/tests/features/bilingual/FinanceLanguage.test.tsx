@@ -14,7 +14,9 @@ import { ProtectedRoute } from "@/app/ProtectedRoute";
 import { ROLE_ACCESS } from "@/permissions/roleAccess";
 import { LanguageSelector } from "@/components/ui/LanguageSelector";
 import { settingsService } from "@/features/settings/services/settingsService";
-import FinanceDashboardPage from "@/features/finance/pages/FinanceDashboardPage";
+import FinanceDashboardPage, {
+  getChurchWeek,
+} from "@/features/finance/pages/FinanceDashboardPage";
 import { DonationManagementPage } from "@/features/finance/pages/DonationManagementPage";
 import { auditLabels } from "@/features/audit/i18n/auditLabels";
 import {
@@ -218,6 +220,69 @@ afterEach(() => {
 });
 
 describe("Bilingual finance and donations", () => {
+  it("uses a Monday to Sunday Taunggyi week across the UTC date boundary", () => {
+    expect(getChurchWeek(new Date("2026-12-06T18:00:00Z"))).toEqual({
+      start_date: "2026-12-07",
+      end_date: "2026-12-13",
+    });
+    expect(getChurchWeek(new Date("2026-01-01T00:00:00Z"))).toEqual({
+      start_date: "2025-12-29",
+      end_date: "2026-01-04",
+    });
+  });
+  it("defaults to this week and can select last week or all dates", async () => {
+    const user = userEvent.setup();
+    mount();
+    await waitFor(() =>
+      expect(
+        screen.getByRole("combobox", { name: translations.en.common.language }),
+      ).toBeEnabled(),
+    );
+    expect(mocks.summary).toHaveBeenLastCalledWith(getChurchWeek());
+    await user.click(
+      screen.getByRole("button", { name: en.weeklyFinancePrevious }),
+    );
+    expect(mocks.summary).toHaveBeenLastCalledWith(
+      getChurchWeek(new Date(), -1),
+    );
+    await user.click(screen.getByRole("button", { name: en.allDates }));
+    expect(mocks.summary).toHaveBeenLastCalledWith({});
+    expect(mocks.pending).toHaveBeenLastCalledWith();
+  });
+  it("keeps draft dates separate until applied and rejects inverted dates", async () => {
+    const user = userEvent.setup();
+    mount();
+    await waitFor(() =>
+      expect(
+        screen.getByRole("combobox", { name: translations.en.common.language }),
+      ).toBeEnabled(),
+    );
+    fireEvent.change(screen.getByLabelText(en.fromDate), {
+      target: { value: "2026-11-30" },
+    });
+    fireEvent.change(screen.getByLabelText(en.toDate), {
+      target: { value: "2026-11-29" },
+    });
+    expect(
+      screen.getByRole("button", { name: en.weeklyFinanceApply }),
+    ).toBeDisabled();
+    expect(mocks.summary).toHaveBeenLastCalledWith(getChurchWeek());
+    fireEvent.change(screen.getByLabelText(en.toDate), {
+      target: { value: "2026-12-06" },
+    });
+    await switchLanguage(user, "my");
+    expect(screen.getByLabelText(my.fromDate)).toHaveValue("2026-11-30");
+    expect(screen.getByLabelText(my.toDate)).toHaveValue("2026-12-06");
+    expect(mocks.summary).toHaveBeenLastCalledWith(getChurchWeek());
+    await user.click(
+      screen.getByRole("button", { name: my.weeklyFinanceApply }),
+    );
+    expect(mocks.summary).toHaveBeenLastCalledWith({
+      start_date: "2026-11-30",
+      end_date: "2026-12-06",
+    });
+  });
+
   it.each(["PASTOR", "ADMINISTRATOR"])(
     "translates the finance dashboard for %s without mixing currencies",
     async (role) => {
