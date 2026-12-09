@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import "@/api/interceptors";
 import { apiClient, refreshClient } from "@/api/client";
+import { getCookieAuthHeaders } from "@/api/csrf";
 import { authService } from "@/auth/services/authService";
 import type { AuthTokens, TokenResponse } from "@/auth/auth.types";
 import {
@@ -293,6 +294,103 @@ describe("API authentication interceptors", () => {
 
     expect(refreshSpy).not.toHaveBeenCalled();
 
+    expect(getAccessToken()).toBe("another-account-token");
+  });
+
+  it("does not retry an ordinary request from an earlier account", async () => {
+    const started = deferred<void>();
+    const release = deferred<void>();
+    const refreshSpy = vi.spyOn(refreshClient, "post");
+    const adapter = vi.fn(async (config: InternalAxiosRequestConfig) => {
+      started.resolve();
+      await release.promise;
+      return reject401(config);
+    });
+    installAdapter(adapter);
+
+    const pending = apiClient.get("/members/");
+    const rejection = expect(pending).rejects.toBeInstanceOf(AxiosError);
+    await started.promise;
+    setAuthTokens({ ...initialTokens, accessToken: "another-account-token" });
+    release.resolve();
+    await rejection;
+
+    expect(adapter).toHaveBeenCalledTimes(1);
+    expect(refreshSpy).not.toHaveBeenCalled();
+    expect(getAccessToken()).toBe("another-account-token");
+  });
+
+  it("discards an ordinary successful response from a previous session", async () => {
+    const started = deferred<void>();
+    const release = deferred<void>();
+    installAdapter(async (config) => {
+      started.resolve();
+      await release.promise;
+      return makeResponse(config, 200, { privateRecord: "old session" });
+    });
+    const pending = apiClient.get("/attendance/");
+    const rejection = expect(pending).rejects.toThrow(
+      "authentication session has changed",
+    );
+    await started.promise;
+    clearAuthTokens();
+    release.resolve();
+    await rejection;
+    expect(getAccessToken()).toBeNull();
+  });
+
+  it("does not initiate a refresh for an anonymous 401 response", async () => {
+    clearAuthTokens();
+    const refreshSpy = vi.spyOn(refreshClient, "post");
+    installAdapter(async (config) => reject401(config));
+    await expect(apiClient.get("/protected/")).rejects.toBeInstanceOf(
+      AxiosError,
+    );
+    expect(refreshSpy).not.toHaveBeenCalled();
+    expect(getAccessToken()).toBeNull();
+  });
+
+  it("does not refresh or retry a forbidden response", async () => {
+    const refreshSpy = vi.spyOn(refreshClient, "post");
+    const adapter = vi.fn(async (config: InternalAxiosRequestConfig) => {
+      throw new AxiosError(
+        "Forbidden",
+        "ERR_BAD_REQUEST",
+        config,
+        undefined,
+        makeResponse(config, 403, { detail: "Forbidden" }),
+      );
+    });
+    installAdapter(adapter);
+    await expect(apiClient.get("/protected/")).rejects.toMatchObject({
+      response: { status: 403 },
+    });
+    expect(adapter).toHaveBeenCalledTimes(1);
+    expect(refreshSpy).not.toHaveBeenCalled();
+    expect(getAccessToken()).toBe(initialTokens.accessToken);
+  });
+
+  it("does not send a stale refresh after asynchronous CSRF initialization", async () => {
+    const started = deferred<void>();
+    const release = deferred<Record<string, string>>();
+    vi.mocked(getCookieAuthHeaders).mockImplementationOnce(() => {
+      started.resolve();
+      return release.promise;
+    });
+    const refreshSpy = vi.spyOn(refreshClient, "post");
+    installAdapter(async (config) => reject401(config));
+    const pending = apiClient.get("/protected/");
+    const rejection = expect(pending).rejects.toThrow(
+      "authentication session changed before refresh",
+    );
+    await started.promise;
+    setAuthTokens({ ...initialTokens, accessToken: "another-account-token" });
+    release.resolve({
+      "X-CSRFToken": "test-csrf-token",
+      "X-Auth-Transport": "cookie",
+    });
+    await rejection;
+    expect(refreshSpy).not.toHaveBeenCalled();
     expect(getAccessToken()).toBe("another-account-token");
   });
 });
