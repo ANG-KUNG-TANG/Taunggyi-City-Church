@@ -394,3 +394,38 @@ describe("API authentication interceptors", () => {
     expect(getAccessToken()).toBe("another-account-token");
   });
 });
+
+it("rejects a refresh response belonging to another browser session", async () => {
+  clearAuthTokens();
+  const previousAdapter = apiClient.defaults.adapter;
+  Object.defineProperty(navigator, "locks", {
+    configurable: true,
+    value: undefined,
+  });
+  setAuthTokens({ ...initialTokens, sessionId: "original-session" });
+  const refresh = vi
+    .spyOn(refreshClient, "post")
+    .mockResolvedValue(
+      makeResponse({} as InternalAxiosRequestConfig, 200, refreshedResponse),
+    );
+  const adapter = vi.fn(async (config: InternalAxiosRequestConfig) =>
+    reject401(config),
+  );
+  installAdapter(adapter);
+  try {
+    await expect(apiClient.get("/protected/")).rejects.toThrow(
+      "authentication session changed during refresh",
+    );
+    expect(refresh).toHaveBeenCalledWith(
+      "/auth/refresh/",
+      { session_id: "original-session" },
+      expect.objectContaining({ headers: expect.any(Object) }),
+    );
+    expect(adapter).toHaveBeenCalledTimes(1);
+    expect(getAccessToken()).toBeNull();
+  } finally {
+    apiClient.defaults.adapter = previousAdapter;
+    vi.restoreAllMocks();
+    clearAuthTokens();
+  }
+});

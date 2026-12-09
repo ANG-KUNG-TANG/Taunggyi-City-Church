@@ -8,6 +8,7 @@ import {
   expireAuthSession,
   getAccessToken,
   getAuthSessionVersion,
+  getAuthSessionId,
   updateAuthTokensForSession,
 } from "@/auth/tokenStore";
 
@@ -49,12 +50,14 @@ function mapTokenResponse(data: TokenResponse): AuthTokens {
 
   return {
     accessToken: data.access_token,
+    sessionId: data.session_id,
     expiresIn: data.expires_in,
     expiresAt: data.expires_at,
   };
 }
 
 async function requestNewTokens(expectedVersion: number): Promise<AuthTokens> {
+  const sessionId = getAuthSessionId();
   const performRefresh = async (): Promise<AuthTokens> => {
     if (getAuthSessionVersion() !== expectedVersion) {
       throw new Error("The authentication session has changed.");
@@ -69,10 +72,13 @@ async function requestNewTokens(expectedVersion: number): Promise<AuthTokens> {
 
     const response = await refreshClient.post<TokenResponse>(
       API_ENDPOINTS.auth.refresh,
-      {},
+      sessionId ? { session_id: sessionId } : {},
       { headers },
     );
 
+    if (sessionId && response.data.session_id !== sessionId) {
+      throw new Error("The authentication session changed during refresh.");
+    }
     const tokens = mapTokenResponse(response.data);
 
     const updated = updateAuthTokensForSession(tokens, expectedVersion);

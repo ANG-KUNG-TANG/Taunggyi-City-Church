@@ -10,6 +10,7 @@ import type {
 import {
   clearAuthTokens,
   getAuthSessionVersion,
+  getAuthSessionId,
   invalidatePendingTokenUpdates,
   setAuthTokens,
 } from "@/auth/tokenStore";
@@ -19,6 +20,8 @@ function mapTokenResponse(data: TokenResponse): AuthTokens {
     !data ||
     typeof data.access_token !== "string" ||
     !data.access_token ||
+    typeof data.session_id !== "string" ||
+    !data.session_id ||
     typeof data.expires_at !== "string" ||
     !data.expires_at ||
     !Number.isFinite(data.expires_in) ||
@@ -33,6 +36,7 @@ function mapTokenResponse(data: TokenResponse): AuthTokens {
   }
   return {
     accessToken: data.access_token,
+    sessionId: data.session_id,
     expiresIn: data.expires_in,
     expiresAt: data.expires_at,
   };
@@ -48,7 +52,11 @@ function assertCurrent(expectedVersion: number): void {
 // invalidates older results immediately, even while a request is in flight.
 let transitionTail: Promise<void> = Promise.resolve();
 function enqueue<T>(operation: () => Promise<T>): Promise<T> {
-  const result = transitionTail.then(operation);
+  const result = transitionTail.then(() =>
+    navigator.locks
+      ? navigator.locks.request("tcc-auth-refresh", operation)
+      : operation(),
+  );
   transitionTail = result.then(
     () => undefined,
     () => undefined,
@@ -107,6 +115,7 @@ function restoreSession(): Promise<TokenResponse> {
 }
 
 function logout(): Promise<LogoutResponse> {
+  const sessionId = getAuthSessionId();
   invalidatePendingTokenUpdates();
   const expectedVersion = getAuthSessionVersion();
   return enqueue(async () => {
@@ -115,8 +124,8 @@ function logout(): Promise<LogoutResponse> {
       const headers = await getCookieAuthHeaders();
       assertCurrent(expectedVersion);
       const response = await apiClient.post<LogoutResponse>(
-        API_ENDPOINTS.auth.logout,
-        {},
+        API_ENDPOINTS.auth.cookieLogout,
+        sessionId ? { session_id: sessionId } : {},
         { headers },
       );
       assertCurrent(expectedVersion);

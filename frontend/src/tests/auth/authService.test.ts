@@ -119,7 +119,11 @@ describe("authentication service lifecycle", () => {
     release.resolve({ data: response });
     await rejection;
     await expect(logout).resolves.toEqual({ detail: "Logged out" });
-    expect(post).toHaveBeenLastCalledWith("/auth/logout/", {}, { headers });
+    expect(post).toHaveBeenLastCalledWith(
+      "/auth/logout/cookie/",
+      {},
+      { headers },
+    );
     expect(getAccessToken()).toBeNull();
   });
 
@@ -155,4 +159,19 @@ describe("authentication service lifecycle", () => {
     await rejection;
     expect(getAccessToken()).toBe("newer-token");
   });
+});
+
+it("binds cookie logout to the session returned by login", async () => {
+  const post = vi
+    .spyOn(apiClient, "post")
+    .mockResolvedValueOnce({ data: response })
+    .mockResolvedValueOnce({ data: { detail: "Logged out" } });
+  await authService.login(credentials);
+  await authService.logout();
+  expect(post).toHaveBeenLastCalledWith(
+    "/auth/logout/cookie/",
+    { session_id: response.session_id },
+    { headers },
+  );
+  expect(getAccessToken()).toBeNull();
 });

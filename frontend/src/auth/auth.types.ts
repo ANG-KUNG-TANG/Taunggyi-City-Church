@@ -33,6 +33,7 @@ export interface LogoutResponse {
 
 export interface AuthTokens {
   accessToken: string;
+  sessionId?: string;
   expiresIn: number;
   expiresAt: string;
 }
