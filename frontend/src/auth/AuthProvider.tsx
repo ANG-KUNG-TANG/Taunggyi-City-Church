@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 import { AuthContext } from "@/auth/AuthContext";
@@ -10,31 +10,37 @@ interface AuthProviderProps {
   children: ReactNode;
 }
 
+const signedOut: AuthState = {
+  user: null,
+  isAuthenticated: false,
+  isLoading: false,
+};
+
 export function AuthProvider({ children }: AuthProviderProps) {
   const [authState, setAuthState] = useState<AuthState>({
-    user: null,
-    isAuthenticated: false,
+    ...signedOut,
     isLoading: true,
   });
+  const operation = useRef(0);
+  const mounted = useRef(false);
 
   useEffect(() => {
+    mounted.current = true;
+    const current = ++operation.current;
     let active = true;
+    const isCurrent = () => active && operation.current === current;
 
     const unsubscribe = subscribeToAuthExpiration(() => {
       if (active) {
-        setAuthState({
-          user: null,
-          isAuthenticated: false,
-          isLoading: false,
-        });
+        operation.current += 1;
+        setAuthState(signedOut);
       }
     });
 
     authService
       .restoreSession()
       .then((response) => {
-        if (!active) return;
-
+        if (!isCurrent()) return;
         setAuthState({
           user: response.user,
           isAuthenticated: true,
@@ -42,79 +48,58 @@ export function AuthProvider({ children }: AuthProviderProps) {
         });
       })
       .catch(() => {
-        if (!active) return;
-
+        if (!isCurrent()) return;
         authService.clearSession();
-
-        setAuthState({
-          user: null,
-          isAuthenticated: false,
-          isLoading: false,
-        });
+        setAuthState(signedOut);
       });
 
     return () => {
       active = false;
+      mounted.current = false;
+      operation.current += 1;
       unsubscribe();
     };
   }, []);
 
   async function login(credentials: LoginRequest): Promise<AuthUser> {
-    setAuthState((previous) => ({
-      ...previous,
-      isLoading: true,
-    }));
+    const current = ++operation.current;
+    const isCurrent = () => mounted.current && operation.current === current;
+    setAuthState({ ...signedOut, isLoading: true });
 
     try {
       const response = await authService.login(credentials);
-
+      if (!isCurrent()) {
+        throw new Error("The authentication session has changed.");
+      }
       setAuthState({
         user: response.user,
         isAuthenticated: true,
         isLoading: false,
       });
-
       return response.user;
     } catch (error) {
-      authService.clearSession();
-
-      setAuthState({
-        user: null,
-        isAuthenticated: false,
-        isLoading: false,
-      });
-
+      if (isCurrent()) {
+        authService.clearSession();
+        setAuthState(signedOut);
+      }
       throw error;
     }
   }
 
   async function logout(): Promise<void> {
-    setAuthState((previous) => ({
-      ...previous,
-      isLoading: true,
-    }));
-
+    const current = ++operation.current;
+    setAuthState({ ...signedOut, isLoading: true });
     try {
       await authService.logout();
     } finally {
-      authService.clearSession();
-
-      setAuthState({
-        user: null,
-        isAuthenticated: false,
-        isLoading: false,
-      });
+      if (mounted.current && operation.current === current) {
+        setAuthState(signedOut);
+      }
     }
   }
 
   return (
-    <AuthContext.Provider
-      value={{
-        ...authState,
-        login,
-        logout,
-      }}
-    >
+    <AuthContext.Provider value={{ ...authState, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
