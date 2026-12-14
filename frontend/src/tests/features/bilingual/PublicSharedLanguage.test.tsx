@@ -187,7 +187,7 @@ describe("Public website and shared bilingual interfaces", () => {
     mount(<HomePage />);
     await switchLanguage(user, "my");
     expect(
-      screen.getByRole("heading", { name: my.homeHeading }),
+      screen.getByRole("heading", { name: "ယုံကြည်ခြင်း။ မျှော်လင့်ခြင်း။ အသိုင်းအဝိုင်း။" }),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
@@ -353,7 +353,7 @@ describe("Public website and shared bilingual interfaces", () => {
     first.unmount();
     mount(<HomePage />);
     expect(
-      screen.getByRole("heading", { name: my.homeHeading }),
+      screen.getByRole("heading", { name: "ယုံကြည်ခြင်း။ မျှော်လင့်ခြင်း။ အသိုင်းအဝိုင်း။" }),
     ).toBeInTheDocument();
     expect(document.documentElement.lang).toBe("my");
     expect(get).not.toHaveBeenCalled();
