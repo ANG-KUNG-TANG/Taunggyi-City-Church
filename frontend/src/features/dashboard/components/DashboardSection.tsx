@@ -23,7 +23,7 @@ export function DashboardSection<T>({
   return (
     <section
       aria-label={title}
-      className="min-w-0 space-y-4 rounded-xl border border-border bg-white p-5"
+      className="tcc-pulse-section min-w-0 space-y-3 rounded-xl border border-border bg-white p-4"
     >
       <h2 className="text-lg font-semibold text-primary">{title}</h2>
 
@@ -66,10 +66,10 @@ interface DashboardStatProps {
 
 export function DashboardStat({ label, value }: DashboardStatProps) {
   return (
-    <div className="min-w-0 rounded-xl border border-border bg-ivory p-4">
+    <div className="tcc-pulse-stat min-w-0 rounded-lg border border-border bg-white p-3">
       <dt className="text-sm font-medium text-text-secondary">{label}</dt>
 
-      <dd className="mt-2 break-words text-2xl font-bold tabular-nums text-primary">
+      <dd className="mt-1 break-words text-2xl font-bold tabular-nums text-primary">
         {value}
       </dd>
     </div>

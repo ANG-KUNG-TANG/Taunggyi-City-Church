@@ -1,57 +1,59 @@
 import {
   CalendarCheck,
+  CalendarDays,
   ChartNoAxesCombined,
-  LayoutDashboard,
+  Activity,
   MapPinned,
+  PanelLeftClose,
+  PanelLeftOpen,
   Megaphone,
   ShieldCheck,
   Users,
   Wallet,
+  X,
 } from "lucide-react";
-
 import type { LucideIcon } from "lucide-react";
-
 import { NavLink } from "react-router-dom";
-
 import { useAuth } from "@/auth/hooks/useAuth";
 import { useLanguage } from "@/i18n/useLanguage";
+import { useSharedLabels } from "@/i18n/sharedLabels";
+import { workspaceLabels } from "@/i18n/workspaceLabels";
 import { NAVIGATION_ITEMS } from "@/permissions/navigation";
 import { hasRole } from "@/permissions/roleAccess";
-
 import { UserDropdown } from "./UserDropdown";
 
 interface SidebarProps {
   isOpen: boolean;
   onClose: () => void;
+  isCollapsed: boolean;
+  onToggleCollapse: () => void;
 }
 
-/* -------------------------------------------------------------------------- */
-/* Navigation icons                                                           */
-/* -------------------------------------------------------------------------- */
-
 const NAVIGATION_ICONS: Record<string, LucideIcon> = {
-  "/dashboard": LayoutDashboard,
+  "/dashboard": Activity,
   "/members": Users,
   "/attendance": CalendarCheck,
   "/zones": MapPinned,
-  "/activities": CalendarCheck,
+  "/activities": CalendarDays,
   "/announcements": Megaphone,
   "/reports": ChartNoAxesCombined,
   "/finance": Wallet,
   "/administration": ShieldCheck,
 };
 
-/* -------------------------------------------------------------------------- */
-/* Sidebar                                                                    */
-/* -------------------------------------------------------------------------- */
-
-export function Sidebar({ isOpen, onClose }: SidebarProps) {
+export function Sidebar({
+  isOpen,
+  onClose,
+  isCollapsed,
+  onToggleCollapse,
+}: SidebarProps) {
   const { user } = useAuth();
-
-  const { translations: t } = useLanguage();
-
+  const { language, translations: t } = useLanguage();
+  const { labels: l } = useSharedLabels();
+  const labels = workspaceLabels[language];
+  const toggleLabel = isCollapsed ? labels.expand : labels.collapse;
   const navigationLabels: Record<string, string> = {
-    "/dashboard": t.common.dashboard,
+    "/dashboard": labels.pulse,
     "/members": t.common.members,
     "/attendance": t.common.attendance,
     "/zones": t.common.zones,
@@ -61,113 +63,100 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
     "/finance": t.common.finance,
     "/administration": t.common.administration,
   };
-
-  /* ------------------------------------------------------------------------ */
-  /* Permission-filtered navigation                                           */
-  /* ------------------------------------------------------------------------ */
-
   const visibleItems = NAVIGATION_ITEMS.filter(
     (item) => item.path !== "/settings" && hasRole(user, item.allowedRoles),
   );
-
-  const mainItems = visibleItems.filter(
-    (item) => item.path !== "/administration",
-  );
-
+  const groups = [
+    { label: labels.workspace, paths: ["/dashboard"] },
+    { label: labels.community, paths: ["/members", "/attendance", "/zones"] },
+    { label: labels.ministry, paths: ["/activities", "/announcements"] },
+    { label: labels.operations, paths: ["/reports", "/finance"] },
+  ];
   const footerItems = visibleItems.filter(
     (item) => item.path === "/administration",
   );
 
-  /* ------------------------------------------------------------------------ */
-  /* Navigation item renderer                                                 */
-  /* ------------------------------------------------------------------------ */
-
   function renderItem(item: (typeof NAVIGATION_ITEMS)[number]) {
     const Icon = NAVIGATION_ICONS[item.path];
-
+    const label = navigationLabels[item.path] ?? item.label;
     return (
       <NavLink
         key={item.path}
         to={item.path}
         end={item.path === "/dashboard"}
         onClick={onClose}
+        title={label}
         className={({ isActive }) =>
-          `flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors ${
-            isActive
-              ? "bg-primary-light text-primary"
-              : "text-text-secondary hover:bg-sage hover:text-primary"
-          }`
+          `tcc-workspace-link${isActive ? " is-active" : ""}`
         }
       >
-        {Icon && <Icon size={19} className="shrink-0" aria-hidden="true" />}
-
-        <span className="min-w-0 break-words leading-relaxed">
-          {navigationLabels[item.path] ?? item.label}
-        </span>
+        {Icon && <Icon size={20} className="shrink-0" aria-hidden="true" />}
+        <span className="tcc-workspace-link-label">{label}</span>
       </NavLink>
     );
   }
 
-  /* ------------------------------------------------------------------------ */
-  /* Sidebar layout                                                           */
-  /* ------------------------------------------------------------------------ */
-
   return (
     <aside
-      className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-border bg-white transition-transform duration-300 lg:translate-x-0 ${
-        isOpen
-          ? "visible translate-x-0"
-          : "invisible -translate-x-full lg:visible"
-      }`}
+      id="tcc-workspace-sidebar"
+      className="tcc-workspace-sidebar"
+      data-open={isOpen}
     >
-      {/* Church branding */}
-
-      <div className="flex min-h-20 shrink-0 items-center gap-3 border-b border-border px-6 py-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-white">
-          <span className="text-lg font-bold">TCC</span>
-        </div>
-
-        <div className="min-w-0">
-          <h1 className="text-sm font-bold text-primary">{t.common.appName}</h1>
-
-          <p className="text-xs leading-relaxed text-text-secondary">
+      <div className="tcc-workspace-brand">
+        <img src={`${import.meta.env.BASE_URL}tcc/logo.jpg`} alt="" />
+        <div className="tcc-workspace-brand-text">
+          <p className="tcc-workspace-name">{t.common.appName}</p>
+          <p className="tcc-workspace-subtitle">
             {t.common.communityManagement}
           </p>
         </div>
-      </div>
-
-      {/* Main navigation */}
-
-      <nav
-        aria-label={t.common.mainMenu}
-        className="flex min-h-0 flex-1 flex-col"
-      >
-        <div
-          data-sidebar-section="main"
-          className="min-h-0 flex-1 space-y-2 overflow-y-auto px-4 py-6"
+        <button
+          id="tcc-mobile-close"
+          type="button"
+          aria-label={l.closeNavigation}
+          onClick={onClose}
+          className="tcc-workspace-mobile-close"
         >
-          <p className="mb-4 px-3 text-xs font-semibold text-text-secondary">
-            {t.common.mainMenu}
-          </p>
-
-          {mainItems.map(renderItem)}
+          <X size={21} aria-hidden="true" />
+        </button>
+      </div>
+      <button
+        type="button"
+        onClick={onToggleCollapse}
+        aria-label={toggleLabel}
+        title={toggleLabel}
+        aria-controls="tcc-workspace-sidebar"
+        aria-expanded={!isCollapsed}
+        className="tcc-workspace-desktop-toggle"
+      >
+        {isCollapsed ? (
+          <PanelLeftOpen size={21} aria-hidden="true" />
+        ) : (
+          <PanelLeftClose size={21} aria-hidden="true" />
+        )}
+      </button>
+      <nav aria-label={t.common.mainMenu} className="tcc-workspace-nav">
+        <div data-sidebar-section="main" className="tcc-workspace-scroll">
+          {groups.map((group) => {
+            const items = visibleItems.filter((item) =>
+              group.paths.includes(item.path),
+            );
+            if (!items.length) return null;
+            return (
+              <div key={group.paths[0]} className="tcc-workspace-group">
+                <p className="tcc-workspace-group-label">{group.label}</p>
+                {items.map(renderItem)}
+              </div>
+            );
+          })}
         </div>
-
-        {/* Administrator-only footer */}
-
         {footerItems.length > 0 && (
-          <div
-            data-sidebar-section="footer"
-            className="shrink-0 border-t border-border px-4 py-2"
-          >
+          <div data-sidebar-section="footer" className="tcc-workspace-admin">
             {footerItems.map(renderItem)}
           </div>
         )}
       </nav>
-
-      {/* Personal account navigation */}
-
-      <div className="shrink-0 border-t border-border px-4 py-3">
+      <div className="tcc-workspace-account">
         <UserDropdown onNavigate={onClose} />
       </div>
     </aside>

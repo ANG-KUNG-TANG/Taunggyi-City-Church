@@ -256,14 +256,14 @@ describe("Sidebar account navigation", () => {
     {
       role: ROLE_CODES.ZONE_LEADER,
 
-      visible: ["Dashboard", "Members", "Attendance", "Reports"],
+      visible: ["Church Pulse", "Members", "Attendance", "Reports"],
     },
 
     {
       role: ROLE_CODES.PASTOR,
 
       visible: [
-        "Dashboard",
+        "Church Pulse",
         "Members",
         "Attendance",
         "Zones",
@@ -278,7 +278,7 @@ describe("Sidebar account navigation", () => {
       role: ROLE_CODES.ADMINISTRATOR,
 
       visible: [
-        "Dashboard",
+        "Church Pulse",
         "Activities",
         "Announcements",
         "Finance",

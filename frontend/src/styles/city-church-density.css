@@ -1,0 +1,133 @@
+/* Compact staff workspace. Public and authentication layouts are unaffected. */
+.tcc-workspace-main {
+  /* Local overrides for the existing Tailwind theme; semantic danger/success stay intact. */
+  --color-primary: #175a65;
+  --color-primary-dark: #193a43;
+  --color-primary-light: #e5eff0;
+  --color-ivory: #f7f9f7;
+  --color-sage: #e5eff0;
+  --color-text-primary: #193a43;
+  --color-text-secondary: #52696d;
+  --color-border: #dce6e5;
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  box-sizing: border-box;
+}
+
+/* Retain each table's existing columns, widths, wrapping rules and semantics. */
+.tcc-workspace-main table {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.tcc-workspace-main table > :is(thead, tbody, tfoot) > tr > :is(th, td) {
+  padding: 0.45rem 0.7rem;
+  vertical-align: middle;
+}
+.tcc-workspace-main table > thead > tr {
+  background-color: #edf3f4;
+}
+.tcc-workspace-main table > tbody > tr:hover {
+  background-color: #f1f7f7;
+}
+/* Preserve scrollability for wide tables, including tables without a utility wrapper. */
+.tcc-workspace-main :where(div, section):has(> table) {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* Tighten standard list panels, without changing form controls or their touch targets. */
+.tcc-workspace-main > .space-y-6:has(table) > :not(:last-child) {
+  margin-block-end: 1rem;
+}
+.tcc-workspace-main
+  .rounded-xl.border.bg-white:has(> .overflow-x-auto > table) {
+  padding: 1rem;
+}
+
+/* Church Pulse: compact, role-aware welcome and live summary cards. */
+.tcc-workspace-main .tcc-pulse-hero {
+  background: linear-gradient(112deg, #193a43, #175a65);
+}
+.tcc-workspace-main .tcc-pulse-motto {
+  border-top: 1px solid rgb(255 255 255 / 20%);
+  padding-top: 0.6rem;
+  color: #f1d292;
+  line-height: 1.6;
+}
+.tcc-workspace-main .tcc-pulse-section {
+  border-color: #dce6e5;
+}
+.tcc-workspace-main .tcc-pulse-stat {
+  border-inline-start: 3px solid #8eb8bc;
+  background: #f8fbfb;
+}
+@media (max-width: 639px) {
+  .tcc-workspace-main table > :is(thead, tbody, tfoot) > tr > :is(th, td) {
+    padding: 0.6rem 0.65rem;
+  }
+  .tcc-workspace-main
+    .rounded-xl.border.bg-white:has(> .overflow-x-auto > table) {
+    padding: 0.75rem;
+  }
+}
+
+/* TCC reference sheet style v1. */
+/* Scope to the authenticated workspace, keeping public and login pages intact. */
+.tcc-workspace-main {
+  max-width: none;
+}
+
+.tcc-workspace-main table {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+/* Neutral header and subtle horizontal dividers, like a conventional sheet. */
+.tcc-workspace-main table > thead,
+.tcc-workspace-main table > thead > tr {
+  background-color: #fafbfa;
+  color: #52696d;
+}
+
+.tcc-workspace-main table > thead > tr > th {
+  padding: 0.48rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  vertical-align: middle;
+  border-bottom: 1px solid #e8eceb;
+}
+
+.tcc-workspace-main table > :is(tbody, tfoot) > tr > :is(th, td) {
+  padding: 0.55rem 0.65rem;
+  vertical-align: middle;
+}
+
+.tcc-workspace-main table > tbody > tr:not(:last-child) {
+  border-bottom: 1px solid #e8eceb;
+}
+
+.tcc-workspace-main table > tbody > tr:hover {
+  background-color: #f5f8f7;
+}
+
+/* Do not override semantic status colors, selected cells, column widths,
+   table controls, or any existing wrapping and scroll behavior. */
+.tcc-workspace-main
+  .rounded-xl.border.bg-white:has(> .overflow-x-auto > table) {
+  border-color: #e4e9e8;
+  box-shadow: none;
+  padding: 0.875rem;
+}
+
+@media (max-width: 639px) {
+  .tcc-workspace-main table > thead > tr > th,
+  .tcc-workspace-main table > :is(tbody, tfoot) > tr > :is(th, td) {
+    padding: 0.6rem 0.65rem;
+  }
+  .tcc-workspace-main
+    .rounded-xl.border.bg-white:has(> .overflow-x-auto > table) {
+    padding: 0.75rem;
+  }
+}

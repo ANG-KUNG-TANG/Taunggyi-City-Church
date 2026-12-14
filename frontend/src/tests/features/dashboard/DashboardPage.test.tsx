@@ -22,6 +22,7 @@ import type { AuthUser } from "@/auth/auth.types";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
 import { LANGUAGE_STORAGE_KEY } from "@/i18n/config";
 import { my } from "@/i18n/locales/my";
+import { workspaceLabels } from "@/i18n/workspaceLabels";
 
 import { DashboardPage } from "@/features/dashboard/pages/DashboardPage";
 
@@ -240,6 +241,24 @@ afterEach(() => {
 /* -------------------------------------------------------------------------- */
 
 describe("Role-based Dashboard", () => {
+  it.each([
+    [ROLE_CODES.PASTOR, workspaceLabels.en.pulsePastor],
+    [ROLE_CODES.ADMINISTRATOR, workspaceLabels.en.pulseAdministrator],
+    [ROLE_CODES.ZONE_LEADER, workspaceLabels.en.pulseZoneLeader],
+  ] as const)("shows the Church Pulse identity for %s", (role, title) => {
+    mount([role]);
+    expect(
+      screen.getByRole("heading", { name: workspaceLabels.en.pulse }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(title)).toBeInTheDocument();
+  });
+
+  it("uses a shared title for multiple roles", () => {
+    mount([ROLE_CODES.PASTOR, ROLE_CODES.ADMINISTRATOR]);
+    expect(
+      screen.getByText(workspaceLabels.en.pulseMultipleRoles),
+    ).toBeInTheDocument();
+  });
   /* ------------------------------------------------------------------------ */
   /* Zone Leader                                                              */
   /* ------------------------------------------------------------------------ */
@@ -409,7 +428,7 @@ describe("Role-based Dashboard", () => {
 
     expect(
       screen.queryByRole("heading", {
-        name: "Dashboard",
+        name: workspaceLabels.en.pulse,
       }),
     ).not.toBeInTheDocument();
 
@@ -565,7 +584,7 @@ describe("Role-based Dashboard", () => {
     await waitFor(() => {
       expect(
         screen.getByRole("heading", {
-          name: my.common.dashboard,
+          name: workspaceLabels.my.pulse,
         }),
       ).toBeInTheDocument();
     });
@@ -588,7 +607,7 @@ describe("Role-based Dashboard", () => {
 
     expect(
       screen.getByRole("heading", {
-        name: "Administrator Dashboard",
+        name: workspaceLabels.en.pulse,
       }),
     ).toBeInTheDocument();
 
