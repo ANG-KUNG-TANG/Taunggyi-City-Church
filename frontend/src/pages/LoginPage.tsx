@@ -80,9 +80,9 @@ export function LoginPage() {
           {l.welcomeBack}
         </p>
 
-        <h2 className="text-3xl font-semibold text-text-primary">
+        <h1 className="text-3xl font-semibold text-text-primary">
           {l.signInHeading}
-        </h2>
+        </h1>
 
         <p className="mt-2 text-sm leading-6 text-text-secondary">
           {l.signInDescription}
