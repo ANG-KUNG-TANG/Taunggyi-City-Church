@@ -1,7 +1,11 @@
+import { ArrowLeft, ShieldCheck } from "lucide-react";
+import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
+
 import { LanguageSelector } from "@/components/ui/LanguageSelector";
 import { useSharedLabels } from "@/i18n/sharedLabels";
-import type { ReactNode } from "react";
-import { Church, ShieldCheck } from "lucide-react";
+import { useLanguage } from "@/i18n/useLanguage";
+import "@/styles/city-church-auth.css";
 
 interface AuthLayoutProps {
   children: ReactNode;
@@ -9,47 +13,67 @@ interface AuthLayoutProps {
 
 export function AuthLayout({ children }: AuthLayoutProps) {
   const { labels: l } = useSharedLabels();
+  const { language } = useLanguage();
+  const copy = (en: string, my: string) => (language === "my" ? my : en);
+
   return (
-    <main className="min-h-screen bg-ivory">
-      <div className="grid min-h-screen lg:grid-cols-2">
-        <section className="flex flex-col justify-between bg-primary-dark p-8 text-white lg:p-12">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10">
-              <Church size={25} />
+    <main className="tcc-auth">
+      <div className="tcc-auth-grid">
+        <section className="tcc-auth-brand" aria-labelledby="tcc-auth-story">
+          <img
+            className="tcc-auth-landscape"
+            src={`${import.meta.env.BASE_URL}tcc/landscape.jpg`}
+            alt=""
+            aria-hidden="true"
+          />
+          <div className="tcc-auth-brand-inner">
+            <Link to="/" className="tcc-auth-identity">
+              <img
+                src={`${import.meta.env.BASE_URL}tcc/logo.jpg`}
+                alt=""
+                width={64}
+                height={64}
+              />
+              <div>
+                <span>{l.churchName}</span>
+                <small>{l.communityManagement}</small>
+              </div>
+            </Link>
+            <div className="tcc-auth-story">
+              <p className="tcc-auth-kicker">{l.faithFellowship}</p>
+              <p id="tcc-auth-story" className="tcc-auth-headline">
+                {copy("One Church.", "အသင်းတော်တစ်ခု။")}{" "}
+                <span>{copy("Three Communities.", "နေရာသုံးခု။")}</span>{" "}
+                <span>{copy("One Family.", "မိသားစုတစ်ခု။")}</span>
+              </p>
+              <p>{l.authHeading}</p>
+              <p className="tcc-auth-description">{l.authDescription}</p>
             </div>
-
-            <div>
-              <h1 className="font-semibold tracking-wide">{l.churchName}</h1>
-              <p className="text-xs text-white/65">{l.communityManagement}</p>
+            <div className="tcc-auth-meta">
+              <span>{copy("Est. 2017", "၂၀၁၇ ခုနှစ်တွင် စတင်ခဲ့သည်")}</span>
+              <span>
+                {copy(
+                  "Taunggyi · Pinpet · Ban Yin",
+                  "တောင်ကြီး · Pinpet · Ban Yin",
+                )}
+              </span>
             </div>
-          </div>
-
-          <div className="my-12 max-w-lg">
-            <p className="mb-4 text-sm font-medium uppercase tracking-[0.2em] text-gold">
-              {l.faithFellowship}
-            </p>
-
-            <h2 className="text-4xl font-semibold leading-tight lg:text-5xl">
-              {l.authHeading}
-            </h2>
-
-            <p className="mt-6 max-w-md leading-7 text-white/70">
-              {l.authDescription}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 text-sm text-white/60">
-            <ShieldCheck size={17} />
-            <span>{l.secureAccess}</span>
           </div>
         </section>
-
-        <section className="flex items-center justify-center px-6 py-12 lg:px-12">
-          <div className="w-full max-w-md">
-            <div className="mb-6 flex justify-end">
-              <LanguageSelector />
-            </div>
-            {children}
+        <section className="tcc-auth-panel">
+          <div className="tcc-auth-toolbar">
+            <Link to="/" className="tcc-auth-back">
+              <ArrowLeft size={18} aria-hidden="true" />
+              {copy("Return to church website", "အသင်းတော်ဝက်ဘ်ဆိုက်သို့ ပြန်ရန်")}
+            </Link>
+            <LanguageSelector />
+          </div>
+          <div className="tcc-auth-content">
+            <div className="tcc-auth-form">{children}</div>
+            <p className="tcc-auth-secure">
+              <ShieldCheck size={18} aria-hidden="true" />
+              <span>{l.secureAccess}</span>
+            </p>
           </div>
         </section>
       </div>
