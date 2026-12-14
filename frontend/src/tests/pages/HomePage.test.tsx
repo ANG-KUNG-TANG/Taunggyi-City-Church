@@ -7,12 +7,40 @@ import { HomePage } from "@/pages/HomePage";
 
 const mocks = vi.hoisted(() => ({
   usePublicChurchInformation: vi.fn(),
+  usePublicActivities: vi.fn(),
+  usePublicAnnouncements: vi.fn(),
 }));
 
 vi.mock("@/features/churchInfo/hooks/useChurchInfo", () => ({
   usePublicChurchInformation: mocks.usePublicChurchInformation,
 }));
 
+vi.mock("@/features/activities/hooks/useActivities", () => ({
+  usePublicActivities: mocks.usePublicActivities,
+}));
+vi.mock("@/features/announcements/hooks/useAnnouncements", () => ({
+  usePublicAnnouncements: mocks.usePublicAnnouncements,
+}));
+
+const published = {
+  id: "published-1",
+  title: "Published camp",
+  body: "Camp information",
+  status: "PUBLISHED",
+  published_at: "2026-12-12T00:00:00Z",
+};
+const draft = {
+  ...published,
+  id: "draft-1",
+  title: "Private draft",
+  status: "DRAFT",
+};
+const archived = {
+  ...published,
+  id: "archived-1",
+  title: "Archived content",
+  status: "ARCHIVED",
+};
 const churchInformation = {
   church_name: "Taunggyi City Church",
   description: "A community growing together in faith.",
@@ -39,6 +67,18 @@ function renderPage() {
 describe("HomePage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.usePublicActivities.mockReturnValue({
+      data: [],
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+    });
+    mocks.usePublicAnnouncements.mockReturnValue({
+      data: { results: [] },
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+    });
 
     mocks.usePublicChurchInformation.mockReturnValue({
       data: churchInformation,
@@ -162,5 +202,69 @@ describe("HomePage", () => {
     expect(
       screen.getByRole("link", { name: "View Announcements" }),
     ).toHaveAttribute("href", "/public/announcements");
+  });
+  it("renders the approved city church identity and three locations", () => {
+    renderPage();
+    expect(
+      screen.getByRole("heading", { name: "Faith. Hope. Community." }),
+    ).toBeInTheDocument();
+    for (const name of ["Taunggyi", "Pinpet", "Ban Yin"]) {
+      expect(screen.getByRole("heading", { name })).toBeInTheDocument();
+    }
+  });
+
+  it("shows only published activity and announcement previews", () => {
+    mocks.usePublicActivities.mockReturnValue({
+      data: [published, draft, archived],
+      isLoading: false,
+      isError: false,
+    });
+    const announcement = {
+      ...published,
+      id: "announcement-1",
+      title: "Published announcement",
+    };
+    mocks.usePublicAnnouncements.mockReturnValue({
+      data: { results: [announcement, draft, archived] },
+      isLoading: false,
+      isError: false,
+    });
+    renderPage();
+    expect(
+      screen.getByRole("link", { name: "Read more: Published camp" }),
+    ).toHaveAttribute("href", "/public/activities/published-1");
+    expect(
+      screen.getByRole("link", { name: "Read more: Published announcement" }),
+    ).toHaveAttribute("href", "/public/announcements/announcement-1");
+    expect(screen.queryByText("Private draft")).not.toBeInTheDocument();
+    expect(screen.queryByText("Archived content")).not.toBeInTheDocument();
+  });
+
+  it("does not display stale activity data after a public query error", () => {
+    mocks.usePublicActivities.mockReturnValue({
+      data: [published],
+      isError: true,
+      isLoading: false,
+      refetch: vi.fn(),
+    });
+    renderPage();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Unable to load published activities.",
+    );
+    expect(screen.queryByText("Published camp")).not.toBeInTheDocument();
+  });
+
+  it("does not display stale announcement data after a public query error", () => {
+    mocks.usePublicAnnouncements.mockReturnValue({
+      data: { results: [published] },
+      isError: true,
+      isLoading: false,
+      refetch: vi.fn(),
+    });
+    renderPage();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Unable to load published announcements.",
+    );
+    expect(screen.queryByText("Published camp")).not.toBeInTheDocument();
   });
 });

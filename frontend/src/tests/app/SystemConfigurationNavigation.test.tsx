@@ -17,6 +17,8 @@ import { administrationService } from "@/features/administration/services/admini
 import { systemConfigurationService } from "@/features/administration/services/systemConfigurationService";
 import { churchInfoService } from "@/features/churchInfo/services/churchInfoService";
 import { churchInfoKeys } from "@/features/churchInfo/hooks/useChurchInfo";
+import { activityService } from "@/features/activities/services/activityService";
+import { announcementService } from "@/features/announcements/services/announcementService";
 
 import type {
   ChurchInformationConfiguration,
@@ -133,6 +135,13 @@ beforeEach(() => {
   localStorage.clear();
   document.documentElement.lang = "en";
 
+  vi.spyOn(activityService, "getPublicActivities").mockResolvedValue([]);
+  vi.spyOn(announcementService, "getPublicAnnouncements").mockResolvedValue({
+    count: 0,
+    next: null,
+    previous: null,
+    results: [],
+  });
   serverRecord = structuredClone(initialRecord);
   revision = 0;
 

@@ -1,241 +1,158 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, Outlet } from "react-router-dom";
-import { Church, Menu, X } from "lucide-react";
-
+import { Menu, X } from "lucide-react";
 import { LanguageSelector } from "@/components/ui/LanguageSelector";
 import { useLanguage } from "@/i18n/useLanguage";
-
 import { usePublicChurchInformation } from "@/features/churchInfo/hooks/useChurchInfo";
 import {
   getValidSocialLinks,
   getValidWebsite,
 } from "@/features/churchInfo/utils/churchInfo.utils";
+import "@/styles/city-church.css";
 
-const CURRENT_YEAR = 2026;
+const CURRENT_YEAR = new Date().getFullYear();
 
 export function PublicLayout() {
-  const { translations: t } = useLanguage();
-
-  const navigation = [
-    { label: t.public.home, href: "/" },
-    { label: t.public.aboutUs, href: "/#about" },
-    { label: t.public.events, href: "/#events" },
-    { label: t.common.activities, href: "/public/activities" },
-    { label: t.public.contact, href: "/#contact" },
-    { label: t.common.announcements, href: "/public/announcements" },
-  ];
+  const { translations: t, language } = useLanguage();
+  const copy = (en: string, my: string) => (language === "my" ? my : en);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileMenuOpen(false);
+        document.getElementById("city-menu-toggle")?.focus();
+      }
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [mobileMenuOpen]);
   const { data: publishedData, isError } = usePublicChurchInformation();
-
   const data = isError ? undefined : publishedData;
-
   const churchName = data?.church_name || t.common.appName;
   const socialLinks = getValidSocialLinks(data?.social_links);
   const website = data?.website ? getValidWebsite(data.website) : null;
-
-  function closeMenu() {
-    setMobileMenuOpen(false);
-  }
-
+  const logo = `${import.meta.env.BASE_URL}tcc/logo.jpg`;
+  const navigation = [
+    { label: t.public.aboutUs, href: "/#about" },
+    { label: copy("Locations", "ဝတ်ပြုရာနေရာများ"), href: "/#locations" },
+    { label: copy("Children & youth", "ကလေးနှင့် လူငယ်"), href: "/#ministries" },
+    { label: t.common.activities, href: "/#events" },
+    { label: t.common.announcements, href: "/#updates" },
+  ];
+  const closeMenu = () => setMobileMenuOpen(false);
   return (
-    <div className="min-h-screen bg-ivory">
-      <header className="sticky top-0 z-40 border-b border-border bg-ivory/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-4 lg:px-8">
+    <div className={`tcc-city ${language === "my" ? "my" : ""}`}>
+      <a className="skip" href="#main-content">
+        {copy("Skip to content", "အကြောင်းအရာသို့ ကျော်ရန်")}
+      </a>
+      <header className="header">
+        <div className="wrap nav">
           <Link
             to="/"
             onClick={closeMenu}
-            className="flex min-w-0 items-center gap-3"
+            className="brand"
+            aria-label={`${churchName} · ${t.public.home}`}
           >
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-white">
-              <Church size={25} />
-            </div>
-
-            <div>
-              <span className="block font-semibold tracking-wide text-primary-dark">
-                {churchName.toUpperCase()}
-              </span>
-              <span className="text-xs text-text-secondary">
-                {t.public.churchSubtitle}
-              </span>
-            </div>
+            <img src={logo} alt="" width={58} height={58} />
+            <span>
+              <strong>{churchName.toUpperCase()}</strong>
+              <small>
+                {copy("Faith · Hope · Family", "ယုံကြည်ခြင်း · မျှော်လင့်ခြင်း · မိသားစု")}
+              </small>
+            </span>
           </Link>
-
           <nav
-            aria-label={t.public.mainNavigation}
-            className="hidden items-center gap-4 xl:flex"
+            id="city-navigation"
+            aria-label={
+              mobileMenuOpen
+                ? t.public.mobileNavigation
+                : t.public.mainNavigation
+            }
+            className={`links ${mobileMenuOpen ? "open" : ""}`}
           >
             {navigation.map((item) => (
-              <Link
-                key={item.href}
-                to={item.href}
-                className="text-sm font-medium text-text-secondary transition hover:text-primary"
-              >
+              <Link key={item.href} to={item.href} onClick={closeMenu}>
                 {item.label}
               </Link>
             ))}
-
-            <div className="group relative">
-              <button
-                type="button"
-                className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-dark"
-              >
-                {t.public.login}
-              </button>
-
-              <div className="invisible absolute right-0 top-full w-64 translate-y-2 pt-3 opacity-0 transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
-                <div className="rounded-xl border border-border bg-white p-3 shadow-xl">
-                  <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-text-secondary">
-                    {t.public.login}
-                  </p>
-
-                  <Link
-                    to="/login"
-                    className="block rounded-lg px-3 py-3 text-sm font-medium text-primary-dark hover:bg-sage"
-                  >
-                    {t.public.login}
-                    <span className="mt-1 block text-xs font-normal text-text-secondary">
-                      {t.public.staffLoginDescription}
-                    </span>
-                  </Link>
-                </div>
-              </div>
-            </div>
+            <Link className="mobile-visit" to="/#contact" onClick={closeMenu}>
+              {copy("Plan a visit", "လာရောက်ရန်")}
+            </Link>
           </nav>
-
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="controls">
             <LanguageSelector />
-
+            <Link className="btn teal visit-nav" to="/#contact">
+              {copy("Plan a visit", "လာရောက်ရန်")} ↗
+            </Link>
             <button
               type="button"
+              id="city-menu-toggle"
+              className="menu"
               aria-label={
                 mobileMenuOpen ? t.public.closeMenu : t.public.openMenu
               }
               aria-expanded={mobileMenuOpen}
-              aria-controls="mobile-navigation"
+              aria-controls="city-navigation"
               onClick={() => setMobileMenuOpen((open) => !open)}
-              className="rounded-lg p-2 text-primary xl:hidden"
             >
-              {mobileMenuOpen ? <X size={25} /> : <Menu size={25} />}
+              {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
           </div>
         </div>
-
-        {mobileMenuOpen && (
-          <nav
-            id="mobile-navigation"
-            aria-label={t.public.mobileNavigation}
-            className="border-t border-border bg-white px-5 py-4 xl:hidden"
-          >
-            <div className="flex flex-col gap-1">
-              {navigation.map((item) => (
-                <Link
-                  key={item.href}
-                  to={item.href}
-                  onClick={closeMenu}
-                  className="rounded-lg px-3 py-3 text-sm font-medium text-text-primary hover:bg-sage"
-                >
-                  {item.label}
-                </Link>
-              ))}
-
-              <Link
-                to="/login"
-                onClick={closeMenu}
-                className="mt-2 rounded-lg bg-primary px-3 py-3 text-center text-sm font-semibold text-white"
-              >
-                {t.public.login}
-              </Link>
-            </div>
-          </nav>
-        )}
       </header>
-
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <Outlet />
       </main>
-
-      <footer className="bg-primary-dark px-5 py-12 text-white lg:px-8">
-        <div className="mx-auto grid max-w-7xl gap-8 md:grid-cols-2">
-          <div>
-            <div className="mb-3 flex items-center gap-3">
-              <Church size={26} className="text-gold" />
-              <span className="font-semibold tracking-wide">{churchName}</span>
-            </div>
-
-            <p className="max-w-md text-sm leading-7 text-white/65">
-              {data?.description || t.public.defaultDescription}
-            </p>
-          </div>
-
-          <div className="space-y-3 md:text-right">
-            <p className="font-semibold">{t.public.connectWithUs}</p>
-
-            {data?.address && (
-              <p className="text-sm text-white/70">{data.address}</p>
-            )}
-
-            {data?.phone && (
-              <p>
-                <a
-                  href={`tel:${data.phone}`}
-                  className="text-sm text-white/70 hover:text-gold"
-                >
-                  {data.phone}
-                </a>
-              </p>
-            )}
-
-            {data?.email && (
-              <p>
-                <a
-                  href={`mailto:${data.email}`}
-                  className="text-sm text-white/70 hover:text-gold"
-                >
-                  {data.email}
-                </a>
-              </p>
-            )}
-
-            {website && (
-              <p>
-                <a
-                  href={website}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="break-all text-sm text-white/70 hover:text-gold"
-                >
-                  {t.public.visitWebsite}
-                </a>
-              </p>
-            )}
-
-            {socialLinks.length > 0 && (
-              <div className="flex flex-wrap gap-3 md:justify-end">
-                {socialLinks.map((social, index) => (
-                  <a
-                    key={`${social.platform}-${index}`}
-                    href={social.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm text-white/70 hover:text-gold"
-                  >
-                    {social.platform}
-                  </a>
-                ))}
-              </div>
-            )}
-
-            <Link
-              to="/login"
-              className="inline-block text-sm text-white/70 hover:text-gold"
-            >
-              {t.public.login}
+      <footer className="footer">
+        <div className="wrap">
+          <div className="footer-grid">
+            <Link to="/" className="brand">
+              <img src={logo} alt="" width={44} height={44} />
+              <span>
+                <strong>
+                  <span>{churchName}</span>
+                </strong>
+                <small>
+                  {copy(
+                    "Faith · Hope · Family",
+                    "ယုံကြည်ခြင်း · မျှော်လင့်ခြင်း · မိသားစု",
+                  )}
+                </small>
+              </span>
             </Link>
+            <div className="footer-links">
+              <Link to="/#home">{copy("Back to top", "အပေါ်သို့")} ↑</Link>
+              <Link to="/login">{copy("Staff login", "ဝန်ထမ်း ဝင်ရောက်ရန်")}</Link>
+            </div>
           </div>
-        </div>
-
-        <div className="mx-auto mt-10 max-w-7xl border-t border-white/15 pt-5 text-xs text-white/50">
-          © {CURRENT_YEAR} {churchName}. {t.public.allRightsReserved}{" "}
+          <p className="footer-description">
+            {data?.description || t.public.defaultDescription}
+          </p>
+          <p className="footer-contact-heading">{t.public.connectWithUs}</p>
+          <div className="footer-contact">
+            {data?.address && <span>{data.address}</span>}
+            {data?.phone && <a href={`tel:${data.phone}`}>{data.phone}</a>}
+            {data?.email && <a href={`mailto:${data.email}`}>{data.email}</a>}
+            {website && (
+              <a href={website} target="_blank" rel="noopener noreferrer">
+                {t.public.visitWebsite}
+              </a>
+            )}
+            {socialLinks.map((social, index) => (
+              <a
+                key={`${social.platform}-${index}`}
+                href={social.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {social.platform}
+              </a>
+            ))}
+          </div>
+          <p className="note">
+            © {CURRENT_YEAR} {churchName}. {t.public.allRightsReserved}
+          </p>
         </div>
       </footer>
     </div>

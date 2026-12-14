@@ -124,11 +124,14 @@ describe("PublicLayout", () => {
       name: "Main navigation",
     });
 
-    expect(navigation).toHaveTextContent("Home");
+    expect(navigation).toHaveTextContent("Locations");
     expect(navigation).toHaveTextContent("About Us");
     expect(navigation).toHaveTextContent("Activities");
     expect(navigation).toHaveTextContent("Announcements");
-    expect(navigation).not.toHaveTextContent("Ministries");
+    expect(navigation).toHaveTextContent("Children & youth");
+    expect(
+      within(navigation).getByRole("link", { name: "Activities" }),
+    ).toHaveAttribute("href", "/#events");
   });
 
   it("opens and closes the mobile navigation", async () => {
@@ -159,7 +162,7 @@ describe("PublicLayout", () => {
       }),
     ).not.toBeInTheDocument();
 
-    expect(screen.getByText("Activities page content")).toBeInTheDocument();
+    expect(screen.getByText("Page content")).toBeInTheDocument();
   });
 
   it("uses fallback church information when data is unavailable", () => {
@@ -188,7 +191,7 @@ describe("PublicLayout", () => {
       name: my.public.mainNavigation,
     });
 
-    expect(navigation).toHaveTextContent(my.public.home);
+    expect(navigation).toHaveTextContent("ဝတ်ပြုရာနေရာများ");
     expect(navigation).toHaveTextContent(my.public.aboutUs);
     expect(navigation).toHaveTextContent(my.common.activities);
     expect(navigation).toHaveTextContent(my.common.announcements);
@@ -249,13 +252,13 @@ describe("PublicLayout", () => {
       }),
     );
 
-    expect(screen.getByText("Activities page content")).toBeInTheDocument();
+    expect(screen.getByText("Page content")).toBeInTheDocument();
 
     expect(screen.getByRole("combobox")).toHaveValue("my");
 
     await user.selectOptions(screen.getByRole("combobox"), "en");
 
-    expect(screen.getByText("Activities page content")).toBeInTheDocument();
+    expect(screen.getByText("Page content")).toBeInTheDocument();
 
     expect(document.documentElement.lang).toBe("en");
   });
