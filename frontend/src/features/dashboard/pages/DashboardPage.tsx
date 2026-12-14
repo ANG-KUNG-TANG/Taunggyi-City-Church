@@ -1,12 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { Activity, ArrowRight } from "lucide-react";
 
 import { useAuth } from "@/auth/hooks/useAuth";
-import type { AuthUser } from "@/auth/auth.types";
+import { ROLE_CODES, type AuthUser } from "@/auth/auth.types";
 import { getAuthSessionVersion } from "@/auth/tokenStore";
 
 import { useLanguage } from "@/i18n/useLanguage";
+import { workspaceLabels } from "@/i18n/workspaceLabels";
 import { getRoleLabel } from "@/i18n/roleLabels";
 
 import { hasRole, ROLE_ACCESS } from "@/permissions/roleAccess";
@@ -32,7 +33,7 @@ import { AdministrationOverview } from "@/features/administration/components/Adm
 /* Shared layout                                                              */
 /* -------------------------------------------------------------------------- */
 
-const statGrid = "grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3";
+const statGrid = "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3";
 
 /* -------------------------------------------------------------------------- */
 /* Dashboard entry point                                                      */
@@ -57,9 +58,21 @@ interface DashboardContentProps {
 }
 
 function DashboardContent({ user }: DashboardContentProps) {
-  const { translations: t, locale } = useLanguage();
+  const { translations: t, locale, language } = useLanguage();
 
   const d = t.dashboard;
+  const pulse = workspaceLabels[language];
+  const knownRoles = Object.values(ROLE_CODES).filter((role) =>
+    user.roles.includes(role),
+  );
+  const roleTitle =
+    knownRoles.length !== 1
+      ? pulse.pulseMultipleRoles
+      : knownRoles[0] === ROLE_CODES.PASTOR
+        ? pulse.pulsePastor
+        : knownRoles[0] === ROLE_CODES.ADMINISTRATOR
+          ? pulse.pulseAdministrator
+          : pulse.pulseZoneLeader;
 
   /* ------------------------------------------------------------------------ */
   /* Role-based access                                                        */
@@ -238,20 +251,24 @@ function DashboardContent({ user }: DashboardContentProps) {
   ].filter((item) => hasRole(user, item.roles));
 
   return (
-    <div className="min-w-0 space-y-6">
+    <div className="tcc-pulse min-w-0 space-y-4">
       {/* Welcome header */}
 
-      <header className="rounded-2xl bg-primary p-6 text-white sm:p-8">
-        <h1 className="text-2xl font-bold">
-          {canViewAdministration
-            ? t.administration.dashboardTitle
-            : t.common.dashboard}
-        </h1>
-        <p className="mt-3 break-words text-lg">
+      <header className="tcc-pulse-hero rounded-xl p-4 text-white sm:p-5">
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-2xl font-bold">{pulse.pulse}</h1>
+          <Activity
+            size={26}
+            className="shrink-0 text-[#e5ba61]"
+            aria-hidden="true"
+          />
+        </div>
+        <p className="mt-1 text-sm font-semibold text-[#e5ba61]">{roleTitle}</p>
+        <p className="mt-2 break-words text-base">
           {d.welcome}, {user.email}
         </p>
 
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="mt-3 flex flex-wrap gap-2">
           {user.roles.map((role) => (
             <span
               key={role}
@@ -262,7 +279,8 @@ function DashboardContent({ user }: DashboardContentProps) {
           ))}
         </div>
 
-        <p className="mt-4 text-sm text-white/90">{d.overviewDescription}</p>
+        <p className="mt-2 text-sm text-white/90">{d.overviewDescription}</p>
+        <p className="tcc-pulse-motto mt-3 text-xs">{pulse.pulseMotto}</p>
       </header>
       {canViewAdministration && <AdministrationOverview compact />}
 

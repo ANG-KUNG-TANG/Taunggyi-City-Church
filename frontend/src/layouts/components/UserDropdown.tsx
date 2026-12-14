@@ -85,14 +85,14 @@ export function UserDropdown({ onNavigate }: UserDropdownProps) {
         aria-controls={panelId}
         disabled={isLoading}
         onClick={() => setOpenAt(isOpen ? null : location.key)}
-        className="flex w-full items-center gap-2 rounded-lg p-2 text-left hover:bg-sage focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50"
+        className="tcc-account-trigger flex w-full items-center gap-2 rounded-lg p-2 text-left hover:bg-sage focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50"
       >
         <UserCircle
           size={34}
           className="shrink-0 text-primary"
           aria-hidden="true"
         />
-        <span className="min-w-0 flex-1">
+        <span className="tcc-account-text min-w-0 flex-1">
           <span className="block truncate text-sm font-medium text-text-primary">
             {user.email}
           </span>
@@ -103,14 +103,14 @@ export function UserDropdown({ onNavigate }: UserDropdownProps) {
         <ChevronUp
           size={16}
           aria-hidden="true"
-          className={`shrink-0 ${isOpen ? "rotate-180" : ""}`}
+          className={`tcc-account-chevron shrink-0 ${isOpen ? "rotate-180" : ""}`}
         />
       </button>
       <section
         id={panelId}
         aria-label={t.profile.accountMenu}
         hidden={!isOpen}
-        className="absolute inset-x-0 bottom-full z-50 mb-2 max-h-[60dvh] overflow-y-auto rounded-xl border border-border bg-white p-2 shadow-lg"
+        className="tcc-account-panel absolute inset-x-0 bottom-full z-50 mb-2 max-h-[60dvh] overflow-y-auto rounded-xl border border-border bg-white p-2 shadow-lg"
       >
         <div className="border-b border-border px-3 py-3">
           <p className="break-all text-sm font-medium text-text-primary">

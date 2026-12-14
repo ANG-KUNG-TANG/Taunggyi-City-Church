@@ -1,0 +1,384 @@
+/* City Church V3 staff shell only. Module theme tokens remain unchanged. */
+.tcc-workspace {
+  --tcc-ocean: #193a43;
+  --tcc-teal: #175a65;
+  --tcc-gold: #e5ba61;
+  --tcc-cloud: #f7f9f7;
+  --tcc-mist: #e5eff0;
+  --tcc-sidebar-width: 17.5rem;
+  min-height: 100vh;
+  background: var(--tcc-cloud);
+}
+.tcc-workspace-content {
+  min-width: 0;
+  min-height: 100vh;
+}
+.tcc-workspace-main {
+  min-width: 0;
+}
+.tcc-workspace-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 40;
+  width: min(var(--tcc-sidebar-width), calc(100vw - 2rem));
+  display: flex;
+  flex-direction: column;
+  background: var(--tcc-ocean);
+  color: #fff;
+  visibility: hidden;
+  transform: translateX(-100%);
+  transition:
+    transform 180ms ease,
+    visibility 180ms;
+}
+.tcc-workspace-sidebar[data-open="true"] {
+  visibility: visible;
+  transform: translateX(0);
+}
+.tcc-workspace-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background: rgb(10 25 30 / 60%);
+}
+.tcc-workspace-brand {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.15rem 1rem;
+  border-bottom: 1px solid #45626b;
+}
+.tcc-workspace-brand img {
+  width: 2.8rem;
+  height: 2.8rem;
+  object-fit: contain;
+  border-radius: 0.65rem;
+  background: #fff;
+  flex-shrink: 0;
+}
+.tcc-workspace-brand-text {
+  min-width: 0;
+  flex: 1;
+}
+.tcc-workspace-name {
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.tcc-workspace-subtitle {
+  font-size: 0.72rem;
+  color: #cfdee0;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.tcc-workspace-nav {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+.tcc-workspace-scroll {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.9rem 0.75rem;
+  scrollbar-width: thin;
+  scrollbar-color: #65838a transparent;
+}
+.tcc-workspace-group + .tcc-workspace-group {
+  margin-top: 1.05rem;
+}
+.tcc-workspace-group-label {
+  margin: 0 0.55rem 0.35rem;
+  color: #b9d0d3;
+  font-size: 0.7rem;
+  font-weight: 650;
+  line-height: 1.65;
+}
+.tcc-workspace-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.65rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.55rem;
+  color: #e5eff0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.55;
+  text-decoration: none;
+}
+.tcc-workspace-link + .tcc-workspace-link {
+  margin-top: 0.15rem;
+}
+.tcc-workspace-link-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tcc-workspace-link:hover {
+  background: #294c56;
+  color: #fff;
+}
+.tcc-workspace-link.is-active {
+  background: var(--tcc-teal);
+  color: #fff;
+  font-weight: 650;
+  box-shadow: inset 3px 0 var(--tcc-gold);
+}
+.tcc-workspace-link.is-active svg {
+  color: var(--tcc-gold);
+}
+.tcc-workspace-admin,
+.tcc-workspace-account {
+  flex-shrink: 0;
+  border-top: 1px solid #45626b;
+  padding: 0.6rem 0.75rem;
+}
+.tcc-workspace-account .tcc-account-trigger {
+  color: #fff;
+}
+.tcc-workspace-account .tcc-account-trigger:hover {
+  background: #294c56;
+}
+.tcc-workspace-account .tcc-account-trigger .text-primary {
+  color: var(--tcc-gold);
+}
+.tcc-workspace-account .tcc-account-trigger .text-text-primary {
+  color: #fff;
+}
+.tcc-workspace-account .tcc-account-trigger .text-text-secondary {
+  color: #cfdee0;
+}
+.tcc-workspace-account .tcc-account-panel {
+  color: var(--tcc-ocean);
+}
+.tcc-workspace-sidebar :focus-visible {
+  outline: 2px solid var(--tcc-gold);
+  outline-offset: 2px;
+}
+.tcc-workspace-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 4.6rem;
+  padding: 0.8rem clamp(0.85rem, 2.5vw, 2rem);
+  border-bottom: 1px solid #dce6e5;
+  background: #fff;
+}
+.tcc-workspace-header-identity {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 0.8rem;
+}
+.tcc-workspace-header-title {
+  color: var(--tcc-ocean);
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.tcc-workspace-header-subtitle {
+  color: #52696d;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.tcc-workspace-language {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 48%;
+}
+.tcc-workspace-language select {
+  max-width: 100%;
+  color: var(--tcc-ocean);
+  border-color: #cbdcde;
+}
+.tcc-workspace-language select:focus-visible {
+  outline-color: var(--tcc-teal);
+}
+.tcc-workspace-mobile-toggle,
+.tcc-workspace-desktop-toggle,
+.tcc-workspace-mobile-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.65rem;
+  height: 2.65rem;
+  border-radius: 0.55rem;
+}
+.tcc-workspace-mobile-toggle,
+.tcc-workspace-desktop-toggle {
+  color: var(--tcc-teal);
+  border: 1px solid #dce6e5;
+  background: var(--tcc-cloud);
+}
+.tcc-workspace-mobile-toggle:hover,
+.tcc-workspace-desktop-toggle:hover {
+  background: var(--tcc-mist);
+}
+.tcc-workspace-mobile-toggle:focus-visible,
+.tcc-workspace-desktop-toggle:focus-visible {
+  outline: 2px solid var(--tcc-teal);
+  outline-offset: 2px;
+}
+.tcc-workspace-mobile-close {
+  color: #fff;
+}
+.tcc-workspace-mobile-close:hover {
+  background: #294c56;
+}
+.tcc-workspace-desktop-toggle {
+  display: none;
+}
+@media (max-width: 639px) {
+  .tcc-workspace-header-title {
+    display: none;
+  }
+}
+@media (min-width: 1024px) {
+  .tcc-workspace-sidebar {
+    width: var(--tcc-sidebar-width);
+    visibility: visible;
+    transform: none;
+    transition: none;
+  }
+  .tcc-workspace-content {
+    margin-left: var(--tcc-sidebar-width);
+  }
+  .tcc-workspace-backdrop,
+  .tcc-workspace-mobile-toggle,
+  .tcc-workspace-mobile-close {
+    display: none;
+  }
+  .tcc-workspace-desktop-toggle {
+    display: inline-flex;
+  }
+  .tcc-workspace[data-collapsed="true"] {
+    --tcc-sidebar-width: 5rem;
+  }
+  .tcc-workspace[data-collapsed="true"] .tcc-workspace-brand {
+    justify-content: center;
+    padding-inline: 0.5rem;
+  }
+  .tcc-workspace[data-collapsed="true"]
+    :is(
+      .tcc-workspace-brand-text,
+      .tcc-workspace-group-label,
+      .tcc-workspace-link-label,
+      .tcc-account-text,
+      .tcc-account-chevron
+    ) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .tcc-workspace[data-collapsed="true"] .tcc-workspace-link {
+    justify-content: center;
+    padding-inline: 0.4rem;
+  }
+  .tcc-workspace[data-collapsed="true"]
+    .tcc-workspace-group
+    + .tcc-workspace-group {
+    border-top: 1px solid #45626b;
+    margin-top: 0.65rem;
+    padding-top: 0.65rem;
+  }
+  .tcc-workspace[data-collapsed="true"] .tcc-account-trigger {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  .tcc-workspace[data-collapsed="true"] .tcc-account-panel {
+    left: calc(100% + 1rem);
+    right: auto;
+    bottom: 0;
+    width: 16rem;
+    margin-bottom: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcc-workspace-sidebar {
+    transition: none;
+  }
+}
+
+/* Church Pulse: compact workspace density. */
+.tcc-workspace-brand {
+  padding-block: 0.8rem;
+}
+.tcc-workspace-scroll {
+  padding-block: 0.65rem;
+}
+.tcc-workspace-group + .tcc-workspace-group {
+  margin-top: 0.65rem;
+}
+.tcc-workspace-group-label {
+  margin-bottom: 0.2rem;
+}
+.tcc-workspace-link {
+  min-height: 2.5rem;
+  padding-block: 0.35rem;
+  gap: 0.65rem;
+}
+.tcc-workspace-link + .tcc-workspace-link {
+  margin-top: 0.05rem;
+}
+.tcc-workspace-admin,
+.tcc-workspace-account {
+  padding-block: 0.45rem;
+}
+.tcc-workspace-header {
+  min-height: 4rem;
+  padding-block: 0.55rem;
+}
+@media (max-width: 1023px) {
+  .tcc-workspace-link {
+    min-height: 2.75rem;
+  }
+}
+@media (min-width: 1024px) {
+  .tcc-workspace[data-collapsed="true"]
+    .tcc-workspace-group
+    + .tcc-workspace-group {
+    margin-top: 0.45rem;
+    padding-top: 0.45rem;
+  }
+}
+
+/* TCC desktop sidebar edge control. */
+@media (min-width: 1024px) {
+  .tcc-workspace-sidebar > .tcc-workspace-desktop-toggle {
+    position: absolute;
+    top: 1.15rem;
+    right: 0;
+    z-index: 2;
+    width: 2rem;
+    height: 2rem;
+    transform: translateX(50%);
+    border: 1px solid #cbdcde;
+    border-radius: 50%;
+    color: var(--tcc-teal);
+    background: #fff;
+    box-shadow: 0 1px 4px rgb(25 58 67 / 12%);
+  }
+  .tcc-workspace-sidebar > .tcc-workspace-desktop-toggle:hover {
+    background: var(--tcc-mist);
+  }
+  .tcc-workspace-sidebar > .tcc-workspace-desktop-toggle:focus-visible {
+    outline: 2px solid var(--tcc-gold);
+    outline-offset: 2px;
+  }
+}
