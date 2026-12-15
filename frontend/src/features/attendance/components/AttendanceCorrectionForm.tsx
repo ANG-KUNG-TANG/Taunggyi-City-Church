@@ -71,7 +71,7 @@ export function AttendanceCorrectionForm({
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className="mb-5 space-y-4 rounded-lg border border-border p-4"
+      className="mb-3 min-w-0 space-y-3 rounded-lg border border-border p-3"
     >
       <div>
         <h4 id={`${id}-title`} className="font-semibold text-text-primary">
@@ -79,7 +79,11 @@ export function AttendanceCorrectionForm({
         </h4>
         <p className="mt-1 text-sm text-text-secondary">{l.description}</p>
       </div>
-      <form noValidate onSubmit={submit} className="space-y-4">
+      <form
+        noValidate
+        onSubmit={submit}
+        className="min-w-0 max-w-2xl space-y-3"
+      >
         <div>
           <label
             htmlFor={`${id}-record`}

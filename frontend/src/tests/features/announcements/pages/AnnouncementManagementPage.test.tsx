@@ -222,6 +222,29 @@ describe("AnnouncementManagementPage", () => {
     expect(screen.getByText("Archived")).toBeInTheDocument();
   });
 
+  it("retains all announcement directory columns and row actions in the compact layout", () => {
+    renderPage();
+
+    const table = screen.getByRole("table", { name: "Announcements" });
+    expect(
+      within(table)
+        .getAllByRole("columnheader")
+        .map((header) => header.textContent),
+    ).toEqual(["Title", "Status", "Updated", "Actions"]);
+    const draft = within(table).getByRole("row", {
+      name: /Sunday Worship Service/,
+    });
+    expect(
+      within(draft).getByRole("button", { name: "Edit" }),
+    ).toBeInTheDocument();
+    expect(
+      within(draft).getByRole("button", { name: "Publish" }),
+    ).toBeInTheDocument();
+    expect(
+      within(draft).getByRole("button", { name: "Archive" }),
+    ).toBeInTheDocument();
+  });
+
   it("shows the loading state", () => {
     queryState.isLoading = true;
     queryState.data = null as never;

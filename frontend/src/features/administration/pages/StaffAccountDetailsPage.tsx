@@ -35,7 +35,7 @@ const dangerButton =
   "rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-red-700 disabled:opacity-40";
 
 const sectionClass =
-  "min-w-0 space-y-4 rounded-xl border border-border bg-white p-5 sm:p-6";
+  "min-w-0 space-y-3 rounded-xl border border-border bg-white p-3 sm:p-4";
 
 export function StaffAccountDetailsPage() {
   const { id } = useParams<{ id: string }>();
@@ -248,7 +248,7 @@ function StaffAccountDetailsContent({
     !account.is_active && currentSupportedRoles.length === 0;
 
   return (
-    <div className="min-w-0 space-y-6">
+    <div className="min-w-0 space-y-4">
       <Link
         to="/administration/staff"
         className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
@@ -257,11 +257,11 @@ function StaffAccountDetailsContent({
         {s.back}
       </Link>
 
-      <header className="rounded-2xl bg-primary p-6 text-white sm:p-8">
+      <header className="rounded-xl bg-primary p-4 text-white sm:p-5">
         <h1 className="text-2xl font-bold">{s.title}</h1>
 
-        <div className="mt-5 flex flex-wrap items-center gap-4">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white/15">
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/15">
             <UserRound size={28} aria-hidden="true" />
           </div>
 
@@ -368,7 +368,7 @@ function StaffAccountDetailsContent({
       <section aria-label={s.information} className={sectionClass}>
         <h2 className="text-lg font-semibold text-primary">{s.information}</h2>
 
-        <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {[
             [directory.firstName, account.first_name],
             [directory.lastName, account.last_name],
@@ -587,7 +587,10 @@ function StaffAccountDetailsContent({
               <p className="text-sm text-text-secondary">{s.noHistory}</p>
             ) : (
               <div className="overflow-x-auto rounded-lg border border-border">
-                <table className="w-full text-left text-sm">
+                <table
+                  aria-label={s.history}
+                  className="w-full min-w-[680px] text-left text-sm"
+                >
                   <thead className="bg-sage text-primary">
                     <tr>
                       {[

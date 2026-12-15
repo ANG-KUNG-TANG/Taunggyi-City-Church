@@ -34,8 +34,8 @@ export function AdministrationPage() {
   }, [hash]);
 
   return (
-    <div className="min-w-0 space-y-6">
-      <header className="rounded-2xl bg-primary p-6 text-white sm:p-8">
+    <div className="min-w-0 space-y-4">
+      <header className="rounded-xl bg-primary p-4 text-white sm:p-5">
         <h1 className="text-2xl font-bold">{t.common.administration}</h1>
 
         <p className="mt-2 text-sm text-white/90">
@@ -45,9 +45,9 @@ export function AdministrationPage() {
 
       <Link
         to="/administration/staff"
-        className="flex items-center gap-4 rounded-xl border border-border bg-white p-5 text-primary transition-colors hover:bg-sage"
+        className="flex items-center gap-3 rounded-xl border border-border bg-white p-3 text-primary transition-colors hover:bg-sage"
       >
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-light">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-light">
           <Users size={24} aria-hidden="true" />
         </div>
 
@@ -64,9 +64,9 @@ export function AdministrationPage() {
 
       <Link
         to="/administration/roles"
-        className="flex items-center gap-4 rounded-xl border border-border bg-white p-5 text-primary transition-colors hover:bg-sage"
+        className="flex items-center gap-3 rounded-xl border border-border bg-white p-3 text-primary transition-colors hover:bg-sage"
       >
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-light">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-light">
           <ShieldCheck size={24} aria-hidden="true" />
         </div>
 
@@ -83,9 +83,9 @@ export function AdministrationPage() {
 
       <Link
         to="/administration/configuration"
-        className="flex items-center gap-4 rounded-xl border border-border bg-white p-5 text-primary transition-colors hover:bg-sage"
+        className="flex items-center gap-3 rounded-xl border border-border bg-white p-3 text-primary transition-colors hover:bg-sage"
       >
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-light">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-light">
           <Settings size={24} aria-hidden="true" />
         </div>
 
@@ -102,9 +102,9 @@ export function AdministrationPage() {
 
       <Link
         to="/administration/audit-logs"
-        className="flex items-center gap-4 rounded-xl border border-border bg-white p-5 text-primary transition-colors hover:bg-sage"
+        className="flex items-center gap-3 rounded-xl border border-border bg-white p-3 text-primary transition-colors hover:bg-sage"
       >
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-light">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-light">
           <ClipboardList size={24} aria-hidden="true" />
         </div>
         <div className="min-w-0 flex-1">

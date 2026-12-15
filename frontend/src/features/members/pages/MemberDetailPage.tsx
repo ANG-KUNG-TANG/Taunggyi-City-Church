@@ -52,12 +52,12 @@ interface DetailItemProps {
 function DetailItem({ label, value }: DetailItemProps) {
   const { l } = useOperationalLabels();
   return (
-    <div className="min-w-0 space-y-1">
-      <p className="text-sm font-medium text-text-secondary">{label}</p>
-      <p className="break-words text-sm text-text-primary">
+    <dl className="tcc-member-field min-w-0">
+      <dt className="text-xs font-medium text-text-secondary">{label}</dt>
+      <dd className="break-words text-sm text-text-primary">
         {value?.trim() || l.notProvided}
-      </p>
-    </div>
+      </dd>
+    </dl>
   );
 }
 
@@ -158,7 +158,7 @@ export function MemberDetailPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="tcc-member-module space-y-4">
       <div>
         <Link
           to="/members"
@@ -168,7 +168,7 @@ export function MemberDetailPage() {
         </Link>
       </div>
 
-      <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+      <section className="tcc-member-heading flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
         <div className="min-w-0">
           <p className="text-sm font-medium text-text-secondary">
             {l.memberDirectory}
@@ -229,14 +229,14 @@ export function MemberDetailPage() {
         />
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>{l.personalInfo}</CardTitle>
             <CardDescription>{l.basicMemberInfo}</CardDescription>
           </CardHeader>
 
-          <div className="grid grid-cols-1 gap-5 p-5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <DetailItem label={l.fullName} value={member.full_name} />
 
             <DetailItem label={l.phoneNumber} value={member.phone} />
@@ -264,7 +264,7 @@ export function MemberDetailPage() {
             <CardDescription>{l.recordHistory}</CardDescription>
           </CardHeader>
 
-          <div className="space-y-5 p-5">
+          <div className="grid grid-cols-1 gap-3">
             <DetailItem label={l.memberId} value={member.id} />
 
             <DetailItem

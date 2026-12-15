@@ -162,7 +162,7 @@ export function FundTransactionManagementPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-text-primary">
@@ -178,17 +178,17 @@ export function FundTransactionManagementPage() {
       </div>
       {saved && <output>{l.fundSaved}</output>}
       {draft && (
-        <Card>
+        <Card padding="sm">
           <CardHeader>
             <div>
               <CardTitle>{editingId ? l.editFund : l.recordFund}</CardTitle>
               <CardDescription>{l.fundPendingRule}</CardDescription>
             </div>
           </CardHeader>
-          <form onSubmit={submit} className="space-y-5">
+          <form onSubmit={submit} className="w-full max-w-4xl space-y-3">
             <fieldset
               disabled={busy}
-              className="grid grid-cols-1 gap-4 md:grid-cols-2"
+              className="grid grid-cols-1 gap-3 md:grid-cols-2"
             >
               <Input
                 label={l.transactionDate}
@@ -301,7 +301,7 @@ export function FundTransactionManagementPage() {
           </form>
         </Card>
       )}
-      <Card>
+      <Card padding="sm">
         <CardHeader>
           <div>
             <CardTitle>{l.fundRecords}</CardTitle>
@@ -310,7 +310,7 @@ export function FundTransactionManagementPage() {
             </CardDescription>
           </div>
         </CardHeader>
-        <div className="mb-5 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mb-3 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
           <div className="space-y-1.5">
             <label htmlFor="fund-filter-type">{l.fundTransactionType}</label>
             <select
@@ -434,8 +434,11 @@ export function FundTransactionManagementPage() {
             {l.fundEmpty}
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-left text-sm">
+          <div className="overflow-x-auto rounded-lg border border-border">
+            <table
+              aria-label={l.fundRecords}
+              className="w-full min-w-[720px] text-left text-sm"
+            >
               <thead>
                 <tr className="border-b border-border bg-sage/40 text-text-secondary">
                   {[
@@ -449,7 +452,7 @@ export function FundTransactionManagementPage() {
                     <th
                       key={heading}
                       scope="col"
-                      className="px-4 py-3 font-medium"
+                      className="px-4 py-2 font-medium"
                     >
                       {heading}
                     </th>
@@ -462,27 +465,27 @@ export function FundTransactionManagementPage() {
                     key={record.id}
                     className="border-b border-border last:border-0"
                   >
-                    <td className="whitespace-nowrap px-4 py-3">
+                    <td className="whitespace-nowrap px-4 py-2">
                       {formatFinanceDate(record.transaction_date, locale)}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-2">
                       {typeLabel(record.transaction_type)}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-2">
                       {categories.find(
                         (category) => category.id === record.category_id,
                       )?.name ?? l.unknownCategory}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 font-medium">
+                    <td className="whitespace-nowrap px-4 py-2 font-medium">
                       {formatFinanceAmount(record.amount, locale)}{" "}
                       {record.currency_code}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-2">
                       <Badge variant={statusVariant(record.status)}>
                         {financeStatusLabel(record.status, l)}
                       </Badge>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-2">
                       {record.status === "PENDING" ? (
                         <Button
                           variant="outline"

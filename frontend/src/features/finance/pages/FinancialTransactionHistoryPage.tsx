@@ -300,7 +300,7 @@ function HistoryDetail({
       [l.authAdjustmentReason, adjustment.reason],
     );
   return (
-    <Card>
+    <Card padding="sm">
       <CardHeader>
         <CardTitle>{l.historyDetails}</CardTitle>
         <Button variant="outline" onClick={onClose}>
@@ -316,7 +316,7 @@ function HistoryDetail({
       ) : !record ? (
         <ReadError error={null} retry={() => void detail.refetch()} />
       ) : (
-        <div className="space-y-5">
+        <div className="space-y-3">
           <Fields fields={fields} />
           {adjustment && (
             <section aria-label={l.historyOriginal} className="space-y-2">
@@ -510,7 +510,7 @@ function HistoryContent() {
     setPage(1);
   }
   return (
-    <div className="min-w-0 space-y-6">
+    <div className="min-w-0 space-y-4">
       <Link
         to="/finance"
         className="text-sm font-medium text-primary hover:underline"
@@ -528,7 +528,7 @@ function HistoryContent() {
           {a.readOnly} · {a.timezone}
         </p>
       </header>
-      <Card>
+      <Card padding="sm">
         <CardHeader className="flex-wrap">
           <CardTitle>{l.historyRecords}</CardTitle>
           <Button
@@ -655,8 +655,11 @@ function HistoryContent() {
               <p>{l.historyEmpty}</p>
             ) : (
               <>
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[700px] text-left text-sm">
+                <div className="overflow-x-auto rounded-lg border border-border">
+                  <table
+                    aria-label={l.historyRecords}
+                    className="w-full min-w-[700px] text-left text-sm"
+                  >
                     <thead>
                       <tr className="border-b border-border bg-sage/40">
                         {[

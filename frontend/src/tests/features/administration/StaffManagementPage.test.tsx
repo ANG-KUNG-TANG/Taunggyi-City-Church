@@ -192,6 +192,14 @@ describe("Staff account management", () => {
     });
   });
 
+  it("exposes a named staff table with all directory columns", async () => {
+    mount();
+    const table = await screen.findByRole("table", { name: "Staff Directory" });
+    expect(within(table).getAllByRole("columnheader")).toHaveLength(6);
+    expect(within(table).getByText("leader@example.com")).toBeInTheDocument();
+    expect(within(table).getByText("Zone Leader")).toBeInTheDocument();
+  });
+
   it("applies search and status filters", async () => {
     const user = mount();
 

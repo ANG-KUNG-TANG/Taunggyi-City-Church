@@ -41,7 +41,7 @@ function FinancialTotalCard({
   );
 
   return (
-    <Card className="h-full">
+    <Card padding="sm" className="h-full min-w-0">
       <CardHeader>
         <div>
           <CardTitle>{title}</CardTitle>
@@ -81,11 +81,11 @@ interface PendingCountCardProps {
 function PendingCountCard({ title, count }: PendingCountCardProps) {
   const { l, locale } = useFinanceLabels();
   return (
-    <Card className="h-full">
+    <Card padding="sm" className="h-full min-w-0">
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-sm font-medium text-text-secondary">{title}</p>
-          <p className="mt-2 text-3xl font-bold tabular-nums text-text-primary">
+          <p className="mt-1 break-words text-2xl font-semibold tabular-nums text-text-primary">
             {new Intl.NumberFormat(locale).format(count)}
           </p>
         </div>
@@ -156,7 +156,7 @@ export default function FinanceDashboardPage() {
     pendingDonations + pendingFundTransactions + pendingAdjustments;
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-4">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-bold text-text-primary">
@@ -191,7 +191,7 @@ export default function FinanceDashboardPage() {
         </div>
       </div>
 
-      <Card>
+      <Card padding="sm">
         <form
           className="space-y-3"
           onSubmit={(event) => {
@@ -222,7 +222,7 @@ export default function FinanceDashboardPage() {
               {l.allDates}
             </Button>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid w-full max-w-xl gap-3 sm:grid-cols-2">
             <Input
               type="date"
               label={l.fromDate}
@@ -252,7 +252,7 @@ export default function FinanceDashboardPage() {
         </form>
       </Card>
 
-      <section className="space-y-4">
+      <section className="min-w-0 space-y-3">
         <div>
           <h2 className="text-lg font-semibold text-text-primary">
             {l.confirmedSummary}
@@ -260,11 +260,11 @@ export default function FinanceDashboardPage() {
           <p className="text-sm text-text-secondary">{l.summaryDescription}</p>
         </div>
         {summaryQuery.isLoading ? (
-          <div className="flex justify-center rounded-xl border border-border bg-white p-10">
+          <div className="flex justify-center rounded-xl border border-border bg-white p-6">
             <Spinner size="lg" label={l.loadingSummary} />
           </div>
         ) : summaryQuery.isError ? (
-          <Card>
+          <Card padding="sm">
             <div className="space-y-3">
               <p className="text-sm text-red-700">{l.loadSummaryError}</p>
               <Button
@@ -289,7 +289,7 @@ export default function FinanceDashboardPage() {
               })}
             </p>
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
               <FinancialTotalCard
                 title={l.donations}
                 description={l.donationIncome}
@@ -310,13 +310,13 @@ export default function FinanceDashboardPage() {
             </div>
           </>
         ) : (
-          <Card>
+          <Card padding="sm">
             <p className="text-sm text-text-secondary">{l.noSummary}</p>
           </Card>
         )}
       </section>
 
-      <section className="space-y-4">
+      <section className="min-w-0 space-y-3">
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-lg font-semibold text-text-primary">
@@ -338,11 +338,11 @@ export default function FinanceDashboardPage() {
         </div>
 
         {pendingQuery.isLoading ? (
-          <div className="flex justify-center rounded-xl border border-border bg-white p-10">
+          <div className="flex justify-center rounded-xl border border-border bg-white p-6">
             <Spinner size="lg" label={l.loadingPending} />
           </div>
         ) : pendingQuery.isError ? (
-          <Card>
+          <Card padding="sm">
             <div className="space-y-3">
               <p className="text-sm text-red-700">{l.loadPendingError}</p>
               <Button
@@ -355,7 +355,7 @@ export default function FinanceDashboardPage() {
             </div>
           </Card>
         ) : pending ? (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             <PendingCountCard
               title={l.pendingDonations}
               count={pendingDonations}
@@ -372,7 +372,7 @@ export default function FinanceDashboardPage() {
             />
           </div>
         ) : (
-          <Card>
+          <Card padding="sm">
             <p className="text-sm text-text-secondary">{l.noPending}</p>
           </Card>
         )}
@@ -411,7 +411,7 @@ export default function FinanceDashboardPage() {
       </section>
 
       <section>
-        <Card>
+        <Card padding="sm">
           <CardHeader>
             <div>
               <CardTitle>{l.financialControl}</CardTitle>

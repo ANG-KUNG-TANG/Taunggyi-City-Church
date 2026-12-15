@@ -182,6 +182,9 @@ describe("ZoneLeaderAssignments", () => {
       <ZoneLeaderAssignments zoneId="zone-1" zoneName="North Zone" isActive />,
     );
 
+    const table = screen.getByRole("table");
+    expect(table).toHaveAccessibleName();
+    expect(table.querySelectorAll("th[scope='col']")).toHaveLength(6);
     expect(screen.getByText("leader@example.com")).toBeInTheDocument();
     expect(screen.getByText("pastor@example.com")).toBeInTheDocument();
     expect(screen.getByText("Active")).toBeInTheDocument();

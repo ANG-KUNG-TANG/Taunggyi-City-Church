@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { renderEnglish as render } from "@/tests/support/renderEnglish";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -84,6 +84,54 @@ describe("ReportsDashboardPage", () => {
     expect(screen.getByText("Membership Summary")).toBeInTheDocument();
     expect(screen.getByText("Attendance Summary")).toBeInTheDocument();
     expect(screen.getByText("North Zone")).toBeInTheDocument();
+  });
+
+  it("keeps the membership table accessible with all four columns and live totals", () => {
+    render(<ReportsDashboardPage />);
+
+    const membership = screen.getByRole("region", {
+      name: "Membership Summary",
+    });
+    const table = within(membership).getByRole("table", {
+      name: "Membership by Zone",
+    });
+    expect(
+      within(table)
+        .getAllByRole("columnheader")
+        .map((header) => header.textContent),
+    ).toEqual(["Zone", "Total", "Active", "Inactive"]);
+    const zone = within(table).getByRole("row", { name: /North Zone/ });
+    expect(
+      within(zone)
+        .getAllByRole("cell")
+        .map((cell) => cell.textContent),
+    ).toEqual(["North Zone", "10", "8", "2"]);
+  });
+
+  it("keeps all six attendance metrics and CSV export in the attendance region", () => {
+    render(<ReportsDashboardPage />);
+
+    const attendance = screen.getByRole("region", {
+      name: "Attendance Summary",
+    });
+    for (const label of [
+      "Attendance Rate",
+      "Sessions",
+      "Recorded Attendance Entries",
+      "Present",
+      "Absent",
+      "Visitors",
+    ]) {
+      // The reporting period may also contain the word Present.
+      expect(
+        within(attendance).getAllByText(label, { exact: true }).length,
+      ).toBeGreaterThan(0);
+    }
+    expect(within(attendance).getByText("85.7%")).toBeInTheDocument();
+    expect(within(attendance).getByText("35")).toBeInTheDocument();
+    expect(
+      within(attendance).getByRole("button", { name: "Export Attendance CSV" }),
+    ).toBeEnabled();
   });
 
   it("does not apply draft dates before the Apply button is clicked", async () => {

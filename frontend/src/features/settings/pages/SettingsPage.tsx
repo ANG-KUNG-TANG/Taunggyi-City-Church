@@ -5,7 +5,7 @@ export function SettingsPage() {
   const { translations: t } = useLanguage();
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-4">
       <header>
         <h1 className="text-2xl font-bold text-text-primary">
           {t.settings.title}
@@ -18,7 +18,7 @@ export function SettingsPage() {
 
       <section
         aria-labelledby="language-preference-heading"
-        className="rounded-xl border border-border bg-white p-6"
+        className="w-full max-w-4xl min-w-0 rounded-xl border border-border bg-white p-3 sm:p-4"
       >
         <h2
           id="language-preference-heading"
@@ -31,11 +31,11 @@ export function SettingsPage() {
           {t.settings.languageDescription}
         </p>
 
-        <div className="mt-5 max-w-xs">
+        <div className="mt-3 w-full max-w-xs">
           <LanguageSelector />
         </div>
 
-        <p className="mt-4 text-xs text-text-secondary">
+        <p className="mt-3 text-xs text-text-secondary">
           {t.settings.savedAcrossDevices}
         </p>
       </section>

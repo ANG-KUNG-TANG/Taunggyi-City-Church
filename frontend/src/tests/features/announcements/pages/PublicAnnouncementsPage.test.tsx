@@ -124,6 +124,28 @@ describe("PublicAnnouncementsPage", () => {
     );
   });
 
+  it("filters published content and changes the view", async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(screen.getByRole("button", { name: "List" }));
+    expect(screen.getByRole("button", { name: "List" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    const field = screen.getByRole("searchbox", {
+      name: "Search announcements",
+    });
+    await user.type(field, "no-match-987");
+    expect(
+      screen.queryByRole("heading", { name: "Christmas Service Schedule" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("No matching results.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Clear search" }));
+    expect(
+      screen.getByRole("heading", { name: "Christmas Service Schedule" }),
+    ).toBeInTheDocument();
+  });
+
   it("shows the loading state", () => {
     mocks.usePublicAnnouncements.mockReturnValue({
       data: undefined,

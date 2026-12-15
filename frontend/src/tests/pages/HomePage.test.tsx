@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { renderEnglish } from "@/tests/support/renderEnglish";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -238,6 +238,80 @@ describe("HomePage", () => {
     ).toHaveAttribute("href", "/public/announcements/announcement-1");
     expect(screen.queryByText("Private draft")).not.toBeInTheDocument();
     expect(screen.queryByText("Archived content")).not.toBeInTheDocument();
+  });
+
+  it("shows a featured activity image and a text-only secondary activity", () => {
+    mocks.usePublicActivities.mockReturnValue({
+      data: [
+        {
+          ...published,
+          media: [
+            {
+              id: "document",
+              mime_type: "application/pdf",
+              file_url: "/media/programme.pdf",
+            },
+            {
+              id: "photo",
+              mime_type: "image/jpeg",
+              original_filename: "camp.jpg",
+              file_url: "/media/camp.jpg",
+            },
+          ],
+        },
+        { ...published, id: "second", title: "Second activity", media: [] },
+        { ...published, id: "third", title: "Third activity", media: [] },
+      ],
+      isLoading: false,
+      isError: false,
+    });
+    renderPage();
+    const featured = screen
+      .getByRole("heading", { name: "Published camp" })
+      .closest("article")!;
+    const secondary = screen
+      .getByRole("heading", { name: "Second activity" })
+      .closest("article")!;
+    expect(featured).toHaveClass("home-preview-featured");
+    const image = within(featured).getByRole("img", { name: "camp.jpg" });
+    expect(image).toHaveAttribute("src", "/media/camp.jpg");
+    expect(within(secondary).queryByRole("img")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Third activity" }),
+    ).not.toBeInTheDocument();
+    fireEvent.error(image);
+    expect(within(featured).queryByRole("img")).not.toBeInTheDocument();
+    expect(
+      within(featured).getByRole("link", { name: "Read more: Published camp" }),
+    ).toHaveAttribute("href", "/public/activities/published-1");
+  });
+
+  it("displays up to three published announcements in text-only preview cards", () => {
+    mocks.usePublicAnnouncements.mockReturnValue({
+      data: {
+        results: [1, 2, 3, 4].map((number) => ({
+          ...published,
+          id: `notice-${number}`,
+          title: `Notice ${number}`,
+        })),
+      },
+      isLoading: false,
+      isError: false,
+    });
+    renderPage();
+    for (const number of [1, 2, 3]) {
+      const heading = screen.getByRole("heading", { name: `Notice ${number}` });
+      const article = heading.closest("article")!;
+      expect(within(article).queryByRole("img")).not.toBeInTheDocument();
+      expect(
+        within(article).getByRole("link", {
+          name: `Read more: Notice ${number}`,
+        }),
+      ).toHaveAttribute("href", `/public/announcements/notice-${number}`);
+    }
+    expect(
+      screen.queryByRole("heading", { name: "Notice 4" }),
+    ).not.toBeInTheDocument();
   });
 
   it("does not display stale activity data after a public query error", () => {

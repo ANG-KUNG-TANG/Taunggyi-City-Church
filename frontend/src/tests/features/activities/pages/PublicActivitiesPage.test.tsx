@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { renderEnglish } from "@/tests/support/renderEnglish";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -94,6 +94,61 @@ describe("PublicActivitiesPage", () => {
     const image = screen.getByRole("img", { name: "worship.jpg" });
 
     expect(image).toHaveAttribute("src", "/media/worship.jpg");
+  });
+
+  it("renders text-only cards when no usable image URL exists", () => {
+    mocks.usePublicActivities.mockReturnValue({
+      data: [
+        {
+          ...activities[0],
+          media: [{ ...activities[0].media[1], file_url: undefined }],
+        },
+      ],
+      isLoading: false,
+      isError: false,
+    });
+    renderPage();
+    const card = screen.getByRole("article");
+    expect(within(card).queryByRole("img")).not.toBeInTheDocument();
+    expect(
+      within(card).getByRole("heading", { name: activities[0].title }),
+    ).toBeInTheDocument();
+    expect(
+      within(card).getByRole("link", { name: "Read more" }),
+    ).toBeInTheDocument();
+  });
+
+  it("removes a failed thumbnail while retaining the published article link", () => {
+    renderPage();
+    fireEvent.error(screen.getByRole("img", { name: "worship.jpg" }));
+    expect(
+      screen.queryByRole("img", { name: "worship.jpg" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Read more" })).toHaveAttribute(
+      "href",
+      "/public/activities/activity-1",
+    );
+  });
+
+  it("filters published content and changes the view", async () => {
+    const { userEvent } = await import("@testing-library/user-event");
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(screen.getByRole("button", { name: "List" }));
+    expect(screen.getByRole("button", { name: "List" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    const field = screen.getByRole("searchbox", { name: "Search activities" });
+    await user.type(field, "no-match-987");
+    expect(
+      screen.queryByRole("heading", { name: "Sunday Worship Service" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("No matching results.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Clear search" }));
+    expect(
+      screen.getByRole("heading", { name: "Sunday Worship Service" }),
+    ).toBeInTheDocument();
   });
 
   it("shows the loading state", () => {

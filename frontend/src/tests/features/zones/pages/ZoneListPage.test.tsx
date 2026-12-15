@@ -118,6 +118,18 @@ describe("ZoneListPage", () => {
     expect(screen.getByText("Southern church community")).toBeInTheDocument();
   });
 
+  it("retains five sheet columns and accessible leader controls", () => {
+    render(<ZoneListPage />);
+    const table = screen.getByRole("table");
+    expect(table).toHaveAccessibleName();
+    expect(within(table).getAllByRole("columnheader")).toHaveLength(5);
+    const northZoneRow = screen.getByRole("row", { name: /North Zone/ });
+    expect(northZoneRow.querySelector("button[aria-expanded]")).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+  });
+
   it("displays active and inactive zone statuses", () => {
     render(<ZoneListPage />);
 

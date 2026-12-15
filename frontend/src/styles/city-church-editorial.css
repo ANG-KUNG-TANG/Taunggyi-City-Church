@@ -1,0 +1,388 @@
+/* Separate public directories and articles only. No homepage or staff styles. */
+.tcc-city .tcc-editorial {
+  color: var(--ink);
+}
+.tcc-city .tcc-editorial-intro {
+  background: linear-gradient(110deg, var(--paper), var(--pale));
+  border-bottom: 1px solid var(--line);
+  padding: 24px 0 26px;
+}
+.tcc-city .tcc-editorial-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.tcc-city .tcc-editorial-intro h1 {
+  font-family: Georgia, "Noto Sans Myanmar", "Myanmar Text", serif;
+  font-size: clamp(30px, 3.3vw, 43px);
+  line-height: 1.25;
+  font-weight: 700;
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+.tcc-city .tcc-editorial-intro p {
+  color: var(--muted);
+  margin: 0;
+  font-size: 15px;
+}
+.tcc-city .tcc-editorial-toolbar {
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+}
+.tcc-city .tcc-editorial-tools {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding-block: 11px;
+}
+.tcc-city .tcc-editorial-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px 10px;
+  flex: 1 1 240px;
+  max-width: 320px;
+  min-width: 0;
+  color: var(--muted);
+}
+.tcc-city .tcc-editorial-search input {
+  min-width: 0;
+  width: 100%;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  padding: 4px 0;
+  color: var(--ink);
+}
+.tcc-city .tcc-editorial-tabs,
+.tcc-city .tcc-editorial-views {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.tcc-city .tcc-editorial-views {
+  margin-left: auto;
+}
+.tcc-city .tcc-editorial-tabs a,
+.tcc-city .tcc-editorial-views button {
+  padding: 6px 10px;
+  border-radius: 5px;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+}
+.tcc-city .tcc-editorial-tabs a[aria-current],
+.tcc-city .tcc-editorial-views button[aria-pressed="true"] {
+  background: var(--pale);
+  font-weight: 700;
+  color: var(--teal);
+}
+.tcc-city .tcc-editorial-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 260px);
+  gap: 22px;
+  padding-block: 24px 44px;
+  align-items: start;
+}
+.tcc-city .tcc-editorial-main {
+  min-width: 0;
+}
+.tcc-city .tcc-editorial-section-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0 0 2px;
+}
+.tcc-city .tcc-editorial-section-description {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0 0 14px;
+}
+.tcc-city .tcc-editorial-story {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--white);
+  overflow: hidden;
+}
+.tcc-city .tcc-editorial-cover {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--pale);
+}
+.tcc-city .tcc-editorial-story-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 16px;
+  min-width: 0;
+}
+.tcc-city .tcc-editorial-tag {
+  background: var(--pale);
+  color: var(--teal);
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 6px;
+}
+.tcc-city .tcc-editorial-story h2 {
+  font-size: 18px;
+  line-height: 1.35;
+  font-weight: 700;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.tcc-city .tcc-editorial-date {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.tcc-city .tcc-editorial-summary {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.tcc-city .tcc-editorial-read {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--teal);
+  font-weight: 700;
+  padding-block: 6px;
+  text-decoration: none;
+}
+.tcc-city .tcc-editorial-read:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tcc-city .tcc-editorial-story .tcc-editorial-read {
+  margin-top: auto;
+}
+.tcc-city .tcc-editorial-feature {
+  display: flex;
+  flex-direction: row;
+  margin-bottom: 18px;
+}
+.tcc-city .tcc-editorial-feature .tcc-editorial-cover {
+  width: 47%;
+  aspect-ratio: 16 / 10;
+  align-self: stretch;
+  object-fit: cover;
+}
+.tcc-city .tcc-editorial-feature .tcc-editorial-story-body {
+  padding: 20px;
+}
+.tcc-city .tcc-editorial-feature h2 {
+  font-family: Georgia, "Noto Sans Myanmar", "Myanmar Text", serif;
+  font-size: clamp(22px, 2.2vw, 28px);
+}
+.tcc-city .tcc-editorial-feature .tcc-editorial-read {
+  background: var(--gold);
+  color: var(--deep);
+  padding: 8px 12px;
+  border-radius: 4px;
+}
+.tcc-city .tcc-editorial-items {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.tcc-city .tcc-editorial-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+.tcc-city .tcc-editorial-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+.tcc-city .tcc-editorial-list .tcc-editorial-story {
+  flex-direction: row;
+}
+.tcc-city .tcc-editorial-list .tcc-editorial-cover {
+  width: min(28%, 180px);
+  aspect-ratio: 4 / 3;
+  align-self: center;
+}
+.tcc-city .tcc-editorial-sidebar {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.tcc-city .tcc-editorial-side-panel {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 15px;
+  overflow-wrap: anywhere;
+}
+.tcc-city .tcc-editorial-side-panel h2 {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+.tcc-city .tcc-editorial-side-panel p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0 0 5px;
+}
+.tcc-city .tcc-editorial-side-panel dl {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+.tcc-city .tcc-editorial-side-panel dl div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.tcc-city .tcc-editorial-side-panel dd {
+  color: var(--muted);
+}
+.tcc-city .tcc-editorial-side-panel .tcc-editorial-read {
+  display: flex;
+}
+.tcc-city .tcc-editorial-state {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  padding: 24px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+.tcc-city .tcc-editorial-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.tcc-city .tcc-editorial-pagination > div {
+  display: flex;
+  gap: 8px;
+}
+.tcc-city .tcc-editorial-detail {
+  width: min(900px, calc(100% - 48px));
+  margin: 30px auto 48px;
+  overflow-wrap: anywhere;
+}
+.tcc-city .tcc-editorial-detail-header {
+  border-bottom: 1px solid var(--line);
+  margin-top: 20px;
+  padding-bottom: 18px;
+}
+.tcc-city .tcc-editorial-detail-category {
+  font-size: 12px;
+  color: var(--teal);
+  font-weight: 700;
+}
+.tcc-city .tcc-editorial-detail-title {
+  font-family: Georgia, "Noto Sans Myanmar", "Myanmar Text", serif;
+  font-size: clamp(29px, 4vw, 44px);
+  line-height: 1.3;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 8px 0 12px;
+}
+.tcc-city .tcc-editorial-detail-body {
+  padding-block: 22px;
+}
+.tcc-city .tcc-editorial-detail-body p {
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.85;
+  white-space: pre-wrap;
+}
+.tcc-city .tcc-editorial-detail-media {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.tcc-city .tcc-editorial-detail-media h2 {
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+.tcc-city .tcc-editorial-detail-media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 14px;
+}
+.tcc-city .tcc-editorial-detail-media-grid img {
+  max-height: 540px;
+  object-fit: contain;
+  background: var(--paper);
+}
+.tcc-city .tcc-editorial-detail-footer {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin-top: 20px;
+}
+.tcc-city .tcc-editorial-detail-back {
+  color: var(--teal);
+}
+.tcc-city.my .tcc-editorial h1,
+.tcc-city.my .tcc-editorial-story h2,
+.tcc-city.my .tcc-editorial-detail-title {
+  font-family: "Noto Sans Myanmar", "Myanmar Text", Arial, sans-serif;
+  line-height: 1.65;
+}
+@media (max-width: 900px) {
+  .tcc-city .tcc-editorial-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tcc-city .tcc-editorial-sidebar {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .tcc-city .tcc-editorial-tools {
+    gap: 8px;
+  }
+  .tcc-city .tcc-editorial-search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .tcc-city .tcc-editorial-views {
+    margin-left: 0;
+  }
+  .tcc-city .tcc-editorial-feature {
+    flex-direction: column;
+  }
+  .tcc-city .tcc-editorial-feature .tcc-editorial-cover {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+  .tcc-city .tcc-editorial-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tcc-city .tcc-editorial-detail {
+    width: calc(100% - 36px);
+  }
+}

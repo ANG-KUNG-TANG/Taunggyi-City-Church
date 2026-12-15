@@ -112,7 +112,7 @@ export function ZoneLeaderAssignments({
   }
 
   return (
-    <section className="space-y-4 rounded-xl border border-border bg-white p-5">
+    <section className="min-w-0 space-y-3 rounded-xl border border-border bg-white p-4">
       <div>
         <h3 className="text-lg font-semibold text-text-primary">
           {l.leaderAssignments}
@@ -162,16 +162,31 @@ export function ZoneLeaderAssignments({
           </p>
         </div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[850px] text-left text-sm">
+        <div className="overflow-x-auto rounded-lg border border-border">
+          <table
+            aria-label={l.leaderAssignments}
+            className="w-full min-w-[850px] text-left text-sm"
+          >
             <thead>
               <tr className="border-b border-border text-text-secondary">
-                <th className="px-3 py-3 font-medium">{l.leaderEmail}</th>
-                <th className="px-3 py-3 font-medium">{l.assignedBy}</th>
-                <th className="px-3 py-3 font-medium">{l.effectiveFrom}</th>
-                <th className="px-3 py-3 font-medium">{l.effectiveTo}</th>
-                <th className="px-3 py-3 font-medium">{l.status}</th>
-                <th className="px-3 py-3 font-medium">{l.action}</th>
+                <th scope="col" className="px-3 py-3 font-medium">
+                  {l.leaderEmail}
+                </th>
+                <th scope="col" className="px-3 py-3 font-medium">
+                  {l.assignedBy}
+                </th>
+                <th scope="col" className="px-3 py-3 font-medium">
+                  {l.effectiveFrom}
+                </th>
+                <th scope="col" className="px-3 py-3 font-medium">
+                  {l.effectiveTo}
+                </th>
+                <th scope="col" className="px-3 py-3 font-medium">
+                  {l.status}
+                </th>
+                <th scope="col" className="px-3 py-3 font-medium">
+                  {l.action}
+                </th>
               </tr>
             </thead>
 
@@ -186,11 +201,11 @@ export function ZoneLeaderAssignments({
 
                 return (
                   <tr key={assignment.id}>
-                    <td className="px-3 py-4 font-medium text-text-primary">
+                    <td className="break-all px-3 py-4 font-medium text-text-primary">
                       {assignment.user_email}
                     </td>
 
-                    <td className="px-3 py-4 text-text-secondary">
+                    <td className="break-all px-3 py-4 text-text-secondary">
                       {assignment.assigned_by_email}
                     </td>
 

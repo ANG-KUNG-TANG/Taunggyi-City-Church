@@ -267,7 +267,7 @@ export function ZoneLeaderAssignmentForm({
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="space-y-4 rounded-lg border border-border bg-sage/20 p-4"
+      className="min-w-0 max-w-3xl space-y-3 rounded-lg border border-border bg-sage/20 p-4"
     >
       <div>
         <h4 className="font-semibold text-text-primary">{l.assignLeader}</h4>
@@ -367,7 +367,7 @@ export function ZoneLeaderAssignmentForm({
           <p className="text-sm text-text-secondary">{l.allOverlap}</p>
         )}
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Input
           label={l.effectiveFrom}
           type="datetime-local"
@@ -398,7 +398,7 @@ export function ZoneLeaderAssignmentForm({
         </p>
       )}
 
-      <div className="flex justify-end border-t border-border pt-3">
+      <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-3">
         <Button
           type="submit"
           isLoading={createMutation.isPending}

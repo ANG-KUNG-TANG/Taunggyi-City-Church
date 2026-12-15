@@ -159,7 +159,7 @@ function StaffManagementContent({ user }: { user: AuthUser }) {
   }
 
   return (
-    <div className="min-w-0 space-y-6">
+    <div className="min-w-0 space-y-4">
       <Link
         to="/administration"
         className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
@@ -168,7 +168,7 @@ function StaffManagementContent({ user }: { user: AuthUser }) {
         {s.back}
       </Link>
 
-      <header className="space-y-2 rounded-2xl bg-primary p-6 text-white sm:p-8">
+      <header className="space-y-2 rounded-xl bg-primary p-4 text-white sm:p-5">
         <h1 className="text-2xl font-bold">{s.title}</h1>
 
         <p className="text-sm text-white/90">{s.description}</p>
@@ -176,7 +176,7 @@ function StaffManagementContent({ user }: { user: AuthUser }) {
 
       <DashboardSection title={t.administration.overview} query={summaryQuery}>
         {(summary) => (
-          <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <DashboardStat
               label={s.totalStaff}
               value={number(summary.staff.total)}
@@ -212,7 +212,7 @@ function StaffManagementContent({ user }: { user: AuthUser }) {
       ) : (
         <section
           aria-label={s.directory}
-          className="space-y-5 rounded-xl border border-border bg-white p-5 sm:p-6"
+          className="space-y-3 rounded-xl border border-border bg-white p-3 sm:p-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-semibold text-primary">
@@ -231,7 +231,7 @@ function StaffManagementContent({ user }: { user: AuthUser }) {
 
           <form
             onSubmit={applyFilters}
-            className="grid grid-cols-1 items-end gap-4 rounded-lg bg-ivory p-4 lg:grid-cols-[1fr_180px_auto]"
+            className="grid grid-cols-1 items-end gap-3 rounded-lg bg-ivory p-3 lg:grid-cols-[minmax(0,1fr)_180px_auto]"
           >
             <div className="space-y-2">
               <label
@@ -321,7 +321,10 @@ function StaffManagementContent({ user }: { user: AuthUser }) {
                 <p className="py-8 text-sm text-text-secondary">{s.noStaff}</p>
               ) : (
                 <div className="overflow-x-auto rounded-lg border border-border">
-                  <table className="w-full text-left text-sm">
+                  <table
+                    aria-label={s.directory}
+                    className="w-full min-w-[800px] text-left text-sm"
+                  >
                     <thead className="bg-sage text-primary">
                       <tr>
                         <th scope="col" className="p-3">

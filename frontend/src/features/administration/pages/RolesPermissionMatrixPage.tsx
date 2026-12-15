@@ -137,7 +137,7 @@ function RolesPermissionMatrixContent({ user }: { user: AuthUser }) {
   }
 
   return (
-    <div className="min-w-0 space-y-6">
+    <div className="min-w-0 space-y-4">
       {/* Back navigation */}
 
       <Link
@@ -151,7 +151,7 @@ function RolesPermissionMatrixContent({ user }: { user: AuthUser }) {
 
       {/* Page header */}
 
-      <header className="rounded-2xl bg-primary p-6 text-white sm:p-8">
+      <header className="rounded-xl bg-primary p-4 text-white sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <h1 className="text-2xl font-bold">{labels.title}</h1>
@@ -171,7 +171,7 @@ function RolesPermissionMatrixContent({ user }: { user: AuthUser }) {
 
       <section
         aria-label={labels.roleDefinitions}
-        className="min-w-0 space-y-4 rounded-xl border border-border bg-white p-5"
+        className="min-w-0 space-y-3 rounded-xl border border-border bg-white p-3"
       >
         <div>
           <h2 className="text-lg font-semibold text-primary">
@@ -205,7 +205,7 @@ function RolesPermissionMatrixContent({ user }: { user: AuthUser }) {
         ) : !rolesQuery.data?.length ? (
           <p className="py-6 text-sm text-text-secondary">{labels.noRoles}</p>
         ) : (
-          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {rolesQuery.data.map((role) => (
               <li
                 key={role.id}
@@ -258,7 +258,7 @@ function RolesPermissionMatrixContent({ user }: { user: AuthUser }) {
 
       <section
         aria-label={labels.matrix}
-        className="min-w-0 space-y-4 rounded-xl border border-border bg-white p-5"
+        className="min-w-0 space-y-3 rounded-xl border border-border bg-white p-3"
       >
         <div>
           <h2 className="text-lg font-semibold text-primary">
@@ -277,7 +277,7 @@ function RolesPermissionMatrixContent({ user }: { user: AuthUser }) {
           >
             <thead className="bg-primary text-white">
               <tr>
-                <th scope="col" className="w-[32%] p-4 font-semibold">
+                <th scope="col" className="w-[32%] px-3 py-2 font-semibold">
                   {labels.capability}
                 </th>
 
@@ -285,7 +285,7 @@ function RolesPermissionMatrixContent({ user }: { user: AuthUser }) {
                   <th
                     key={role}
                     scope="col"
-                    className="w-[17%] p-4 font-semibold"
+                    className="w-[17%] px-3 py-2 font-semibold"
                   >
                     {roleLabel(role)}
                   </th>
@@ -313,7 +313,7 @@ function RolesPermissionMatrixContent({ user }: { user: AuthUser }) {
                     >
                       <th
                         scope="row"
-                        className="p-4 align-top font-medium text-text-primary"
+                        className="px-3 py-2 align-top font-medium text-text-primary"
                       >
                         {labels.capabilities[entry.id]}
                       </th>
@@ -343,7 +343,7 @@ function RolesPermissionMatrixContent({ user }: { user: AuthUser }) {
 
       <section
         aria-label={labels.legend}
-        className="space-y-4 rounded-xl border border-border bg-white p-5"
+        className="space-y-3 rounded-xl border border-border bg-white p-3"
       >
         <h2 className="text-lg font-semibold text-primary">{labels.legend}</h2>
 

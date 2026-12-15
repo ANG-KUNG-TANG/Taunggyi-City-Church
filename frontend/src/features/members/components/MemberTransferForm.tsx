@@ -106,7 +106,7 @@ export function MemberTransferForm({
   const isPending = transferMutation.isPending;
 
   return (
-    <section className="space-y-5 rounded-xl border border-border bg-white p-5">
+    <section className="tcc-member-form space-y-4 rounded-lg border border-border bg-white p-4">
       <div>
         <h2 className="text-lg font-semibold text-text-primary">
           {l.transferHeading}

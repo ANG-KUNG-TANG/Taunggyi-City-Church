@@ -122,6 +122,38 @@ describe("PublicActivityDetailPage", () => {
     expect(attachmentLinks[1]).toHaveAttribute("href", "/media/highlights.mp4");
   });
 
+  it("shows article details without an empty cover for text-only content", () => {
+    mocks.usePublicActivity.mockReturnValue({
+      data: { ...activity, media: [] },
+      isLoading: false,
+      isError: false,
+      refetch: mocks.refetch,
+    });
+    renderPage();
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Activity details" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Contact the church" }),
+    ).toHaveAttribute("href", "/#contact");
+    expect(screen.getByText(activity.body)).toBeInTheDocument();
+  });
+
+  it("does not show an unpublished record even if returned by a public query", () => {
+    mocks.usePublicActivity.mockReturnValue({
+      data: { ...activity, status: "DRAFT" },
+      isLoading: false,
+      isError: false,
+      refetch: mocks.refetch,
+    });
+    renderPage();
+    expect(
+      screen.queryByRole("heading", { name: activity.title }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(activity.body)).not.toBeInTheDocument();
+  });
+
   it("shows the loading state", () => {
     mocks.usePublicActivity.mockReturnValue({
       data: undefined,

@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { BookOpen, LayoutGrid } from "lucide-react";
+import { ContentCarousel } from "@/features/publicSite/ContentCarousel";
 import { Link } from "react-router-dom";
 import { usePublicActivities } from "@/features/activities/hooks/useActivities";
 import { usePublicAnnouncements } from "@/features/announcements/hooks/useAnnouncements";
@@ -5,6 +8,69 @@ import type { ContentItem } from "@/features/activities/types/content.types";
 import { formatPublicDate, useSharedLabels } from "@/i18n/sharedLabels";
 
 type Kind = "activities" | "announcements";
+
+function PreviewImage({ src, alt }: { src: string; alt: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+  return (
+    <div className="home-preview-image">
+      <img src={src} alt={alt} loading="lazy" onError={() => setFailed(true)} />
+    </div>
+  );
+}
+
+function Preview({
+  item,
+  kind,
+  featured = false,
+}: {
+  item: ContentItem;
+  kind: Kind;
+  featured?: boolean;
+}) {
+  const { labels: l, locale } = useSharedLabels();
+  const activity = kind === "activities";
+  const image = activity
+    ? item.media?.find(
+        (media) =>
+          media.mime_type.startsWith("image/") && Boolean(media.file_url),
+      )
+    : undefined;
+  return (
+    <article
+      className={`home-preview${featured ? " home-preview-featured" : ""}`}
+    >
+      {image?.file_url && (
+        <PreviewImage
+          key={image.file_url}
+          src={image.file_url}
+          alt={image.original_filename || item.title}
+        />
+      )}
+      <div className="home-preview-copy">
+        <div className="home-preview-meta">
+          {activity && <span>{l.activity} · </span>}
+          <time dateTime={item.published_at ?? undefined}>
+            {formatPublicDate(item.published_at, locale, l.dateUnavailable)}
+          </time>
+        </div>
+        <h3>{item.title}</h3>
+        <p className="home-preview-summary">{item.body}</p>
+        <Link
+          className={
+            featured
+              ? "home-preview-read home-preview-gold"
+              : "home-preview-read"
+          }
+          to={`/public/${kind}/${item.id}`}
+          aria-label={`${l.readMore}: ${item.title}`}
+        >
+          {l.readMore} <BookOpen size={15} aria-hidden="true" />
+        </Link>
+      </div>
+    </article>
+  );
+}
 
 function Feed({
   kind,
@@ -19,13 +85,11 @@ function Feed({
   failed: boolean;
   retry: () => void;
 }) {
-  const { labels: l, locale } = useSharedLabels();
+  const { labels: l } = useSharedLabels();
   const activity = kind === "activities";
-  const published = items
-    .filter((item) => item.status === "PUBLISHED")
-    .slice(0, 3);
+  const published = items.filter((item) => item.status === "PUBLISHED");
   return (
-    <div>
+    <div className="home-public-feed">
       {failed ? (
         <div className="feed-state">
           <p role="alert">
@@ -44,79 +108,35 @@ function Feed({
           <h3>{activity ? l.noActivities : l.noAnnouncements}</h3>
           <p>{activity ? l.activitiesLater : l.announcementsLater}</p>
         </div>
-      ) : activity ? (
-        <div className="events feed-feature">
-          {published.slice(0, 1).map((item) => (
-            <article className="event-feature" key={item.id}>
-              <div>
-                <time className="tag" dateTime={item.published_at ?? undefined}>
-                  {formatPublicDate(
-                    item.published_at,
-                    locale,
-                    l.dateUnavailable,
-                  )}
-                </time>
-                <h3>{item.title}</h3>
-                <p className="summary">{item.body}</p>
-              </div>
-              <Link
-                className="btn primary"
-                to={`/public/${kind}/${item.id}`}
-                aria-label={`${l.readMore}: ${item.title}`}
-              >
-                {l.readMore} →
-              </Link>
-            </article>
-          ))}
-          {published.length > 1 && (
-            <div className="event-side">
-              {published.slice(1).map((item) => (
-                <article className="event" key={item.id}>
-                  <time
-                    className="tag"
-                    dateTime={item.published_at ?? undefined}
-                  >
-                    {formatPublicDate(
-                      item.published_at,
-                      locale,
-                      l.dateUnavailable,
-                    )}
-                  </time>
-                  <h3>{item.title}</h3>
-                  <p className="summary">{item.body}</p>
-                  <Link
-                    to={`/public/${kind}/${item.id}`}
-                    aria-label={`${l.readMore}: ${item.title}`}
-                  >
-                    {l.readMore} →
-                  </Link>
-                </article>
+      ) : (
+        <ContentCarousel items={published} kind={kind} responsive>
+          {(ordered, capacity) => (
+            <div
+              className={
+                activity ? "home-activity-grid" : "home-announcement-grid"
+              }
+            >
+              {ordered.slice(0, capacity).map((item, index) => (
+                <Preview
+                  key={item.id}
+                  item={item}
+                  kind={kind}
+                  featured={activity && index === 0}
+                />
               ))}
             </div>
           )}
-        </div>
-      ) : (
-        <div className="feed-grid">
-          {published.map((item) => (
-            <article className="feed-card" key={item.id}>
-              <time className="tag" dateTime={item.published_at ?? undefined}>
-                {formatPublicDate(item.published_at, locale, l.dateUnavailable)}
-              </time>
-              <h3>{item.title}</h3>
-              <p className="summary">{item.body}</p>
-              <Link
-                to={`/public/${kind}/${item.id}`}
-                aria-label={`${l.readMore}: ${item.title}`}
-              >
-                {l.readMore} →
-              </Link>
-            </article>
-          ))}
-        </div>
+        </ContentCarousel>
       )}
-      <div className="actions">
-        <Link className="btn teal" to={`/public/${kind}`}>
-          {activity ? l.viewActivities : l.viewAnnouncements}
+      <div className="home-feed-actions">
+        <Link
+          className={
+            activity ? "home-feed-button" : "home-feed-button home-feed-outline"
+          }
+          to={`/public/${kind}`}
+        >
+          {activity ? l.viewActivities : l.viewAnnouncements}{" "}
+          <LayoutGrid size={16} aria-hidden="true" />
         </Link>
       </div>
     </div>
