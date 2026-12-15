@@ -82,7 +82,7 @@ export function MemberListPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="tcc-member-module space-y-4">
       <div>
         <h1 className="text-2xl font-bold text-text-primary">{l.members}</h1>
 
@@ -91,7 +91,7 @@ export function MemberListPage() {
         </p>
       </div>
 
-      <Card>
+      <Card className="tcc-member-directory">
         <CardHeader className="flex-wrap">
           <div>
             <CardTitle>{l.memberDirectory}</CardTitle>
@@ -105,7 +105,11 @@ export function MemberListPage() {
             </CardDescription>
           </div>
 
-          <Button onClick={() => setIsCreateFormOpen((open) => !open)}>
+          <Button
+            size="sm"
+            aria-expanded={isCreateFormOpen}
+            onClick={() => setIsCreateFormOpen((open) => !open)}
+          >
             {isCreateFormOpen ? l.closeForm : l.addMember}
           </Button>
         </CardHeader>
@@ -117,7 +121,7 @@ export function MemberListPage() {
           />
         )}
 
-        <div className="mb-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="tcc-member-filters mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Input
             label={l.searchMembers}
             placeholder={l.searchPlaceholder}
@@ -187,19 +191,32 @@ export function MemberListPage() {
           </div>
         ) : (
           <>
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[720px] text-left text-sm">
+            <div className="tcc-member-sheet overflow-x-auto rounded-lg border border-border">
+              <table
+                aria-label={l.memberDirectory}
+                className="w-full min-w-[720px] text-left text-sm"
+              >
                 <thead>
                   <tr className="border-b border-border bg-sage/40 text-text-secondary">
-                    <th className="px-4 py-3 font-medium">{l.member}</th>
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      {l.member}
+                    </th>
 
-                    <th className="px-4 py-3 font-medium">{l.phone}</th>
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      {l.phone}
+                    </th>
 
-                    <th className="px-4 py-3 font-medium">{l.zone}</th>
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      {l.zone}
+                    </th>
 
-                    <th className="px-4 py-3 font-medium">{l.status}</th>
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      {l.status}
+                    </th>
 
-                    <th className="px-4 py-3 font-medium">{l.registered}</th>
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      {l.registered}
+                    </th>
                   </tr>
                 </thead>
 
@@ -243,7 +260,7 @@ export function MemberListPage() {
               </table>
             </div>
 
-            <div className="mt-5 flex flex-col items-center justify-between gap-3 border-t border-border pt-4 sm:flex-row">
+            <div className="mt-3 flex flex-col items-center justify-between gap-2 pt-2 sm:flex-row">
               <p className="text-sm text-text-secondary">
                 {l.pageOf
                   .replace("{page}", () => formatNumber(page))

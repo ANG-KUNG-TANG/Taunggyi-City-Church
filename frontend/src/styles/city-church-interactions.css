@@ -1,0 +1,123 @@
+/* Interaction-only refinements: preserve the City Church design tokens and cards. */
+.tcc-city .tcc-content-slider,
+.tcc-city .tcc-slide-content {
+  min-width: 0;
+}
+.tcc-city .tcc-slide-content {
+  animation: tcc-slide-in 260ms ease-out;
+  touch-action: pan-y pinch-zoom;
+}
+@keyframes tcc-slide-in {
+  from {
+    opacity: 0.55;
+    transform: translateX(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.tcc-city .tcc-slide-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.tcc-city .tcc-slide-pills {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.tcc-city .tcc-slide-pill {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  min-width: 32px;
+  padding: 0 5px;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+}
+.tcc-city .tcc-slide-pill span {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #a3b6b7;
+  transition:
+    width 180ms ease,
+    background 180ms ease;
+}
+.tcc-city .tcc-slide-pill[aria-pressed="true"] span {
+  width: 24px;
+  background: var(--teal);
+}
+.tcc-city .tcc-slide-count {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.tcc-city .tcc-slide-controls select {
+  max-width: min(100%, 280px);
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 10px;
+  color: var(--ink);
+  background: var(--white);
+}
+.tcc-city .tcc-slide-controls :focus-visible {
+  outline: 3px solid #b77919;
+  outline-offset: 2px;
+}
+.tcc-city .tcc-slide-content .home-announcement-grid > :only-child {
+  grid-column: 1 / -1;
+}
+.tcc-city .home-preview-read svg,
+.tcc-city .home-feed-button svg,
+.tcc-city .tcc-editorial-read svg,
+.tcc-city .tcc-article-back svg {
+  flex-shrink: 0;
+}
+.tcc-city .tcc-editorial .tcc-slide-controls {
+  margin-bottom: 12px;
+}
+@media (max-width: 900px) and (min-width: 641px) {
+  .tcc-city .tcc-slide-content .home-announcement-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .tcc-city .tcc-slide-content .home-announcement-grid,
+  .tcc-city .tcc-slide-content .home-activity-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tcc-city .tcc-slide-controls {
+    gap: 5px;
+  }
+  .tcc-city .tcc-editorial-tools > *,
+  .tcc-city .tcc-article-main,
+  .tcc-city .tcc-article-sidebar {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .tcc-city .tcc-editorial-tabs,
+  .tcc-city .tcc-editorial-views {
+    flex-wrap: wrap;
+  }
+  .tcc-city .tcc-editorial-views button,
+  .tcc-city .tcc-editorial-pagination button {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcc-city .tcc-slide-content {
+    animation: none;
+  }
+  .tcc-city .tcc-slide-pill span {
+    transition: none;
+  }
+}

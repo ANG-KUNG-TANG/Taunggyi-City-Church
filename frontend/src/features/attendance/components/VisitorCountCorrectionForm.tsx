@@ -54,7 +54,7 @@ export function VisitorCountCorrectionForm({ record, disabled }: Props) {
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className="mb-5 space-y-4 rounded-lg border border-border p-4"
+      className="mb-3 min-w-0 space-y-3 rounded-lg border border-border p-3"
     >
       <div>
         <h4 id={`${id}-title`} className="font-semibold text-text-primary">
@@ -65,7 +65,11 @@ export function VisitorCountCorrectionForm({ record, disabled }: Props) {
       <p className="text-sm text-text-secondary">
         {l.current}: {new Intl.NumberFormat(locale).format(record.count)}
       </p>
-      <form noValidate onSubmit={submit} className="space-y-4">
+      <form
+        noValidate
+        onSubmit={submit}
+        className="min-w-0 max-w-2xl space-y-3"
+      >
         <div>
           <label
             htmlFor={`${id}-count`}

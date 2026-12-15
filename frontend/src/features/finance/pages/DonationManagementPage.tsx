@@ -211,7 +211,7 @@ export function DonationManagementPage() {
   const hasFilters = Boolean(status || categoryId || startDate || endDate);
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-text-primary">
@@ -227,7 +227,7 @@ export function DonationManagementPage() {
       </div>
 
       {formMode && (
-        <Card>
+        <Card padding="sm">
           <CardHeader>
             <div>
               <CardTitle>
@@ -249,8 +249,8 @@ export function DonationManagementPage() {
             </Button>
           </CardHeader>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <form onSubmit={handleSubmit} className="w-full max-w-4xl space-y-3">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <Input
                 label={l.transactionDate}
                 type="date"
@@ -430,7 +430,7 @@ export function DonationManagementPage() {
         </Card>
       )}
 
-      <Card>
+      <Card padding="sm">
         <CardHeader className="flex-wrap">
           <div>
             <CardTitle>{l.records}</CardTitle>
@@ -443,7 +443,7 @@ export function DonationManagementPage() {
           </div>
         </CardHeader>
 
-        <div className="mb-5 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="mb-3 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-1.5">
             <label
               htmlFor="filter-status"
@@ -560,17 +560,32 @@ export function DonationManagementPage() {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[850px] text-left text-sm">
+          <div className="overflow-x-auto rounded-lg border border-border">
+            <table
+              aria-label={l.records}
+              className="w-full min-w-[850px] text-left text-sm"
+            >
               <thead>
                 <tr className="border-b border-border bg-sage/40 text-text-secondary">
-                  <th className="px-4 py-3 font-medium">{l.date}</th>
-                  <th className="px-4 py-3 font-medium">{l.category}</th>
-                  <th className="px-4 py-3 font-medium">{l.amount}</th>
-                  <th className="px-4 py-3 font-medium">{l.paymentMethod}</th>
-                  <th className="px-4 py-3 font-medium">{l.donor}</th>
-                  <th className="px-4 py-3 font-medium">{l.status}</th>
-                  <th className="px-4 py-3 text-right font-medium">
+                  <th scope="col" className="px-4 py-2 font-medium">
+                    {l.date}
+                  </th>
+                  <th scope="col" className="px-4 py-2 font-medium">
+                    {l.category}
+                  </th>
+                  <th scope="col" className="px-4 py-2 font-medium">
+                    {l.amount}
+                  </th>
+                  <th scope="col" className="px-4 py-2 font-medium">
+                    {l.paymentMethod}
+                  </th>
+                  <th scope="col" className="px-4 py-2 font-medium">
+                    {l.donor}
+                  </th>
+                  <th scope="col" className="px-4 py-2 font-medium">
+                    {l.status}
+                  </th>
+                  <th scope="col" className="px-4 py-2 text-right font-medium">
                     {l.action}
                   </th>
                 </tr>
@@ -587,22 +602,22 @@ export function DonationManagementPage() {
                       key={donation.id}
                       className="border-b border-border last:border-0 hover:bg-sage/20"
                     >
-                      <td className="whitespace-nowrap px-4 py-3">
+                      <td className="whitespace-nowrap px-4 py-2">
                         {formatFinanceDate(donation.transaction_date, locale)}
                       </td>
 
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-2">
                         {category?.name ?? l.unknownCategory}
                       </td>
 
-                      <td className="whitespace-nowrap px-4 py-3 font-medium text-text-primary">
+                      <td className="whitespace-nowrap px-4 py-2 font-medium text-text-primary">
                         {formatFinanceAmount(donation.amount, locale)}{" "}
                         {donation.currency_code}
                       </td>
 
-                      <td className="px-4 py-3">{donation.payment_method}</td>
+                      <td className="px-4 py-2">{donation.payment_method}</td>
 
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-2">
                         {donation.is_anonymous ? (
                           <span className="text-text-secondary">
                             {l.anonymous}
@@ -614,13 +629,13 @@ export function DonationManagementPage() {
                         )}
                       </td>
 
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-2">
                         <Badge variant={getStatusVariant(donation.status)}>
                           {financeStatusLabel(donation.status, l)}
                         </Badge>
                       </td>
 
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-4 py-2 text-right">
                         {donation.status === "PENDING" ? (
                           <Button
                             variant="outline"

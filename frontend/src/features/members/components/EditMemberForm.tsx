@@ -90,7 +90,7 @@ export function EditMemberForm({
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="space-y-5 rounded-xl border border-border bg-white p-5"
+      className="tcc-member-form space-y-4 rounded-lg border border-border bg-white p-4"
     >
       <div>
         <h2 className="text-lg font-semibold text-text-primary">
@@ -123,7 +123,7 @@ export function EditMemberForm({
 
       <fieldset
         disabled={isPending || hasVersionConflict}
-        className="space-y-5"
+        className="grid grid-cols-1 gap-3 sm:grid-cols-2"
       >
         <Input
           label={l.fullName}

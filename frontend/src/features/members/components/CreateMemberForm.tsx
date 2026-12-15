@@ -66,7 +66,7 @@ export function CreateMemberForm({
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="mb-6 space-y-5 rounded-xl border border-border bg-sage/20 p-5"
+      className="tcc-member-form mb-4 space-y-4 rounded-lg border border-border bg-sage/20 p-4"
     >
       <div>
         <h3 className="text-lg font-semibold text-text-primary">
@@ -88,8 +88,8 @@ export function CreateMemberForm({
           {l.noActiveZones}
         </p>
       ) : (
-        <>
-          <div className="space-y-1.5">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="space-y-1.5 sm:col-span-2">
             <label
               htmlFor="member-zone"
               className="block text-sm font-medium text-text-primary"
@@ -167,7 +167,7 @@ export function CreateMemberForm({
               placeholder={l.optionalInfo}
             />
           </div>
-        </>
+        </div>
       )}
 
       {createMember.isError && (

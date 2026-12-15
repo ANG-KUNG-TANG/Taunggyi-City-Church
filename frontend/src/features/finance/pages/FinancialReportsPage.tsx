@@ -124,7 +124,7 @@ function ReportsContent() {
         timeZone: "UTC",
       }).format(new Date(`${applied.month}-01T00:00:00Z`));
   return (
-    <div className="min-w-0 space-y-6">
+    <div className="min-w-0 space-y-4">
       <Link
         className="text-sm font-medium text-primary hover:underline"
         to="/finance"
@@ -135,9 +135,9 @@ function ReportsContent() {
         <h1 className="text-2xl font-bold text-text-primary">{l.frTitle}</h1>
         <p className="text-sm text-text-secondary">{l.frDescription}</p>
       </header>
-      <Card>
-        <form className="space-y-4" onSubmit={submit}>
-          <div className="grid gap-4 md:grid-cols-2">
+      <Card padding="sm">
+        <form className="w-full max-w-3xl space-y-3" onSubmit={submit}>
+          <div className="grid gap-3 md:grid-cols-2">
             <label className="space-y-1 text-sm">
               {l.frType}
               <select
@@ -189,7 +189,7 @@ function ReportsContent() {
           </Button>
         </form>
       </Card>
-      <Card className="min-w-0 space-y-4">
+      <Card padding="sm" className="min-w-0 space-y-3">
         <h2 className="text-lg font-semibold">
           {names[applied.kind]} — {periodLabel}
         </h2>
@@ -226,8 +226,8 @@ function ReportResults({ report }: { report: Report }) {
     return (
       <>
         <p className="text-sm">{l.frIncomeNote}</p>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+        <div className="overflow-x-auto rounded-lg border border-border">
+          <table className="w-full min-w-[420px] text-sm">
             <thead>
               <tr>
                 {[
@@ -300,7 +300,7 @@ function ReportResults({ report }: { report: Report }) {
           return (
             <section
               key={key}
-              className="min-w-0 rounded-lg border border-border p-4 space-y-3"
+              className="min-w-0 rounded-lg border border-border p-3 space-y-2"
             >
               <h3 className="font-semibold break-words">
                 {row.category_name} · {row.currency_code}
@@ -324,8 +324,8 @@ function ReportResults({ report }: { report: Report }) {
                   <summary className="cursor-pointer text-sm font-medium">
                     {l.frDonationDetails}
                   </summary>
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
+                  <div className="overflow-x-auto rounded-lg border border-border">
+                    <table className="w-full min-w-[420px] text-sm">
                       <thead>
                         <tr>
                           {[l.authRecordId, l.date, l.amount, l.status].map(

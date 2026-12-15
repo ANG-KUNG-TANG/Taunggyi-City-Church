@@ -178,6 +178,29 @@ describe("ActivityManagementPage", () => {
     expect(screen.getByText("Archived")).toBeInTheDocument();
   });
 
+  it("retains all activity directory columns and row actions in the compact layout", () => {
+    render(<ActivityManagementPage />);
+
+    const table = screen.getByRole("table", { name: "Activities" });
+    expect(
+      within(table)
+        .getAllByRole("columnheader")
+        .map((header) => header.textContent),
+    ).toEqual(["Title", "Status", "Updated", "Actions"]);
+    const draft = within(table).getByRole("row", {
+      name: /Sunday Worship Service/,
+    });
+    expect(
+      within(draft).getByRole("button", { name: "Edit" }),
+    ).toBeInTheDocument();
+    expect(
+      within(draft).getByRole("button", { name: "Publish" }),
+    ).toBeInTheDocument();
+    expect(
+      within(draft).getByRole("button", { name: "Archive" }),
+    ).toBeInTheDocument();
+  });
+
   it("shows the loading state", () => {
     mocks.useManagementActivities.mockReturnValue({
       ...queryState,

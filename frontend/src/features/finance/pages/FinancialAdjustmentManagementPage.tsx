@@ -270,7 +270,7 @@ function AdjustmentWorkspace({ session }: { session: number }) {
   }
   if (denied) return <p role="alert">{l.accessDenied}</p>;
   return (
-    <div className="min-w-0 space-y-6">
+    <div className="min-w-0 space-y-4">
       <Link
         to="/finance"
         className="text-sm font-medium text-primary hover:underline"
@@ -297,8 +297,8 @@ function AdjustmentWorkspace({ session }: { session: number }) {
           {l.adjustmentSaved}
         </output>
       )}
-      <Card>
-        <div className="space-y-4">
+      <Card padding="sm">
+        <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-semibold text-text-primary">
               {l.historyOriginal}
@@ -311,7 +311,7 @@ function AdjustmentWorkspace({ session }: { session: number }) {
               {l.authRefresh}
             </Button>
           </div>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-3 md:grid-cols-2">
             <div>
               <label htmlFor="adjust-source-kind">{l.authRecordType}</label>
               <select
@@ -394,8 +394,8 @@ function AdjustmentWorkspace({ session }: { session: number }) {
         </div>
       </Card>
       {source && (
-        <Card>
-          <div className="space-y-4">
+        <Card padding="sm">
+          <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="font-semibold">{l.historyLinked}</h2>
               <Button
@@ -463,15 +463,15 @@ function AdjustmentWorkspace({ session }: { session: number }) {
         </Card>
       )}
       {draft && source && (
-        <Card>
-          <form className="space-y-4" onSubmit={submit}>
+        <Card padding="sm">
+          <form className="w-full max-w-4xl space-y-3" onSubmit={submit}>
             <h2 className="font-semibold">
               {draft.id ? l.adjustmentEdit : l.adjustmentCreate}
             </h2>
             <p className="text-sm text-text-secondary">
               {l.adjustmentPendingRule}
             </p>
-            <fieldset disabled={busy} className="grid gap-4 md:grid-cols-2">
+            <fieldset disabled={busy} className="grid gap-3 md:grid-cols-2">
               <div>
                 <label htmlFor="adjust-type">{l.authAdjustmentType}</label>
                 <select

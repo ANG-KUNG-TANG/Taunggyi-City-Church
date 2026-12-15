@@ -75,8 +75,8 @@ export function ZoneListPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="min-w-0 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-text-primary">{l.zones}</h1>
 
@@ -85,11 +85,13 @@ export function ZoneListPage() {
           </p>
         </div>
 
-        <Button onClick={openCreateForm}>{l.createZone}</Button>
+        <Button size="sm" onClick={openCreateForm}>
+          {l.createZone}
+        </Button>
       </div>
 
       {isFormOpen && (
-        <Card>
+        <Card padding="sm" className="max-w-3xl shadow-none">
           <ZoneForm
             key={editingZone?.id ?? "new-zone"}
             zone={editingZone}
@@ -110,7 +112,7 @@ export function ZoneListPage() {
         </div>
       )}
 
-      <Card>
+      <Card className="min-w-0 shadow-none">
         <CardHeader>
           <div>
             <CardTitle>{l.zoneDirectory}</CardTitle>
@@ -156,15 +158,28 @@ export function ZoneListPage() {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[850px] text-left text-sm">
+          <div className="overflow-x-auto rounded-lg border border-border">
+            <table
+              aria-label={l.zoneDirectory}
+              className="w-full min-w-[850px] text-left text-sm"
+            >
               <thead>
                 <tr className="border-b border-border bg-sage/40 text-text-secondary">
-                  <th className="px-4 py-3 font-medium">{l.zoneName}</th>
-                  <th className="px-4 py-3 font-medium">{l.description}</th>
-                  <th className="px-4 py-3 font-medium">{l.status}</th>
-                  <th className="px-4 py-3 font-medium">{l.updated}</th>
-                  <th className="px-4 py-3 font-medium">{l.actions}</th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {l.zoneName}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {l.description}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {l.status}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {l.updated}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {l.actions}
+                  </th>
                 </tr>
               </thead>
 
@@ -174,11 +189,11 @@ export function ZoneListPage() {
                     key={zone.id}
                     className="transition-colors hover:bg-sage/20"
                   >
-                    <td className="px-4 py-4 font-medium text-text-primary">
+                    <td className="break-words px-4 py-4 font-medium text-text-primary">
                       {zone.name}
                     </td>
 
-                    <td className="px-4 py-4 text-text-secondary">
+                    <td className="max-w-sm break-words px-4 py-4 text-text-secondary">
                       {zone.description || "—"}
                     </td>
 
@@ -193,7 +208,7 @@ export function ZoneListPage() {
                     </td>
 
                     <td className="px-4 py-4">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <Button
                           size="sm"
                           variant="outline"
@@ -205,6 +220,7 @@ export function ZoneListPage() {
                         <Button
                           size="sm"
                           variant="outline"
+                          aria-expanded={selectedZoneId === zone.id}
                           onClick={() => toggleLeaderAssignments(zone.id)}
                         >
                           {selectedZoneId === zone.id

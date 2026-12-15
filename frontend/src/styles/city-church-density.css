@@ -131,3 +131,84 @@
     padding: 0.75rem;
   }
 }
+
+/* Stage 6.8.1 — member module. Preserve adaptive workspace width and table density. */
+.tcc-workspace-main .tcc-member-module {
+  min-width: 0;
+}
+.tcc-workspace-main .tcc-member-directory {
+  box-shadow: none;
+}
+.tcc-workspace-main .tcc-member-filters {
+  max-width: 48rem;
+}
+.tcc-workspace-main .tcc-member-sheet {
+  background: #fff;
+}
+.tcc-workspace-main .tcc-member-sheet thead > tr {
+  background: #f8f9f8;
+}
+.tcc-workspace-main .tcc-member-sheet th {
+  font-weight: 500;
+}
+.tcc-workspace-main .tcc-member-sheet td:first-child {
+  overflow-wrap: anywhere;
+}
+.tcc-workspace-main .tcc-member-heading {
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  background: #fff;
+}
+.tcc-workspace-main .tcc-member-field {
+  display: grid;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--color-border);
+  padding-block: 0.5rem;
+  margin: 0;
+}
+.tcc-workspace-main .tcc-member-field dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.tcc-workspace-main .tcc-member-form {
+  max-width: 56rem;
+}
+
+/* TCC mobile interaction refinements v1 */
+@media (max-width: 767px) {
+  .tcc-workspace-main :is(form, fieldset, .grid, .flex, .overflow-x-auto) {
+    min-width: 0;
+  }
+  .tcc-workspace-main :is(input, select, textarea) {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .tcc-workspace-main :is(form, fieldset) .grid > * {
+    min-width: 0;
+  }
+  .tcc-workspace-main :is(form, fieldset) .flex:has(> button) {
+    flex-wrap: wrap;
+  }
+  .tcc-workspace-main :is(form, fieldset) button:not([role="switch"]) {
+    min-height: 40px;
+    max-width: 100%;
+    white-space: normal;
+  }
+  .tcc-workspace-main .overflow-x-auto {
+    max-width: 100%;
+    overscroll-behavior-x: contain;
+  }
+  .tcc-workspace-main :is(h1, h2, h3, label, dd) {
+    overflow-wrap: anywhere;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcc-workspace-main {
+    scroll-behavior: auto;
+  }
+  .tcc-workspace-main button {
+    transition: none;
+  }
+}

@@ -149,6 +149,17 @@ describe("MemberListPage", () => {
     expect(screen.getByText("Inactive")).toBeInTheDocument();
   });
 
+  it("retains all five accessible spreadsheet columns", () => {
+    renderPage();
+    const table = screen.getByRole("table", { name: "Member directory" });
+    expect(table.querySelectorAll("th[scope='col']")).toHaveLength(5);
+    expect(screen.getByText("09123456789")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "John Smith" })).toHaveAttribute(
+      "href",
+      "/members/member-1",
+    );
+  });
+
   it("displays only active zones in the zone filter", () => {
     renderPage();
 

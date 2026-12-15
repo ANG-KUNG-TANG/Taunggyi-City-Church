@@ -132,6 +132,38 @@ describe("PublicAnnouncementDetailPage", () => {
     );
   });
 
+  it("shows article details without an empty cover for text-only content", () => {
+    mocks.usePublicAnnouncement.mockReturnValue({
+      data: { ...announcement, media: [] },
+      isLoading: false,
+      isError: false,
+      refetch: mocks.refetch,
+    });
+    renderPage();
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Announcement details" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Contact the church" }),
+    ).toHaveAttribute("href", "/#contact");
+    expect(screen.getByText(announcement.body)).toBeInTheDocument();
+  });
+
+  it("does not show an unpublished record even if returned by a public query", () => {
+    mocks.usePublicAnnouncement.mockReturnValue({
+      data: { ...announcement, status: "DRAFT" },
+      isLoading: false,
+      isError: false,
+      refetch: mocks.refetch,
+    });
+    renderPage();
+    expect(
+      screen.queryByRole("heading", { name: announcement.title }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(announcement.body)).not.toBeInTheDocument();
+  });
+
   it("shows the loading state", () => {
     mocks.usePublicAnnouncement.mockReturnValue({
       data: undefined,

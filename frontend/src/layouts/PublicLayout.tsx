@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, Outlet } from "react-router-dom";
+import { Link, Outlet, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { LanguageSelector } from "@/components/ui/LanguageSelector";
 import { useLanguage } from "@/i18n/useLanguage";
@@ -14,6 +14,7 @@ const CURRENT_YEAR = new Date().getFullYear();
 
 export function PublicLayout() {
   const { translations: t, language } = useLanguage();
+  const { pathname } = useLocation();
   const copy = (en: string, my: string) => (language === "my" ? my : en);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   useEffect(() => {
@@ -102,7 +103,7 @@ export function PublicLayout() {
         </div>
       </header>
       <main id="main-content" tabIndex={-1}>
-        <Outlet />
+        <Outlet context={data} />
       </main>
       <footer className="footer">
         <div className="wrap">
@@ -121,6 +122,18 @@ export function PublicLayout() {
                 </small>
               </span>
             </Link>
+            {pathname === "/" && (
+              <nav
+                className="home-footer-nav"
+                aria-label={copy("Footer navigation", "အောက်ခြေ လမ်းညွှန်ချက်များ")}
+              >
+                {navigation.map((item) => (
+                  <Link key={item.href} to={item.href}>
+                    {item.label}
+                  </Link>
+                ))}
+              </nav>
+            )}
             <div className="footer-links">
               <Link to="/#home">{copy("Back to top", "အပေါ်သို့")} ↑</Link>
               <Link to="/login">{copy("Staff login", "ဝန်ထမ်း ဝင်ရောက်ရန်")}</Link>

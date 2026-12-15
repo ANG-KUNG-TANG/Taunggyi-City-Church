@@ -71,7 +71,7 @@ vi.mock("@/features/members/hooks/useMembers", () => ({
 }));
 vi.mock("@/features/members/hooks/useZones", () => ({ useZones: mocks.zones }));
 vi.mock("@/features/activities/hooks/useActivities", () => ({
-  useManagementActivities: mocks.activities,
+  usePublicActivities: mocks.activities,
 }));
 
 const en = attendanceLabels.en;
@@ -236,6 +236,82 @@ afterEach(() => {
 });
 
 describe("Bilingual Attendance", () => {
+  it("focuses the recording panel and restores focus to its session action on close", async () => {
+    const user = userEvent.setup();
+    mocks.sessions.mockReturnValue(query([session, second]));
+    mount(<AttendanceManagementPage />);
+    const trigger = screen.getAllByRole("button", {
+      name: en.manageAttendance,
+    })[0];
+    await user.click(trigger);
+    const panel = screen.getByRole("region", { name: en.manageSession });
+    expect(panel).toHaveFocus();
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    expect(trigger).toHaveAttribute("aria-controls", panel.id);
+    expect(
+      screen.getByRole("heading", { name: en.visitorCount }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: en.closePanel }));
+    expect(
+      screen.queryByRole("region", { name: en.manageSession }),
+    ).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+  });
+  it("allows Zone Leaders to create assigned-zone sessions without offering church-wide scope", async () => {
+    const user = userEvent.setup();
+    mount(protectedPage(), "ZONE_LEADER");
+    expect(screen.getByLabelText(en.attendanceScope)).toHaveValue("ZONE");
+    expect(
+      screen.queryByRole("option", { name: en.churchWide }),
+    ).not.toBeInTheDocument();
+    await user.selectOptions(
+      screen.getByLabelText(en.zone, { exact: true }),
+      "zone-1",
+    );
+    await user.selectOptions(screen.getByLabelText(en.filterStatus), "OPEN");
+    await user.click(screen.getByRole("button", { name: en.createSession }));
+    expect(mocks.create).toHaveBeenCalledWith(
+      expect.objectContaining({ scope: "ZONE", zone_id: "zone-1" }),
+      expect.objectContaining({ onSuccess: expect.any(Function) }),
+    );
+  });
+
+  it("keeps optional activity lookup failure from blocking assigned-zone creation", async () => {
+    const user = userEvent.setup();
+    mocks.activities.mockReturnValue({
+      ...query(undefined),
+      isError: true,
+      isSuccess: false,
+      error: new Error("Unavailable"),
+    });
+    mount(protectedPage(), "ZONE_LEADER");
+    await user.selectOptions(
+      screen.getByLabelText(en.zone, { exact: true }),
+      "zone-1",
+    );
+    const create = screen.getByRole("button", { name: en.createSession });
+    expect(create).toBeEnabled();
+    await user.click(create);
+    expect(mocks.create.mock.calls[0]?.[0]).toMatchObject({
+      scope: "ZONE",
+      zone_id: "zone-1",
+    });
+    expect(mocks.create.mock.calls[0]?.[0]).not.toHaveProperty("activity_id");
+  });
+  it("retains all session and report columns with accessible table names", () => {
+    mount(protectedPage());
+    const sessions = screen.getByRole("table", { name: en.sessions });
+    const reports = screen.getByRole("table", { name: en.reports });
+    expect(sessions.querySelectorAll("th[scope='col']")).toHaveLength(6);
+    expect(reports.querySelectorAll("th[scope='col']")).toHaveLength(7);
+  });
+
+  it("retains all member recording columns with an accessible table name", () => {
+    mount(<AttendanceSessionPanel session={session} onClose={vi.fn()} />);
+    const members = screen.getByRole("table", { name: en.memberAttendance });
+    expect(members.querySelectorAll("th[scope='col']")).toHaveLength(3);
+  });
   it.each(["PASTOR", "ZONE_LEADER"])(
     "translates the authorized attendance route for %s and retains selected filters",
     async (role) => {

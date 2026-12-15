@@ -95,6 +95,21 @@ describe("Protected personal routes", () => {
     expect(within(region).getByText("Pastor")).toBeInTheDocument();
     expect(within(region).getByText("Administrator")).toBeInTheDocument();
   });
+  it("keeps account identity and roles read-only", async () => {
+    mount({ ...pastor, roles: [ROLE_CODES.PASTOR, ROLE_CODES.ADMINISTRATOR] });
+    const region = await screen.findByRole("region", {
+      name: "Account Information",
+    });
+    expect(within(region).getByText(pastor.email)).toBeInTheDocument();
+    expect(within(region).getByText("Pastor")).toBeInTheDocument();
+    expect(within(region).getByText("Administrator")).toBeInTheDocument();
+    expect(within(region).queryByRole("textbox")).not.toBeInTheDocument();
+    expect(within(region).queryByRole("button")).not.toBeInTheDocument();
+    expect(
+      within(region).getByRole("link", { name: "Account Settings" }),
+    ).toHaveAttribute("href", "/settings");
+  });
+
   it("links to personal Settings", async () => {
     const { user } = mount(pastor);
     await user.click(

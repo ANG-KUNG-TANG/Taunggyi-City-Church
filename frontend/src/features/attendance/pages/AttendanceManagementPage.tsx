@@ -4,7 +4,10 @@ import {
   formatAttendanceDate,
   formatAttendanceTime,
 } from "@/features/attendance/i18n/attendanceLabels";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useAuth } from "@/auth/hooks/useAuth";
+import { ROLE_CODES } from "@/auth/auth.types";
+import { hasRole } from "@/permissions/roleAccess";
 
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -17,7 +20,7 @@ import {
 import { Spinner } from "@/components/ui/Spinner";
 
 import { useZones } from "@/features/members/hooks/useZones";
-import { useManagementActivities } from "@/features/activities/hooks/useActivities";
+import { usePublicActivities } from "@/features/activities/hooks/useActivities";
 
 import {
   useAttendanceReport,
@@ -58,10 +61,13 @@ function SessionStatus({ status }: { status: AttendanceSessionStatus }) {
 
 export function AttendanceManagementPage() {
   const { l, locale, errorMessage, formatNumber } = useAttendanceLabels();
+  const { user } = useAuth();
+  const canCreateChurchWide = hasRole(user, [ROLE_CODES.PASTOR]);
   const zonesQuery = useZones();
-  const activitiesQuery = useManagementActivities();
+  const activitiesQuery = usePublicActivities();
 
-  const [scope, setScope] = useState<AttendanceScope>("ZONE");
+  const [requestedScope, setScope] = useState<AttendanceScope>("ZONE");
+  const scope: AttendanceScope = canCreateChurchWide ? requestedScope : "ZONE";
   const [zoneId, setZoneId] = useState("");
   const [activityId, setActivityId] = useState("");
   const [date, setDate] = useState(localToday());
@@ -77,6 +83,16 @@ export function AttendanceManagementPage() {
 
   const [selectedSession, setSelectedSession] =
     useState<AttendanceSession | null>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const panelTriggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (selectedSession && panelRef.current) {
+      panelRef.current.focus({ preventScroll: true });
+      panelRef.current.scrollIntoView?.({ block: "start", behavior: "auto" });
+    }
+  }, [selectedSession]);
+
   const sessionParams = useMemo(
     () => ({
       ...(statusFilter ? { status: statusFilter } : {}),
@@ -122,7 +138,12 @@ export function AttendanceManagementPage() {
   function handleCreateSession(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (scope === "ZONE" && !zoneId) return;
+    if (scope === "CHURCH_WIDE" && !canCreateChurchWide) return;
+    if (
+      scope === "ZONE" &&
+      (zonesQuery.isError || !activeZones.some((zone) => zone.id === zoneId))
+    )
+      return;
 
     createMutation.mutate(
       {
@@ -134,6 +155,8 @@ export function AttendanceManagementPage() {
       },
       {
         onSuccess: () => {
+          setStatusFilter("");
+          setZoneFilter(scope === "ZONE" ? zoneId : "");
           setActivityId("");
           setZoneId("");
         },
@@ -157,7 +180,7 @@ export function AttendanceManagementPage() {
     createMutation.error || openMutation.error || closeMutation.error;
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-4">
       <div>
         <h1 className="text-2xl font-bold text-text-primary">{l.management}</h1>
         <p className="mt-1 text-sm text-text-secondary">{l.description}</p>
@@ -174,7 +197,7 @@ export function AttendanceManagementPage() {
         </div>
       )}
 
-      <Card>
+      <Card className="min-w-0 shadow-none" padding="sm">
         <CardHeader>
           <div>
             <CardTitle>{l.createHeading}</CardTitle>
@@ -182,8 +205,11 @@ export function AttendanceManagementPage() {
           </div>
         </CardHeader>
 
-        <form onSubmit={handleCreateSession} className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
+        <form
+          onSubmit={handleCreateSession}
+          className="min-w-0 max-w-3xl space-y-3"
+        >
+          <div className="grid min-w-0 gap-3 sm:grid-cols-2">
             <div>
               <label
                 htmlFor="attendance-date"
@@ -197,7 +223,7 @@ export function AttendanceManagementPage() {
                 required
                 value={date}
                 onChange={(event) => setDate(event.target.value)}
-                className="w-full rounded-lg border border-border px-3 py-2 text-sm"
+                className="min-w-0 w-full rounded-lg border border-border px-3 py-2 text-sm"
               />
             </div>
 
@@ -214,7 +240,7 @@ export function AttendanceManagementPage() {
                 required
                 value={startTime}
                 onChange={(event) => setStartTime(event.target.value)}
-                className="w-full rounded-lg border border-border px-3 py-2 text-sm"
+                className="min-w-0 w-full rounded-lg border border-border px-3 py-2 text-sm"
               />
             </div>
 
@@ -229,13 +255,19 @@ export function AttendanceManagementPage() {
                 id="attendance-scope"
                 value={scope}
                 onChange={(event) => {
-                  setScope(event.target.value as AttendanceScope);
+                  setScope(
+                    canCreateChurchWide && event.target.value === "CHURCH_WIDE"
+                      ? "CHURCH_WIDE"
+                      : "ZONE",
+                  );
                   setZoneId("");
                 }}
                 className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"
               >
                 <option value="ZONE">{l.zone}</option>
-                <option value="CHURCH_WIDE">{l.churchWide}</option>
+                {canCreateChurchWide && (
+                  <option value="CHURCH_WIDE">{l.churchWide}</option>
+                )}
               </select>
             </div>
 
@@ -287,12 +319,15 @@ export function AttendanceManagementPage() {
             </div>
           </div>
 
-          {(zonesQuery.isError || activitiesQuery.isError) && (
+          {zonesQuery.isError && (
             <p className="text-sm text-danger" role="alert">
-              {zonesQuery.isError
-                ? errorMessage(zonesQuery.error, l.loadZonesError)
-                : errorMessage(activitiesQuery.error, l.loadActivitiesError)}
+              {errorMessage(zonesQuery.error, l.loadZonesError)}
             </p>
+          )}
+          {activitiesQuery.isError && (
+            <output className="block text-sm text-text-secondary">
+              {errorMessage(activitiesQuery.error, l.loadActivitiesError)}
+            </output>
           )}
 
           <div className="flex justify-end">
@@ -300,7 +335,9 @@ export function AttendanceManagementPage() {
               type="submit"
               isLoading={createMutation.isPending}
               disabled={
-                (scope === "ZONE" && !zoneId) ||
+                (scope === "ZONE" &&
+                  (zonesQuery.isError ||
+                    !activeZones.some((zone) => zone.id === zoneId))) ||
                 zonesQuery.isLoading ||
                 createMutation.isPending
               }
@@ -311,7 +348,7 @@ export function AttendanceManagementPage() {
         </form>
       </Card>
 
-      <Card>
+      <Card className="min-w-0 shadow-none" padding="sm">
         <CardHeader>
           <div>
             <CardTitle>{l.sessions}</CardTitle>
@@ -319,7 +356,7 @@ export function AttendanceManagementPage() {
           </div>
         </CardHeader>
 
-        <div className="mb-4 grid gap-3 sm:grid-cols-2">
+        <div className="mb-3 grid min-w-0 max-w-2xl gap-3 sm:grid-cols-2">
           <div>
             <label
               htmlFor="session-status-filter"
@@ -393,16 +430,31 @@ export function AttendanceManagementPage() {
             <p className="mt-1 text-sm text-text-secondary">{l.beginSession}</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[850px] text-left text-sm">
+          <div className="overflow-x-auto rounded-lg border border-border">
+            <table
+              aria-label={l.sessions}
+              className="w-full min-w-[850px] text-left text-sm"
+            >
               <thead>
                 <tr className="border-b border-border bg-sage/40 text-text-secondary">
-                  <th className="px-4 py-3 font-medium">{l.date}</th>
-                  <th className="px-4 py-3 font-medium">{l.time}</th>
-                  <th className="px-4 py-3 font-medium">{l.scope}</th>
-                  <th className="px-4 py-3 font-medium">{l.zone}</th>
-                  <th className="px-4 py-3 font-medium">{l.status}</th>
-                  <th className="px-4 py-3 font-medium">{l.actions}</th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {l.date}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {l.time}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {l.scope}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {l.zone}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {l.status}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {l.actions}
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -427,11 +479,31 @@ export function AttendanceManagementPage() {
                     </td>
 
                     <td className="px-4 py-4">
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <Button
                           size="sm"
                           variant="outline"
-                          onClick={() => setSelectedSession(session)}
+                          aria-expanded={selectedSession?.id === session.id}
+                          aria-controls={
+                            selectedSession?.id === session.id
+                              ? "attendance-recording-panel"
+                              : undefined
+                          }
+                          onClick={(event) => {
+                            panelTriggerRef.current = event.currentTarget;
+                            if (
+                              selectedSession?.id === session.id &&
+                              panelRef.current
+                            ) {
+                              panelRef.current.focus({ preventScroll: true });
+                              panelRef.current.scrollIntoView?.({
+                                block: "start",
+                                behavior: "auto",
+                              });
+                            } else {
+                              setSelectedSession(session);
+                            }
+                          }}
                         >
                           {l.manageAttendance}
                         </Button>
@@ -475,14 +547,27 @@ export function AttendanceManagementPage() {
       </Card>
 
       {selectedSession && (
-        <AttendanceSessionPanel
-          key={selectedSession.id}
-          session={selectedSession}
-          onClose={() => setSelectedSession(null)}
-        />
+        <section
+          id="attendance-recording-panel"
+          ref={panelRef}
+          aria-label={l.manageSession}
+          tabIndex={-1}
+          className="min-w-0 scroll-mt-24 focus-visible:outline-2 focus-visible:outline-primary"
+        >
+          <AttendanceSessionPanel
+            key={selectedSession.id}
+            session={selectedSession}
+            onClose={() => {
+              setSelectedSession(null);
+              if (panelTriggerRef.current?.isConnected) {
+                panelTriggerRef.current.focus();
+              }
+            }}
+          />
+        </section>
       )}
 
-      <Card>
+      <Card className="min-w-0 shadow-none" padding="sm">
         <CardHeader>
           <div>
             <CardTitle>{l.reports}</CardTitle>
@@ -490,7 +575,7 @@ export function AttendanceManagementPage() {
           </div>
         </CardHeader>
 
-        <div className="mb-5 grid gap-3 sm:grid-cols-2">
+        <div className="mb-3 grid min-w-0 max-w-2xl gap-3 sm:grid-cols-2">
           <div>
             <label
               htmlFor="report-start"
@@ -503,7 +588,7 @@ export function AttendanceManagementPage() {
               type="date"
               value={reportStart}
               onChange={(event) => setReportStart(event.target.value)}
-              className="w-full rounded-lg border border-border px-3 py-2 text-sm"
+              className="min-w-0 w-full rounded-lg border border-border px-3 py-2 text-sm"
             />
           </div>
           <div>
@@ -519,7 +604,7 @@ export function AttendanceManagementPage() {
               value={reportEnd}
               min={reportStart || undefined}
               onChange={(event) => setReportEnd(event.target.value)}
-              className="w-full rounded-lg border border-border px-3 py-2 text-sm"
+              className="min-w-0 w-full rounded-lg border border-border px-3 py-2 text-sm"
             />
           </div>
         </div>
@@ -540,17 +625,34 @@ export function AttendanceManagementPage() {
             {l.noReport}
           </p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[750px] text-left text-sm">
+          <div className="overflow-x-auto rounded-lg border border-border">
+            <table
+              aria-label={l.reports}
+              className="w-full min-w-[750px] text-left text-sm"
+            >
               <thead>
                 <tr className="border-b border-border bg-sage/40 text-text-secondary">
-                  <th className="px-4 py-3 font-medium">{l.date}</th>
-                  <th className="px-4 py-3 font-medium">{l.scope}</th>
-                  <th className="px-4 py-3 font-medium">{l.zone}</th>
-                  <th className="px-4 py-3 font-medium">{l.present}</th>
-                  <th className="px-4 py-3 font-medium">{l.absent}</th>
-                  <th className="px-4 py-3 font-medium">{l.visitors}</th>
-                  <th className="px-4 py-3 font-medium">{l.status}</th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {l.date}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {l.scope}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {l.zone}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {l.present}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {l.absent}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {l.visitors}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {l.status}
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">

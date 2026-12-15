@@ -126,7 +126,7 @@ function DecisionReview({
     }
   }
   return (
-    <Card>
+    <Card padding="sm">
       <CardHeader>
         <div>
           <CardTitle>{l.authReview}</CardTitle>
@@ -164,7 +164,7 @@ function DecisionReview({
           </Button>
         </div>
       ) : (
-        <form onSubmit={submit} className="space-y-4">
+        <form onSubmit={submit} className="w-full max-w-4xl space-y-3">
           <dl className="grid gap-3 rounded-lg bg-sage/30 p-4 text-sm sm:grid-cols-2">
             <div>
               <dt>{l.status}</dt>
@@ -341,7 +341,7 @@ export function FinancialAuthorizationPage() {
   const keyFor = (target: Target) => `${target.kind}:${target.record.id}`;
   const visible = targets.filter((target) => !decided.includes(keyFor(target)));
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-4">
       <div>
         <h1 className="text-2xl font-bold text-text-primary">
           {l.authManagement}
@@ -362,7 +362,7 @@ export function FinancialAuthorizationPage() {
           }}
         />
       )}
-      <Card>
+      <Card padding="sm">
         <CardHeader>
           <CardTitle>{l.pendingAuthorisations}</CardTitle>
           <Button
@@ -382,8 +382,11 @@ export function FinancialAuthorizationPage() {
         ) : visible.length === 0 ? (
           <p>{l.authEmpty}</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[700px] text-left text-sm">
+          <div className="overflow-x-auto rounded-lg border border-border">
+            <table
+              aria-label={l.pendingAuthorisations}
+              className="w-full min-w-[700px] text-left text-sm"
+            >
               <thead>
                 <tr className="border-b border-border bg-sage/40">
                   {[
@@ -393,7 +396,7 @@ export function FinancialAuthorizationPage() {
                     l.amount,
                     l.action,
                   ].map((heading) => (
-                    <th key={heading} scope="col" className="px-3 py-3">
+                    <th key={heading} scope="col" className="px-3 py-2">
                       {heading}
                     </th>
                   ))}
@@ -402,15 +405,15 @@ export function FinancialAuthorizationPage() {
               <tbody>
                 {visible.map((target) => (
                   <tr key={keyFor(target)} className="border-b border-border">
-                    <td className="px-3 py-3">
+                    <td className="px-3 py-2">
                       {target.kind === "donation"
                         ? l.donations
                         : target.kind === "fund"
                           ? l.fundRecords
                           : l.authAdjustments}
                     </td>
-                    <td className="break-all px-3 py-3">{target.record.id}</td>
-                    <td className="px-3 py-3">
+                    <td className="break-all px-3 py-2">{target.record.id}</td>
+                    <td className="px-3 py-2">
                       {target.kind === "adjustment"
                         ? "—"
                         : formatFinanceDate(
@@ -418,12 +421,12 @@ export function FinancialAuthorizationPage() {
                             locale,
                           )}
                     </td>
-                    <td className="px-3 py-3">
+                    <td className="px-3 py-2">
                       {target.kind === "adjustment"
                         ? l.authAmountOnReview
                         : `${formatFinanceAmount(target.record.amount, locale)} ${target.record.currency_code}`}
                     </td>
-                    <td className="px-3 py-3">
+                    <td className="px-3 py-2">
                       <Button
                         size="sm"
                         variant="outline"

@@ -32,9 +32,9 @@ interface MetricCardProps {
 
 function MetricCard({ title, value, description }: MetricCardProps) {
   return (
-    <Card className="h-full">
+    <Card padding="sm" className="h-full min-w-0">
       <p className="text-sm font-medium text-text-secondary">{title}</p>
-      <p className="mt-2 text-3xl font-bold tabular-nums text-text-primary">
+      <p className="mt-1 break-words text-2xl font-semibold tabular-nums text-text-primary">
         {value}
       </p>
       <p className="mt-1 text-xs text-text-secondary">{description}</p>
@@ -138,7 +138,7 @@ export function ReportsDashboardPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-4">
       <header className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-bold text-text-primary">{l.heading}</h1>
@@ -149,10 +149,16 @@ export function ReportsDashboardPage() {
       </header>
 
       {/* Member summary */}
-      <section className="space-y-4">
+      <section
+        aria-labelledby="reports-membership-heading"
+        className="min-w-0 space-y-3"
+      >
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
-            <h2 className="text-lg font-semibold text-text-primary">
+            <h2
+              id="reports-membership-heading"
+              className="text-lg font-semibold text-text-primary"
+            >
               {l.membership}
             </h2>
             <p className="text-sm text-text-secondary">
@@ -162,6 +168,7 @@ export function ReportsDashboardPage() {
 
           <Button
             variant="outline"
+            size="sm"
             onClick={() => void handleMemberExport()}
             isLoading={isExportingMembers}
             disabled={
@@ -176,11 +183,11 @@ export function ReportsDashboardPage() {
         </div>
 
         {memberQuery.isLoading ? (
-          <div className="flex justify-center rounded-xl border border-border bg-white p-10">
+          <div className="flex justify-center rounded-xl border border-border bg-white p-6">
             <Spinner size="lg" label={l.loadingMembers} />
           </div>
         ) : memberQuery.isError ? (
-          <Card>
+          <Card padding="sm">
             <div className="space-y-3">
               <p className="text-sm text-red-700" role="alert">
                 {errorMessage(memberQuery.error, l.loadMembersError)}
@@ -196,7 +203,7 @@ export function ReportsDashboardPage() {
           </Card>
         ) : memberSummary ? (
           <>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <MetricCard
                 title={l.totalMembers}
                 value={formatNumber(memberSummary.total)}
@@ -214,7 +221,7 @@ export function ReportsDashboardPage() {
               />
             </div>
 
-            <Card>
+            <Card padding="sm">
               <CardHeader>
                 <div>
                   <CardTitle>{l.byZone}</CardTitle>
@@ -223,18 +230,32 @@ export function ReportsDashboardPage() {
               </CardHeader>
 
               {memberSummary.by_zone.length > 0 ? (
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[540px] text-left text-sm">
+                <div className="overflow-x-auto rounded-lg border border-border">
+                  <table
+                    aria-label={l.byZone}
+                    className="w-full min-w-[540px] text-left text-sm"
+                  >
                     <thead>
                       <tr className="border-b border-border text-text-secondary">
-                        <th className="px-3 py-3 font-medium">{l.zone}</th>
-                        <th className="px-3 py-3 text-right font-medium">
+                        <th scope="col" className="px-3 py-2 font-medium">
+                          {l.zone}
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-3 py-2 text-right font-medium"
+                        >
                           {l.total}
                         </th>
-                        <th className="px-3 py-3 text-right font-medium">
+                        <th
+                          scope="col"
+                          className="px-3 py-2 text-right font-medium"
+                        >
                           {l.active}
                         </th>
-                        <th className="px-3 py-3 text-right font-medium">
+                        <th
+                          scope="col"
+                          className="px-3 py-2 text-right font-medium"
+                        >
                           {l.inactive}
                         </th>
                       </tr>
@@ -245,16 +266,16 @@ export function ReportsDashboardPage() {
                           key={zone.zone_id}
                           className="border-b border-border last:border-0"
                         >
-                          <td className="px-3 py-3 font-medium text-text-primary">
+                          <td className="px-3 py-2 font-medium text-text-primary">
                             {zone.zone}
                           </td>
-                          <td className="px-3 py-3 text-right tabular-nums">
+                          <td className="px-3 py-2 text-right tabular-nums">
                             {formatNumber(zone.total)}
                           </td>
-                          <td className="px-3 py-3 text-right tabular-nums">
+                          <td className="px-3 py-2 text-right tabular-nums">
                             {formatNumber(zone.active)}
                           </td>
-                          <td className="px-3 py-3 text-right tabular-nums">
+                          <td className="px-3 py-2 text-right tabular-nums">
                             {formatNumber(zone.inactive)}
                           </td>
                         </tr>
@@ -268,16 +289,22 @@ export function ReportsDashboardPage() {
             </Card>
           </>
         ) : (
-          <Card>
+          <Card padding="sm">
             <p className="text-sm text-text-secondary">{l.noMembership}</p>
           </Card>
         )}
       </section>
 
       {/* Attendance summary */}
-      <section className="space-y-4">
+      <section
+        aria-labelledby="reports-attendance-heading"
+        className="min-w-0 space-y-3"
+      >
         <div>
-          <h2 className="text-lg font-semibold text-text-primary">
+          <h2
+            id="reports-attendance-heading"
+            className="text-lg font-semibold text-text-primary"
+          >
             {l.attendance}
           </h2>
           <p className="text-sm text-text-secondary">
@@ -285,9 +312,9 @@ export function ReportsDashboardPage() {
           </p>
         </div>
 
-        <Card>
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Card padding="sm">
+          <div className="space-y-3">
+            <div className="grid w-full max-w-xl grid-cols-1 gap-3 sm:grid-cols-2">
               <Input
                 label={l.startDate}
                 type="date"
@@ -329,7 +356,7 @@ export function ReportsDashboardPage() {
                 {l.clearDates}
               </Button>
 
-              <div className="sm:ml-auto">
+              <div className="flex min-w-0 sm:ml-auto">
                 <Button
                   size="sm"
                   onClick={() => void handleAttendanceExport()}
@@ -356,11 +383,11 @@ export function ReportsDashboardPage() {
         </Card>
 
         {attendanceQuery.isLoading ? (
-          <div className="flex justify-center rounded-xl border border-border bg-white p-10">
+          <div className="flex justify-center rounded-xl border border-border bg-white p-6">
             <Spinner size="lg" label={l.loadingAttendance} />
           </div>
         ) : attendanceQuery.isError ? (
-          <Card>
+          <Card padding="sm">
             <div className="space-y-3">
               <p className="text-sm text-red-700" role="alert">
                 {errorMessage(attendanceQuery.error, l.loadAttendanceError)}
@@ -376,7 +403,7 @@ export function ReportsDashboardPage() {
           </Card>
         ) : attendanceSummary ? (
           <>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-text-secondary">
+            <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-white px-3 py-2 text-xs text-text-secondary">
               <span>
                 {l.reportingPeriod}{" "}
                 {attendanceSummary.start_date
@@ -391,7 +418,7 @@ export function ReportsDashboardPage() {
               </span>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
               <MetricCard
                 title={l.attendanceRate}
                 value={formatReportRate(
@@ -428,14 +455,14 @@ export function ReportsDashboardPage() {
             </div>
           </>
         ) : (
-          <Card>
+          <Card padding="sm">
             <p className="text-sm text-text-secondary">{l.noAttendance}</p>
           </Card>
         )}
       </section>
 
       {exportError && (
-        <Card>
+        <Card padding="sm">
           <p className="text-sm text-red-700" role="alert">
             {errorMessage(
               exportError.error,

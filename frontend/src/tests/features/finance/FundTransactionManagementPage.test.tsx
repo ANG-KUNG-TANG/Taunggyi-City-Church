@@ -4,6 +4,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -185,6 +186,29 @@ describe("Daily fund management", () => {
       expect(mocks.categories).toHaveBeenCalledWith("FUND");
     },
   );
+  it("exposes the compact fund table with every column and exact amounts", async () => {
+    mount();
+    const table = await screen.findByRole("table", { name: en.fundRecords });
+    expect(
+      within(table)
+        .getAllByRole("columnheader")
+        .map((header) => header.textContent),
+    ).toEqual([
+      en.date,
+      en.fundTransactionType,
+      en.category,
+      en.amount,
+      en.status,
+      en.action,
+    ]);
+    expect(
+      within(table).getByRole("cell", { name: "123,456.30 USD" }),
+    ).toBeInTheDocument();
+    expect(
+      within(table).getAllByRole("button", { name: en.edit }),
+    ).toHaveLength(1);
+  });
+
   it("blocks Zone Leaders before loading financial data", async () => {
     mount("ZONE_LEADER");
     expect(await screen.findByText("Forbidden test route")).toBeInTheDocument();

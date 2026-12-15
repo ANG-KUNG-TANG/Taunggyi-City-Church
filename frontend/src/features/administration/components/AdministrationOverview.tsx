@@ -183,13 +183,13 @@ function AdministrationContent({
   ];
 
   return (
-    <div className="min-w-0 space-y-6">
+    <div className="min-w-0 space-y-4">
       <DashboardSection title={a.overview} query={summaryQuery}>
         {(summary) => (
           <>
             <p className="text-sm text-text-secondary">{a.description}</p>
 
-            <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
               <DashboardStat
                 label={a.staffAccounts}
                 value={number(summary.staff.total)}
@@ -236,13 +236,13 @@ function AdministrationContent({
 
             <section
               aria-label={a.systemInformation}
-              className="space-y-4 rounded-xl border border-border p-4"
+              className="space-y-3 rounded-xl border border-border p-3"
             >
               <h3 className="font-semibold text-primary">
                 {a.systemInformation}
               </h3>
 
-              <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {[
                   [a.application, summary.system.application],
                   [a.apiVersion, summary.system.api_version],
@@ -293,7 +293,10 @@ function AdministrationContent({
                 </p>
               ) : (
                 <div className="overflow-x-auto rounded-lg border border-border">
-                  <table className="w-full text-left text-sm">
+                  <table
+                    aria-label={compact ? a.recentAuditLogs : a.auditLogs}
+                    className="w-full min-w-[640px] text-left text-sm"
+                  >
                     <thead className="bg-sage text-primary">
                       <tr>
                         <th scope="col" className="p-3">
@@ -401,7 +404,7 @@ function AdministrationContent({
 
       <section
         aria-label={a.systemModules}
-        className="space-y-4 rounded-xl border border-border bg-white p-5"
+        className="space-y-3 rounded-xl border border-border bg-white p-3"
       >
         <h2 className="text-lg font-semibold text-primary">
           {a.systemModules}

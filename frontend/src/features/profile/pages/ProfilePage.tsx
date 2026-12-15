@@ -9,7 +9,7 @@ export function ProfilePage() {
   const { translations: t } = useLanguage();
   if (!user) return null;
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-4">
       <header>
         <h1 className="text-2xl font-bold text-text-primary">
           {t.profile.title}
@@ -20,11 +20,11 @@ export function ProfilePage() {
       </header>
       <section
         aria-labelledby="account-information"
-        className="rounded-xl border border-border bg-white p-6"
+        className="w-full max-w-4xl min-w-0 rounded-xl border border-border bg-white p-3 sm:p-4"
       >
-        <div className="flex flex-wrap items-center gap-4 border-b border-border pb-6">
+        <div className="flex flex-wrap items-center gap-3 border-b border-border pb-3">
           <UserCircle
-            size={64}
+            size={40}
             className="shrink-0 text-primary"
             aria-hidden="true"
           />
@@ -35,24 +35,24 @@ export function ProfilePage() {
             {t.profile.accountInformation}
           </h2>
         </div>
-        <dl className="mt-6 grid gap-6 sm:grid-cols-2">
+        <dl className="mt-3 grid gap-3 sm:grid-cols-2">
           <div>
             <dt className="text-sm font-medium text-text-secondary">
               {t.profile.email}
             </dt>
-            <dd className="mt-2 break-all text-text-primary">{user.email}</dd>
+            <dd className="mt-1 break-all text-text-primary">{user.email}</dd>
           </div>
           <div>
             <dt className="text-sm font-medium text-text-secondary">
               {t.profile.roles}
             </dt>
-            <dd className="mt-2 flex flex-wrap gap-2">
+            <dd className="mt-1 flex flex-wrap gap-2">
               {user.roles.length === 0
                 ? t.profile.noRoles
                 : user.roles.map((role) => (
                     <span
                       key={role}
-                      className="rounded-full bg-primary-light px-3 py-1 text-sm font-medium text-primary"
+                      className="rounded-full bg-primary-light px-2.5 py-1 text-xs font-medium text-primary"
                     >
                       {getRoleLabel(role, t)}
                     </span>
@@ -60,12 +60,12 @@ export function ProfilePage() {
             </dd>
           </div>
         </dl>
-        <p className="mt-6 border-t border-border pt-4 text-xs text-text-secondary">
+        <p className="mt-4 border-t border-border pt-3 text-xs text-text-secondary">
           {t.profile.readOnly}
         </p>
         <Link
           to="/settings"
-          className="mt-6 inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium text-primary hover:bg-sage"
+          className="mt-3 inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium text-primary hover:bg-sage"
         >
           <Settings size={18} aria-hidden="true" />
           {t.settings.title}

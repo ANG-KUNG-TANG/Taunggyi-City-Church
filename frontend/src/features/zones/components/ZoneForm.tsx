@@ -70,7 +70,7 @@ export function ZoneForm({ zone, onCancel, onSaved }: ZoneFormProps) {
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="space-y-5 rounded-xl border border-border bg-sage/20 p-5"
+      className="min-w-0 space-y-3 rounded-lg border border-border bg-sage/20 p-4"
     >
       <div>
         <h3 className="text-lg font-semibold text-text-primary">
@@ -100,7 +100,7 @@ export function ZoneForm({ zone, onCancel, onSaved }: ZoneFormProps) {
 
         <textarea
           id="zone-description"
-          rows={4}
+          rows={3}
           {...register("description")}
           className="w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
           placeholder={l.optionalDescription}
@@ -117,7 +117,7 @@ export function ZoneForm({ zone, onCancel, onSaved }: ZoneFormProps) {
         </p>
       )}
 
-      <div className="flex flex-wrap justify-end gap-3 border-t border-border pt-4">
+      <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-3">
         <Button variant="outline" onClick={onCancel} disabled={isPending}>
           {l.cancel}
         </Button>

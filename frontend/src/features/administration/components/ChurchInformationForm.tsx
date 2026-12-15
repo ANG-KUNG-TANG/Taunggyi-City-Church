@@ -291,7 +291,7 @@ export function ChurchInformationForm({
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className="min-w-0 space-y-4 rounded-xl border border-border bg-white p-5 sm:p-6"
+      className="min-w-0 space-y-3 rounded-xl border border-border bg-white p-3 sm:p-4"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h2 id={`${id}-title`} className="text-lg font-semibold text-primary">
@@ -352,12 +352,12 @@ export function ChurchInformationForm({
           {s.reloadError}
         </p>
       )}
-      <form noValidate onSubmit={submit} className="space-y-5">
+      <form noValidate onSubmit={submit} className="w-full max-w-5xl space-y-3">
         <fieldset
           disabled={busy || confirmation !== null}
-          className="min-w-0 space-y-5"
+          className="min-w-0 space-y-3"
         >
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {textFields.map(({ key, max, type, multiline }) => (
               <div
                 key={key}

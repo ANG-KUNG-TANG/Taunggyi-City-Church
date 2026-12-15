@@ -4,6 +4,7 @@ import {
   formatContentDate,
 } from "@/features/content/i18n/contentLabels";
 import { useState } from "react";
+import "@/styles/city-church-activities.css";
 
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -115,7 +116,7 @@ export function ActivityManagementPage() {
   const mutationError = publishActivity.error ?? archiveActivity.error;
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-4">
       <div>
         <h1 className="text-2xl font-bold text-text-primary">
           {l.activityManagement}
@@ -126,8 +127,8 @@ export function ActivityManagementPage() {
         </p>
       </div>
 
-      <Card>
-        <CardHeader className="flex-wrap">
+      <Card padding="sm">
+        <CardHeader className="flex-wrap gap-y-2">
           <div>
             <CardTitle>{l.activities}</CardTitle>
 
@@ -149,7 +150,7 @@ export function ActivityManagementPage() {
         </CardHeader>
 
         {formMode && (
-          <div className="mb-6">
+          <div className="tcc-activity-editor mb-4">
             <ContentForm
               key={selectedActivity?.id ?? "new-activity"}
               initialValues={
@@ -223,14 +224,25 @@ export function ActivityManagementPage() {
               </p>
             )}
 
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] text-left text-sm">
+            <div className="overflow-x-auto rounded-lg border border-border">
+              <table
+                aria-label={l.activities}
+                className="tcc-activity-directory w-full min-w-[760px] text-left text-sm"
+              >
                 <thead>
                   <tr className="border-b border-border bg-sage/40 text-text-secondary">
-                    <th className="px-4 py-3 font-medium">{l.title}</th>
-                    <th className="px-4 py-3 font-medium">{l.status}</th>
-                    <th className="px-4 py-3 font-medium">{l.updated}</th>
-                    <th className="px-4 py-3 font-medium">{l.actions}</th>
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      {l.title}
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      {l.status}
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      {l.updated}
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      {l.actions}
+                    </th>
                   </tr>
                 </thead>
 
@@ -240,11 +252,11 @@ export function ActivityManagementPage() {
                       key={activity.id}
                       className="transition-colors hover:bg-sage/20"
                     >
-                      <td className="max-w-sm px-4 py-4">
-                        <p className="font-medium text-text-primary">
+                      <td className="max-w-sm px-3 py-2">
+                        <p className="break-words font-medium text-text-primary">
                           {activity.title}
                         </p>
-                        <p className="mt-1 line-clamp-2 text-xs text-text-secondary">
+                        <p className="mt-0.5 line-clamp-2 text-xs text-text-secondary">
                           {activity.body}
                         </p>
                       </td>
@@ -260,7 +272,7 @@ export function ActivityManagementPage() {
                       </td>
 
                       <td className="px-4 py-4">
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           {activity.status !== "ARCHIVED" && (
                             <Button
                               variant="outline"

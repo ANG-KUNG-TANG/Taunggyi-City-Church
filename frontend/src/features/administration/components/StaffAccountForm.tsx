@@ -103,7 +103,7 @@ export function StaffAccountForm({
   return (
     <section
       aria-labelledby={`${formId}-title`}
-      className="space-y-5 rounded-xl border border-border bg-white p-5 sm:p-6"
+      className="w-full max-w-4xl space-y-3 rounded-xl border border-border bg-white p-3 sm:p-4"
     >
       <h2 id={`${formId}-title`} className="text-lg font-semibold text-primary">
         {isEditing ? s.editStaff : s.createStaff}
@@ -113,9 +113,9 @@ export function StaffAccountForm({
         <p className="text-sm text-text-secondary">{s.editableNamesOnly}</p>
       )}
 
-      <form className="space-y-5" onSubmit={handleSubmit}>
-        <fieldset disabled={mutation.isPending} className="space-y-5">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <form className="space-y-3" onSubmit={handleSubmit}>
+        <fieldset disabled={mutation.isPending} className="space-y-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-2">
               <label
                 htmlFor={`${formId}-first-name`}

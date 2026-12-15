@@ -277,6 +277,29 @@ describe("Financial authorisation", () => {
       expect(mocks.queue).not.toHaveBeenCalled();
     },
   );
+  it("exposes the review queue with all columns and protected record details", async () => {
+    await mount();
+    const table = screen.getByRole("table", { name: en.pendingAuthorisations });
+    expect(
+      within(table)
+        .getAllByRole("columnheader")
+        .map((header) => header.textContent),
+    ).toEqual([
+      en.authRecordType,
+      en.authRecordId,
+      en.date,
+      en.amount,
+      en.action,
+    ]);
+    expect(
+      within(table).getAllByRole("button", { name: en.authReview }),
+    ).toHaveLength(3);
+    expect(
+      within(table).getByRole("cell", { name: "32.10 USD" }),
+    ).toBeInTheDocument();
+    expect(within(table).queryByText("Private donor")).not.toBeInTheDocument();
+  });
+
   it("navigates from the finance dashboard", async () => {
     await mount("PASTOR", "/finance");
     await userEvent.click(

@@ -232,7 +232,7 @@ export function AttendanceSessionPanel({
   }
 
   return (
-    <Card>
+    <Card className="min-w-0 shadow-none" padding="sm">
       <CardHeader className="flex-wrap">
         <div>
           <CardTitle>{l.manageSession}</CardTitle>
@@ -244,7 +244,7 @@ export function AttendanceSessionPanel({
           </CardDescription>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Badge
             variant={
               activeSession.status === "OPEN"
@@ -278,22 +278,22 @@ export function AttendanceSessionPanel({
         </div>
       )}
 
-      <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-lg bg-sage/40 p-4">
+      <div className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <div className="rounded-lg border border-border bg-sage/40 p-3">
           <p className="text-sm text-text-secondary">{l.recordedMembers}</p>
           <p className="mt-1 text-2xl font-semibold text-text-primary">
             {formatNumber(savedRecords.length)}
           </p>
         </div>
 
-        <div className="rounded-lg bg-green-50 p-4">
+        <div className="rounded-lg border border-green-100 bg-green-50 p-3">
           <p className="text-sm text-green-700">{l.present}</p>
           <p className="mt-1 text-2xl font-semibold text-green-800">
             {formatNumber(presentCount)}
           </p>
         </div>
 
-        <div className="rounded-lg bg-red-50 p-4">
+        <div className="rounded-lg border border-red-100 bg-red-50 p-3">
           <p className="text-sm text-red-700">{l.absent}</p>
           <p className="mt-1 text-2xl font-semibold text-red-800">
             {formatNumber(absentCount)}
@@ -310,7 +310,7 @@ export function AttendanceSessionPanel({
         />
       )}
 
-      <div className="mb-5 rounded-lg border border-border p-4">
+      <div className="mb-3 rounded-lg border border-border p-3">
         <h4 className="font-semibold text-text-primary">{l.visitorCount}</h4>
 
         <p className="mt-1 text-sm text-text-secondary">
@@ -328,9 +328,9 @@ export function AttendanceSessionPanel({
         ) : (
           <form
             onSubmit={handleRecordVisitorCount}
-            className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end"
+            className="mt-3 flex max-w-xl flex-col gap-3 sm:flex-row sm:items-end"
           >
-            <div className="flex-1">
+            <div className="min-w-0 flex-1 sm:max-w-48">
               <label
                 htmlFor="attendance-visitor-count"
                 className="mb-1 block text-sm font-medium text-text-primary"
@@ -408,7 +408,7 @@ export function AttendanceSessionPanel({
         </p>
       </div>
 
-      <div className="mb-4">
+      <div className="mb-3 max-w-md">
         <label
           htmlFor="attendance-member-search"
           className="mb-1 block text-sm font-medium text-text-primary"
@@ -490,13 +490,20 @@ export function AttendanceSessionPanel({
             </p>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[650px] text-left text-sm">
+          <div className="overflow-x-auto rounded-lg border border-border">
+            <table
+              aria-label={l.memberAttendance}
+              className="w-full min-w-[650px] text-left text-sm"
+            >
               <thead>
                 <tr className="border-b border-border bg-sage/40 text-text-secondary">
-                  <th className="px-4 py-3 font-medium">{l.member}</th>
-                  <th className="px-4 py-3 font-medium">{l.phone}</th>
-                  <th className="px-4 py-3 font-medium">
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {l.member}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    {l.phone}
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
                     {l.attendanceStatus}
                   </th>
                 </tr>
@@ -562,7 +569,7 @@ export function AttendanceSessionPanel({
             </table>
           </div>
 
-          <div className="mt-4 flex flex-col justify-between gap-3 border-t border-border pt-4 sm:flex-row sm:items-center">
+          <div className="mt-3 flex flex-col justify-between gap-3 border-t border-border pt-3 sm:flex-row sm:items-center">
             <div className="flex gap-2">
               <Button
                 size="sm"

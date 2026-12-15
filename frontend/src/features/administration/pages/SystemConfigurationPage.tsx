@@ -27,7 +27,7 @@ function ReadOnlySection({
   return (
     <section
       aria-label={title}
-      className="min-w-0 space-y-4 rounded-xl border border-border bg-white p-5"
+      className="min-w-0 space-y-3 rounded-xl border border-border bg-white p-3"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold text-primary">{title}</h2>
@@ -166,7 +166,7 @@ function SystemConfigurationContent({
   const number = (value: number) => new Intl.NumberFormat(locale).format(value);
 
   return (
-    <div className="min-w-0 space-y-6">
+    <div className="min-w-0 space-y-4">
       <Link
         to="/administration"
         className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
@@ -174,7 +174,7 @@ function SystemConfigurationContent({
         <ArrowLeft size={18} aria-hidden="true" />
         {s.back}
       </Link>
-      <header className="rounded-2xl bg-primary p-6 text-white sm:p-8">
+      <header className="rounded-xl bg-primary p-4 text-white sm:p-5">
         <h1 className="text-2xl font-bold">{s.title}</h1>
         <p className="mt-2 text-sm text-white/90">{s.description}</p>
       </header>
@@ -183,7 +183,7 @@ function SystemConfigurationContent({
           {s.loading}
         </output>
       ) : information.data === undefined ? (
-        <div className="space-y-3 rounded-xl border border-border bg-white p-5">
+        <div className="space-y-3 rounded-xl border border-border bg-white p-3">
           <p role="alert" className="text-sm text-red-700">
             {s.loadError}
           </p>
@@ -209,7 +209,7 @@ function SystemConfigurationContent({
           {s.loading}
         </output>
       ) : overview.isError || !data ? (
-        <div className="space-y-3 rounded-xl border border-border bg-white p-5">
+        <div className="space-y-3 rounded-xl border border-border bg-white p-3">
           <p role="alert" className="text-sm text-red-700">
             {s.loadError}
           </p>

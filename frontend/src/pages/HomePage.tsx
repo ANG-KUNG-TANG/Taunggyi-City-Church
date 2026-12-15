@@ -9,6 +9,8 @@ import {
 import { useSharedLabels, interpolateShared } from "@/i18n/sharedLabels";
 import { useLanguage } from "@/i18n/useLanguage";
 import { PublishedFeed } from "@/features/publicSite/PublishedFeed";
+import { MapPin, Phone, Mail, Globe, Link2 } from "lucide-react";
+import "@/styles/city-church-home-refinement.css";
 
 export function HomePage() {
   const { labels: l } = useSharedLabels();
@@ -19,9 +21,6 @@ export function HomePage() {
   const serviceTimes = getValidServiceTimes(data?.service_times);
   const socialLinks = getValidSocialLinks(data?.social_links);
   const website = data?.website ? getValidWebsite(data.website) : null;
-  const facebook = socialLinks.find(
-    (social) => social.platform.trim().toLowerCase() === "facebook",
-  );
   const churchName = data?.church_name || l.churchName;
   const description = data?.description?.trim();
   const { hash } = useLocation();
@@ -335,7 +334,7 @@ export function HomePage() {
           </div>
         </div>
       </section>
-      <section className="section" id="events">
+      <section className="section home-events" id="events">
         <div className="wrap">
           <div className="section-head">
             <div>
@@ -354,9 +353,9 @@ export function HomePage() {
           <PublishedFeed kind="activities" />
         </div>
       </section>
-      <section className="section updates" id="updates">
-        <div className="wrap update-box">
-          <div>
+      <section className="section home-updates" id="updates">
+        <div className="wrap">
+          <div className="home-updates-heading">
             <div className="kicker">{copy("Stay informed", "သတင်းများ")}</div>
             <h2>{copy("Church updates.", "အသင်းတော် ကြေညာချက်များ")}</h2>
             <p>
@@ -369,7 +368,7 @@ export function HomePage() {
           <PublishedFeed kind="announcements" />
         </div>
       </section>
-      <section className="section contact" id="contact">
+      <section className="section contact home-contact" id="contact">
         <div className="wrap contact-grid">
           <div>
             <div className="kicker">
@@ -382,30 +381,33 @@ export function HomePage() {
                 "ပထမဆုံး လာရောက်သူဖြစ်စေ၊ မိတ်ဆွေဟောင်းဖြစ်စေ ကျွန်ုပ်တို့နှင့် ဆက်သွယ်နိုင်ပါသည်။",
               )}
             </p>
-            {facebook && (
-              <div className="actions">
-                <a
-                  className="btn primary"
-                  href={facebook.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {copy("Connect on Facebook ↗", "Facebook မှ ဆက်သွယ်ရန် ↗")}
-                </a>
-              </div>
+            {serviceTimes.length > 0 && (
+              <a className="home-service-note" href="#locations">
+                {l.serviceTimes}:{" "}
+                {serviceTimes
+                  .slice(0, 2)
+                  .map((service) => `${service.day} ${service.time}`)
+                  .join(" · ")}
+              </a>
             )}
           </div>
           <div className="contact-card">
             <h3>{churchName}</h3>
             {data?.address && (
               <div className="contact-group">
-                <strong>{l.address}</strong>
+                <strong>
+                  <MapPin size={15} aria-hidden="true" />
+                  {l.address}
+                </strong>
                 <p>{data.address}</p>
               </div>
             )}
             {data?.phone && (
               <div className="contact-group">
-                <strong>{l.phone}</strong>
+                <strong>
+                  <Phone size={15} aria-hidden="true" />
+                  {l.phone}
+                </strong>
                 <p>
                   <a href={`tel:${data.phone}`}>{data.phone}</a>
                 </p>
@@ -413,7 +415,10 @@ export function HomePage() {
             )}
             {data?.email && (
               <div className="contact-group">
-                <strong>{l.email}</strong>
+                <strong>
+                  <Mail size={15} aria-hidden="true" />
+                  {l.email}
+                </strong>
                 <p>
                   <a href={`mailto:${data.email}`}>{data.email}</a>
                 </p>
@@ -421,7 +426,10 @@ export function HomePage() {
             )}
             {website && (
               <div className="contact-group">
-                <strong>{l.website}</strong>
+                <strong>
+                  <Globe size={15} aria-hidden="true" />
+                  {l.website}
+                </strong>
                 <p>
                   <a href={website} target="_blank" rel="noopener noreferrer">
                     {website}
@@ -431,7 +439,10 @@ export function HomePage() {
             )}
             {socialLinks.length > 0 && (
               <div className="contact-group">
-                <strong>{l.followUs}</strong>
+                <strong>
+                  <Link2 size={15} aria-hidden="true" />
+                  {l.followUs}
+                </strong>
                 {socialLinks.map((social, index) => (
                   <p key={`${social.platform}-${index}`}>
                     <a
@@ -453,6 +464,10 @@ export function HomePage() {
                 )}
               </p>
             )}
+            <a className="home-visit-link" href="#locations">
+              {copy("Plan your visit", "လာရောက်ရန် စီစဉ်ပါ")}{" "}
+              <span aria-hidden="true">→</span>
+            </a>
           </div>
         </div>
       </section>
