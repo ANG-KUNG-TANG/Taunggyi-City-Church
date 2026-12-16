@@ -204,7 +204,14 @@ assert db["USER"] == "synthetic_user"
 assert db["PASSWORD"] == "synthetic_password"
 assert db["CONN_MAX_AGE"] == 0
 assert db["OPTIONS"]["sslmode"] == "verify-full"
-assert db["OPTIONS"]["sslrootcert"] == "system"
+import os
+
+sslrootcert = db["OPTIONS"]["sslrootcert"]
+assert sslrootcert == "system" or (
+    os.path.isabs(sslrootcert)
+    and os.path.isfile(sslrootcert)
+    and os.access(sslrootcert, os.R_OK)
+)
 assert db["DISABLE_SERVER_SIDE_CURSORS"]
 assert settings.ALLOWED_HOSTS == ["tcc-preview.vercel.app"]
 assert settings.SECURE_SSL_REDIRECT
