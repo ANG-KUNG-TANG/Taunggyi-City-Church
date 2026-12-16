@@ -18,7 +18,6 @@ from rest_framework.exceptions import AuthenticationFailed
 
 from common.jwt.jwt_backend import JWTBackend, TokenType
 
-
 logger = logging.getLogger(__name__)
 
 

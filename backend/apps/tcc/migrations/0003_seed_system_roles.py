@@ -1,6 +1,5 @@
 from django.db import migrations
 
-
 INITIAL_ROLES = [
     {
         "code": "ZONE_LEADER",

@@ -14,7 +14,6 @@ from apps.audit.models.audit_log import AuditLog
 from apps.audit.services.audit_service import AuditService
 from apps.zones.models.zones import Zone, ZoneLeaderAssignment
 
-
 PASTOR_ROLE = "PASTOR"
 ZONE_LEADER_ROLE = "ZONE_LEADER"
 

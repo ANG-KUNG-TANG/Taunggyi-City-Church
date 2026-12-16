@@ -18,7 +18,6 @@ from apps.finance.services.financial_adjustment_service import (
     FinancialAdjustmentService,
 )
 
-
 FINANCE_ROLE_CODES = ("PASTOR", "ADMINISTRATOR")
 
 

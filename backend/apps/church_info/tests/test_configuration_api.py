@@ -41,7 +41,6 @@ from apps.church_info.services.church_information_service import (
     ConfigurationConflict,
 )
 
-
 CONFIGURATION_URL = "/api/v1/administration/configuration/"
 
 CHURCH_INFORMATION_URL = "/api/v1/administration/configuration/church-info/"

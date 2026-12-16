@@ -8,7 +8,6 @@ from apps.accounts.serializers.staff_serializer import StrictSerializer
 
 from apps.church_info.models.church_information import ChurchInformation
 
-
 CHURCH_INFORMATION_FIELDS = (
     "church_name",
     "description",

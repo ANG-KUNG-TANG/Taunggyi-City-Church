@@ -5,7 +5,6 @@ from django.utils import timezone
 
 from apps.audit.models.audit_log import AuditLog
 
-
 FINANCIAL_ENTITY_TYPES = (
     "Donation",
     "FundTransaction",

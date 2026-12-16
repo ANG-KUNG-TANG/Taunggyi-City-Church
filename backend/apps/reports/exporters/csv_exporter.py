@@ -5,7 +5,6 @@ import re
 
 from django.http import HttpResponse
 
-
 FORMULA_PREFIX = re.compile(r"^[\s\x00-\x20]*[=+\-@]")
 
 

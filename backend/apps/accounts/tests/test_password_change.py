@@ -11,7 +11,6 @@ from apps.audit.models.audit_log import AuditLog
 from apps.tcc.models.refresh_token import RefreshToken
 from common.jwt.jwt_backend import JWTBackend
 
-
 URL = "/api/v1/auth/password/"
 LOGIN = "/api/v1/auth/login/"
 REFRESH = "/api/v1/auth/refresh/"

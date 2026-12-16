@@ -23,7 +23,6 @@ from apps.accounts.views.security_history_view import SecurityHistoryView
 
 from apps.accounts.views.workspace_preference_view import WorkspacePreferenceView
 
-
 urlpatterns = [
     path(
         "workspace-preferences/",

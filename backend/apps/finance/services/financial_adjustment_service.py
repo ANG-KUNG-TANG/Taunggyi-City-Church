@@ -13,7 +13,6 @@ from apps.finance.models.donation import Donation
 from apps.finance.models.financial_adjustment import FinancialAdjustment
 from apps.finance.models.fund_transaction import FundTransaction
 
-
 ZERO = Decimal("0.00")
 FINANCE_ROLE_CODES = ("PASTOR", "ADMINISTRATOR")
 

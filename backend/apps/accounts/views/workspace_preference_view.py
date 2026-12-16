@@ -18,7 +18,6 @@ from apps.audit.services.audit_service import AuditService
 from common.jwt.jwt_backend import JWTBackend
 from common.jwt.jwtauth import JWTAuthentication
 
-
 CHOICES = {
     "workspace_theme": {"light", "dark", "system"},
     "workspace_density": {"compact", "comfortable"},

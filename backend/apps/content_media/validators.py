@@ -3,7 +3,6 @@ import warnings
 from django.core.exceptions import ValidationError
 from PIL import Image, UnidentifiedImageError
 
-
 MAX_FILE_SIZES = {
     "IMAGE": 10 * 1024 * 1024,
     "VIDEO": 100 * 1024 * 1024,

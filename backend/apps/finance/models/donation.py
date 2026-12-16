@@ -6,7 +6,6 @@ from django.core.validators import RegexValidator
 from django.db import models
 from django.db.models import Q
 
-
 currency_validator = RegexValidator(
     regex=r"^[A-Z]{3}$",
     message="Currency code must contain exactly three uppercase letters.",

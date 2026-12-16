@@ -21,7 +21,6 @@ from rest_framework.views import exception_handler as drf_exception_handler
 
 from common.exceptions import ApplicationException
 
-
 logger = logging.getLogger(__name__)
 
 
