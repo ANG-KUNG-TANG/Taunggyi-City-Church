@@ -1,0 +1,56 @@
+[project]
+name = "tcc-vercel-backend"
+version = "0.1.0"
+description = "Taunggyi City Church Django backend"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "annotated-types==0.8.0",
+    "asgiref==3.14.0",
+    "attrs==26.1.0",
+    "autobahn==26.11.2",
+    "Automat==25.4.16",
+    "bcrypt==5.1.0",
+    "cbor2==6.3.0",
+    "cffi==2.1.1",
+    "channels==4.3.2",
+    "constantly==23.10.4",
+    "crispy-bootstrap5==2026.9",
+    "cryptography==51.0.1",
+    "daphne==4.2.3",
+    "Django==5.2.20",
+    "django-cleanup==9.0.0",
+    "django-cors-headers==4.9.0",
+    "django-crispy-forms==2.7",
+    "django-environ==0.14.0",
+    "django-filter==26.2",
+    "django-redis==7.0.0",
+    "djangorestframework==3.18.3",
+    "hyperlink==21.0.0",
+    "idna==3.22",
+    "Incremental==24.11.0",
+    "msgpack==1.2.4",
+    "packaging==26.4",
+    "pillow==13.0.0",
+    "psycopg2-binary==2.9.13",
+    "pycparser==3.12",
+    "pydantic==2.14.4",
+    "pydantic_core==2.50.5",
+    "PyJWT==2.15.1",
+    "pyOpenSSL==26.5.1",
+    "redis==8.2.1",
+    "service-identity==26.1.0",
+    "sqlparse==0.6.1",
+    "Twisted==26.10.0",
+    "txaio==26.11.1",
+    "typing_extensions==4.16.0",
+    "typing-inspection==0.4.5",
+    "ujson==6.1.0",
+    "whitenoise==6.12.0",
+    "zope.interface==8.7",
+]
+
+[tool.uv]
+package = false
+environments = [
+    "implementation_name == 'cpython' and platform_python_implementation == 'CPython'",
+]
