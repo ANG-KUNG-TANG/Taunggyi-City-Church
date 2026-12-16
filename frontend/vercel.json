@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://taunggyi-city-church-backend-blzr56409-kuku1463kbu-2923.vercel.app/api/:path*"
+      "destination": "https://taunggyi-city-church-backend-git-feat-v-7c5bc7-kuku1463kbu-2923.vercel.app/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
