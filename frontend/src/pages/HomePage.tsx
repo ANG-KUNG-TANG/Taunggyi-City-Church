@@ -198,8 +198,13 @@ export function HomePage() {
               </div>
               <h3>{"Taunggyi"}</h3>
               <p>{copy("Sunday worship", "တနင်္ဂနွေ ဝတ်ပြုခြင်း")}</p>
-              <a className="zone-link" href="#contact">
-                {copy("Contact the church →", "အသင်းတော်သို့ ဆက်သွယ်ရန် →")}
+              <a
+                className="zone-link taunggyi-map-link"
+                href="https://maps.app.goo.gl/wgjjGQNzdUxXhaHq8"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {copy("Get directions ↗", "လမ်းညွှန်ကြည့်ရန် ↗")}
               </a>
             </article>
             <article className="zone-card">

@@ -1,4 +1,6 @@
 from apps.accounts.models.users import User
+from apps.accounts.models.profile_photo import ProfilePhoto
+from apps.accounts.models.security_event import SecurityEvent
 from apps.accounts.models.role import Role
 from apps.accounts.models.user_role import UserRole
 
@@ -24,6 +26,8 @@ from apps.content_media.models.content_media import ContentMedia
 
 __all__ = [
     "User",
+    "ProfilePhoto",
+    "SecurityEvent",
     "Role",
     "UserRole",
     "Zone",

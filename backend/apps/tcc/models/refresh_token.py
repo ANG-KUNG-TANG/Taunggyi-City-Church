@@ -27,6 +27,10 @@ class RefreshToken(models.Model):
         db_index=True,
     )
 
+    browser = models.CharField(max_length=20, blank=True, default="")
+    operating_system = models.CharField(max_length=20, blank=True, default="")
+    session_started_at = models.DateTimeField(null=True, blank=True)
+
     expires_at = models.DateTimeField()
 
     created_at = models.DateTimeField(auto_now_add=True)

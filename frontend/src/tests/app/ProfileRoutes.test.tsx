@@ -16,6 +16,32 @@ import { LanguageProvider } from "@/i18n/LanguageProvider";
 import { LANGUAGE_STORAGE_KEY } from "@/i18n/config";
 import { my } from "@/i18n/locales/my";
 
+vi.mock(
+  "@/features/profile/services/profileService",
+  async (importOriginal) => {
+    const actual =
+      await importOriginal<
+        typeof import("@/features/profile/services/profileService")
+      >();
+    return {
+      ...actual,
+      profileService: {
+        get: vi.fn(async (id: string) => ({
+          id,
+          first_name: "",
+          last_name: "",
+          display_name: "",
+          phone_number: "",
+          biography: "",
+          created_at: "2026-01-01T00:00:00Z",
+          is_active: true,
+        })),
+        update: vi.fn(),
+      },
+    };
+  },
+);
+
 const pastor: AuthUser = {
   id: "staff-1",
   email: "pastor@example.com",

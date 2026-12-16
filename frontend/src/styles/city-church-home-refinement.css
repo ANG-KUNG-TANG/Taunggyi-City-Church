@@ -375,3 +375,20 @@
     gap: 10px 15px;
   }
 }
+
+/* Clickable Taunggyi worship location. */
+.tcc-home .zone-card:has(.taunggyi-map-link) {
+  position: relative;
+  cursor: pointer;
+}
+
+.tcc-home .taunggyi-map-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.tcc-home .zone-card:has(.taunggyi-map-link:focus-visible) {
+  outline: 2px solid #175a65;
+  outline-offset: 3px;
+}

@@ -12,6 +12,7 @@ import {
 } from "@/i18n/sharedLabels";
 import { Button, Input } from "@/components/ui";
 import { useAuth } from "@/auth/hooks/useAuth";
+import { useLanguage } from "@/i18n/useLanguage";
 import { AuthLayout } from "@/layouts/AuthLayout";
 
 const loginSchema = z.object({
@@ -22,6 +23,7 @@ const loginSchema = z.object({
 type LoginFormValues = z.infer<typeof loginSchema>;
 
 interface LoginLocationState {
+  passwordChanged?: boolean;
   from?: {
     pathname?: string;
     search?: string;
@@ -31,6 +33,7 @@ interface LoginLocationState {
 
 export function LoginPage() {
   const { labels: l } = useSharedLabels();
+  const { translations: t } = useLanguage();
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -89,6 +92,12 @@ export function LoginPage() {
         </p>
       </div>
 
+      {(location.state as LoginLocationState | null)?.passwordChanged ===
+        true && (
+        <output className="mb-4 block rounded-lg border border-border bg-sage p-3 text-sm text-primary">
+          {t.passwordSecurity.changed}
+        </output>
+      )}
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
         {apiError && (
           <div
