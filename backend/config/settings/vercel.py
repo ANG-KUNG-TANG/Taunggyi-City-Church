@@ -3,6 +3,7 @@
 from django.core.exceptions import ImproperlyConfigured
 
 import os
+import ssl
 
 # Consume credentials injected by the Neon integration.
 NEON_VARIABLES = {
@@ -51,11 +52,25 @@ if CACHE_BACKEND != "locmem":
 DATABASES["default"]["CONN_MAX_AGE"] = 0
 DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
 
-# Require encrypted PostgreSQL connections.
+# Use an explicit OS CA bundle when available. This avoids relying on
+# the libpq wheel's compiled-in default certificate locations.
+# Keep verification fail-closed even if no known bundle path exists.
+ca_candidates = (
+    ssl.get_default_verify_paths().cafile,
+    "/etc/pki/tls/certs/ca-bundle.crt",
+    "/etc/ssl/certs/ca-certificates.crt",
+    "/etc/ssl/cert.pem",
+)
+ca_bundle = next(
+    (path for path in ca_candidates if path and os.path.isfile(path)
+     and os.access(path, os.R_OK)),
+    "system",
+)
+
 DATABASES["default"]["OPTIONS"].update(
     {
         "sslmode": "verify-full",
-        "sslrootcert": "system",
+        "sslrootcert": ca_bundle,
     }
 )
 
