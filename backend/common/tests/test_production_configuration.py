@@ -171,3 +171,64 @@ assert settings.CACHES["default"]["BACKEND"] == (
     )
 
     assert result.returncode == 0, result.stderr
+
+
+def test_vercel_neon_configuration():
+    environment = deployment_environment()
+
+    for key in ("DB_HOST", "DB_NAME", "DB_USER", "DB_PASSWORD", "DJANGO_ALLOWED_HOSTS"):
+        environment.pop(key, None)
+
+    environment.update(
+        {
+            "DJANGO_SETTINGS_MODULE": "config.settings.vercel",
+            "TCC_LOCAL_REHEARSAL": "false",
+            "PGHOST": "staging.example.neon.tech",
+            "PGDATABASE": "tcc_staging",
+            "PGUSER": "synthetic_user",
+            "PGPASSWORD": "synthetic_password",
+            "VERCEL_URL": "tcc-preview.vercel.app",
+        }
+    )
+
+    result = run_configuration(
+        environment,
+        """
+from django.conf import settings
+
+db = settings.DATABASES["default"]
+
+assert db["HOST"] == "staging.example.neon.tech"
+assert db["NAME"] == "tcc_staging"
+assert db["USER"] == "synthetic_user"
+assert db["PASSWORD"] == "synthetic_password"
+assert db["CONN_MAX_AGE"] == 0
+assert db["OPTIONS"]["sslmode"] == "verify-full"
+assert db["OPTIONS"]["sslrootcert"] == "system"
+assert db["DISABLE_SERVER_SIDE_CURSORS"]
+assert settings.ALLOWED_HOSTS == ["tcc-preview.vercel.app"]
+assert settings.SECURE_SSL_REDIRECT
+assert settings.CACHE_BACKEND == "locmem"
+""",
+    )
+
+    assert result.returncode == 0, result.stderr
+
+
+def test_vercel_missing_neon_credentials_rejected():
+    environment = deployment_environment()
+
+    environment.update(
+        {
+            "DJANGO_SETTINGS_MODULE": "config.settings.vercel",
+            "TCC_LOCAL_REHEARSAL": "false",
+        }
+    )
+
+    result = run_configuration(
+        environment,
+        "from django.conf import settings; print(settings.DEBUG)",
+    )
+
+    assert result.returncode != 0
+    assert "Missing Neon environment variable" in result.stderr

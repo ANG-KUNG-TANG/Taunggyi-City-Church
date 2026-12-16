@@ -2,7 +2,44 @@
 
 from django.core.exceptions import ImproperlyConfigured
 
-from .prod import *  # noqa: F403,F401
+import os
+
+# Consume credentials injected by the Neon integration.
+NEON_VARIABLES = {
+    "DB_HOST": "PGHOST",
+    "DB_NAME": "PGDATABASE",
+    "DB_USER": "PGUSER",
+    "DB_PASSWORD": "PGPASSWORD",
+}
+
+for target, source in NEON_VARIABLES.items():
+    value = os.environ.get(source)
+
+    if not value:
+        raise ImproperlyConfigured(f"Missing Neon environment variable: {source}")
+
+    if target in os.environ and os.environ[target] != value:
+        raise ImproperlyConfigured(f"Conflicting database configuration: {target}")
+
+    os.environ[target] = value
+
+os.environ.setdefault("DB_PORT", "5432")
+
+# Allow only explicitly configured or Vercel-assigned hosts.
+hosts = [
+    host.strip()
+    for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",")
+    if host.strip()
+]
+
+for variable in ("VERCEL_URL", "VERCEL_BRANCH_URL"):
+    hostname = os.environ.get(variable)
+    if hostname and hostname not in hosts:
+        hosts.append(hostname)
+
+os.environ["DJANGO_ALLOWED_HOSTS"] = ",".join(hosts)
+
+from .prod import *  # noqa: E402,F403,F401
 
 if TCC_LOCAL_REHEARSAL:
     raise ImproperlyConfigured("Vercel requires production security settings.")
