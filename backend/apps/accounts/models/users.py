@@ -25,6 +25,26 @@ class User(AbstractBaseUser):
         blank=True,
     )
 
+    display_name = models.CharField(max_length=150, blank=True, default="")
+    phone_number = models.CharField(max_length=40, blank=True, default="")
+    biography = models.CharField(max_length=500, blank=True, default="")
+
+    workspace_theme = models.CharField(
+        max_length=6,
+        choices=[("light", "Light"), ("dark", "Dark"), ("system", "System")],
+        default="light",
+    )
+    workspace_density = models.CharField(
+        max_length=11,
+        choices=[("compact", "Compact"), ("comfortable", "Comfortable")],
+        default="compact",
+    )
+    sidebar_collapsed = models.BooleanField(default=False)
+    reduce_motion = models.BooleanField(default=False)
+    notify_announcements = models.BooleanField(default=True)
+    notify_activities = models.BooleanField(default=True)
+    notify_administration = models.BooleanField(default=False)
+
     class Language(models.TextChoices):
         ENGLISH = "en", "English"
         BURMESE = "my", "Burmese"

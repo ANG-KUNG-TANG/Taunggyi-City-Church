@@ -2,15 +2,44 @@ import { useSharedLabels } from "@/i18n/sharedLabels";
 import { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 
+import { useAuth } from "@/auth/hooks/useAuth";
+import { getAccessToken, getAuthSessionVersion } from "@/auth/tokenStore";
+import { WorkspacePreferenceProvider } from "@/features/settings/components/WorkspacePreferenceProvider";
+import { useWorkspacePreferences } from "@/features/settings/hooks/WorkspacePreferenceContext";
 import { Sidebar } from "@/layouts/components/Sidebar";
 import { Topbar } from "@/layouts/components/Topbar";
 import "@/styles/city-church-workspace.css";
 import "@/styles/city-church-density.css";
+import "@/styles/city-church-preferences.css";
 
 export function DashboardLayout() {
+  const { user } = useAuth();
+  const version = getAuthSessionVersion();
+  return user && getAccessToken() ? (
+    <WorkspacePreferenceProvider
+      key={`${user.id}:${version}`}
+      accountId={user.id}
+      version={version}
+    >
+      <DashboardShell />
+    </WorkspacePreferenceProvider>
+  ) : (
+    <DashboardShell />
+  );
+}
+
+function DashboardShell() {
   const { labels: l } = useSharedLabels();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const preferences = useWorkspacePreferences();
+  const [sidebarOverride, setSidebarOverride] = useState<{
+    saved: typeof preferences;
+    value: boolean;
+  } | null>(null);
+  const isCollapsed =
+    sidebarOverride?.saved === preferences
+      ? sidebarOverride.value
+      : preferences.sidebar_collapsed;
 
   function closeSidebar() {
     setIsSidebarOpen(false);
@@ -77,7 +106,13 @@ export function DashboardLayout() {
   }, [isSidebarOpen]);
 
   return (
-    <div className="tcc-workspace" data-collapsed={isCollapsed}>
+    <div
+      className="tcc-workspace"
+      data-collapsed={isCollapsed}
+      data-theme={preferences.workspace_theme}
+      data-density={preferences.workspace_density}
+      data-reduce-motion={preferences.reduce_motion}
+    >
       {isSidebarOpen && (
         <button
           type="button"
@@ -91,7 +126,9 @@ export function DashboardLayout() {
         isOpen={isSidebarOpen}
         onClose={closeSidebar}
         isCollapsed={isCollapsed}
-        onToggleCollapse={() => setIsCollapsed((previous) => !previous)}
+        onToggleCollapse={() =>
+          setSidebarOverride({ saved: preferences, value: !isCollapsed })
+        }
       />
       <div className="tcc-workspace-content" inert={isSidebarOpen}>
         <Topbar

@@ -1,0 +1,327 @@
+/* Account-controlled staff workspace only. Public and authentication pages are unchanged. */
+.tcc-workspace .tcc-workspace-header-actions {
+  flex: 0 1 auto;
+  max-width: 55%;
+}
+.tcc-workspace .tcc-workspace-header-actions .tcc-workspace-language {
+  max-width: 100%;
+}
+.tcc-updates-panel {
+  width: min(20rem, calc(100vw - 2rem));
+  max-height: min(60vh, 28rem);
+  overflow-y: auto;
+}
+@media (max-width: 639px) {
+  .tcc-updates-panel {
+    position: fixed;
+    top: 4rem;
+    right: 0.75rem;
+  }
+}
+.tcc-workspace[data-density="comfortable"]
+  .tcc-workspace-main
+  table
+  > :is(thead, tbody, tfoot)
+  > tr
+  > :is(th, td) {
+  padding: 0.85rem 0.8rem;
+}
+.tcc-workspace[data-density="comfortable"] .tcc-workspace-link {
+  min-height: 3rem;
+  padding-block: 0.65rem;
+}
+.tcc-workspace[data-density="comfortable"]
+  .tcc-workspace-group
+  + .tcc-workspace-group {
+  margin-top: 1rem;
+}
+.tcc-workspace[data-reduce-motion="true"],
+.tcc-workspace[data-reduce-motion="true"] *,
+.tcc-workspace[data-reduce-motion="true"] *::before,
+.tcc-workspace[data-reduce-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tcc-workspace,
+  .tcc-workspace *,
+  .tcc-workspace *::before,
+  .tcc-workspace *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.tcc-workspace[data-theme="dark"] {
+  color-scheme: dark;
+  --tcc-cloud: #13242b;
+  --tcc-mist: #2a434c;
+  background: #13242b;
+  color: #e7eff0;
+}
+.tcc-workspace[data-theme="dark"]
+  :is(.tcc-workspace-main, .tcc-workspace-header, .tcc-account-panel) {
+  --color-primary: #a5dbe0;
+  --color-primary-dark: #c3edf0;
+  --color-primary-light: #284852;
+  --color-ivory: #172e37;
+  --color-sage: #29434c;
+  --color-text-primary: #e6eff1;
+  --color-text-secondary: #b1c6cb;
+  --color-border: #3c555d;
+  --color-danger: #ff9e9e;
+  --color-success: #8ed9ae;
+  --color-warning: #f4cc7c;
+  color: #e6eff1;
+}
+.tcc-workspace[data-theme="dark"]
+  :is(
+    .tcc-workspace-header,
+    .tcc-account-panel,
+    .tcc-workspace-main .bg-white,
+    .tcc-workspace-header .bg-white,
+    .tcc-workspace-main .tcc-member-heading,
+    .tcc-workspace-main .tcc-member-sheet,
+    .tcc-workspace-main .tcc-pulse-stat
+  ) {
+  background-color: #203740;
+  border-color: #3c555d;
+}
+.tcc-workspace[data-theme="dark"]
+  :is(
+    .tcc-workspace-header-title,
+    .tcc-workspace-header-subtitle,
+    .tcc-workspace-language select
+  ) {
+  color: #e6eff1;
+}
+.tcc-workspace[data-theme="dark"]
+  :is(.tcc-workspace-main, .tcc-workspace-header, .tcc-account-panel)
+  :is(input, select, textarea) {
+  background-color: #203740;
+  color: #e6eff1;
+  border-color: #567079;
+}
+.tcc-workspace[data-theme="dark"]
+  :is(.tcc-workspace-main, .tcc-workspace-header, .tcc-account-panel)
+  :is(input, select, textarea):disabled {
+  background-color: #2a424b;
+  color: #b1c6cb;
+}
+.tcc-workspace[data-theme="dark"]
+  .tcc-workspace-main
+  :is(.bg-primary, .bg-primary-dark) {
+  background-color: #175a65;
+  color: #fff;
+}
+.tcc-workspace[data-theme="dark"] .tcc-workspace-main .bg-danger {
+  background-color: #a62d3c;
+  color: #fff;
+}
+.tcc-workspace[data-theme="dark"] .tcc-workspace-main .bg-success {
+  background-color: #226849;
+  color: #fff;
+}
+.tcc-workspace[data-theme="dark"] .tcc-workspace-main table > thead,
+.tcc-workspace[data-theme="dark"] .tcc-workspace-main table > thead > tr {
+  background: #2a434c;
+  color: #d8e9eb;
+}
+.tcc-workspace[data-theme="dark"] .tcc-workspace-main table > thead > tr > th,
+.tcc-workspace[data-theme="dark"]
+  .tcc-workspace-main
+  table
+  > tbody
+  > tr:not(:last-child) {
+  border-color: #3c555d;
+}
+.tcc-workspace[data-theme="dark"] .tcc-workspace-main table > tbody > tr:hover {
+  background: #2a434c;
+}
+.tcc-workspace[data-theme="dark"]
+  .tcc-workspace-main
+  :is(.bg-gray-50, .bg-gray-100, .bg-slate-50, .bg-slate-100) {
+  background-color: #29434c;
+}
+.tcc-workspace[data-theme="dark"]
+  .tcc-workspace-main
+  :is(.text-gray-900, .text-gray-800, .text-slate-900, .text-slate-800) {
+  color: #e6eff1;
+}
+.tcc-workspace[data-theme="dark"]
+  .tcc-workspace-main
+  :is(.text-gray-500, .text-gray-600, .text-slate-500, .text-slate-600) {
+  color: #b1c6cb;
+}
+.tcc-workspace[data-theme="dark"]
+  .tcc-workspace-main
+  :is(.text-red-700, .text-red-600) {
+  color: #ffadad;
+}
+.tcc-workspace[data-theme="dark"]
+  .tcc-workspace-main
+  :is(.text-green-700, .text-green-600) {
+  color: #9ce1b4;
+}
+.tcc-workspace[data-theme="dark"] .tcc-workspace-main .bg-red-50 {
+  background-color: #492d35;
+}
+.tcc-workspace[data-theme="dark"] .tcc-workspace-main .bg-green-50 {
+  background-color: #234739;
+}
+.tcc-workspace[data-theme="dark"] .tcc-workspace-main .tcc-pulse-section {
+  border-color: #3c555d;
+}
+.tcc-workspace[data-theme="dark"]
+  .tcc-workspace-sidebar
+  > .tcc-workspace-desktop-toggle,
+.tcc-workspace[data-theme="dark"] .tcc-workspace-mobile-toggle {
+  background-color: #203740;
+  color: #a5dbe0;
+  border-color: #567079;
+}
+
+@media (prefers-color-scheme: dark) {
+  .tcc-workspace[data-theme="system"] {
+    color-scheme: dark;
+    --tcc-cloud: #13242b;
+    --tcc-mist: #2a434c;
+    background: #13242b;
+    color: #e7eff0;
+  }
+  .tcc-workspace[data-theme="system"]
+    :is(.tcc-workspace-main, .tcc-workspace-header, .tcc-account-panel) {
+    --color-primary: #a5dbe0;
+    --color-primary-dark: #c3edf0;
+    --color-primary-light: #284852;
+    --color-ivory: #172e37;
+    --color-sage: #29434c;
+    --color-text-primary: #e6eff1;
+    --color-text-secondary: #b1c6cb;
+    --color-border: #3c555d;
+    --color-danger: #ff9e9e;
+    --color-success: #8ed9ae;
+    --color-warning: #f4cc7c;
+    color: #e6eff1;
+  }
+  .tcc-workspace[data-theme="system"]
+    :is(
+      .tcc-workspace-header,
+      .tcc-account-panel,
+      .tcc-workspace-main .bg-white,
+      .tcc-workspace-header .bg-white,
+      .tcc-workspace-main .tcc-member-heading,
+      .tcc-workspace-main .tcc-member-sheet,
+      .tcc-workspace-main .tcc-pulse-stat
+    ) {
+    background-color: #203740;
+    border-color: #3c555d;
+  }
+  .tcc-workspace[data-theme="system"]
+    :is(
+      .tcc-workspace-header-title,
+      .tcc-workspace-header-subtitle,
+      .tcc-workspace-language select
+    ) {
+    color: #e6eff1;
+  }
+  .tcc-workspace[data-theme="system"]
+    :is(.tcc-workspace-main, .tcc-workspace-header, .tcc-account-panel)
+    :is(input, select, textarea) {
+    background-color: #203740;
+    color: #e6eff1;
+    border-color: #567079;
+  }
+  .tcc-workspace[data-theme="system"]
+    :is(.tcc-workspace-main, .tcc-workspace-header, .tcc-account-panel)
+    :is(input, select, textarea):disabled {
+    background-color: #2a424b;
+    color: #b1c6cb;
+  }
+  .tcc-workspace[data-theme="system"]
+    .tcc-workspace-main
+    :is(.bg-primary, .bg-primary-dark) {
+    background-color: #175a65;
+    color: #fff;
+  }
+  .tcc-workspace[data-theme="system"] .tcc-workspace-main .bg-danger {
+    background-color: #a62d3c;
+    color: #fff;
+  }
+  .tcc-workspace[data-theme="system"] .tcc-workspace-main .bg-success {
+    background-color: #226849;
+    color: #fff;
+  }
+  .tcc-workspace[data-theme="system"] .tcc-workspace-main table > thead,
+  .tcc-workspace[data-theme="system"] .tcc-workspace-main table > thead > tr {
+    background: #2a434c;
+    color: #d8e9eb;
+  }
+  .tcc-workspace[data-theme="system"]
+    .tcc-workspace-main
+    table
+    > thead
+    > tr
+    > th,
+  .tcc-workspace[data-theme="system"]
+    .tcc-workspace-main
+    table
+    > tbody
+    > tr:not(:last-child) {
+    border-color: #3c555d;
+  }
+  .tcc-workspace[data-theme="system"]
+    .tcc-workspace-main
+    table
+    > tbody
+    > tr:hover {
+    background: #2a434c;
+  }
+  .tcc-workspace[data-theme="system"]
+    .tcc-workspace-main
+    :is(.bg-gray-50, .bg-gray-100, .bg-slate-50, .bg-slate-100) {
+    background-color: #29434c;
+  }
+  .tcc-workspace[data-theme="system"]
+    .tcc-workspace-main
+    :is(.text-gray-900, .text-gray-800, .text-slate-900, .text-slate-800) {
+    color: #e6eff1;
+  }
+  .tcc-workspace[data-theme="system"]
+    .tcc-workspace-main
+    :is(.text-gray-500, .text-gray-600, .text-slate-500, .text-slate-600) {
+    color: #b1c6cb;
+  }
+  .tcc-workspace[data-theme="system"]
+    .tcc-workspace-main
+    :is(.text-red-700, .text-red-600) {
+    color: #ffadad;
+  }
+  .tcc-workspace[data-theme="system"]
+    .tcc-workspace-main
+    :is(.text-green-700, .text-green-600) {
+    color: #9ce1b4;
+  }
+  .tcc-workspace[data-theme="system"] .tcc-workspace-main .bg-red-50 {
+    background-color: #492d35;
+  }
+  .tcc-workspace[data-theme="system"] .tcc-workspace-main .bg-green-50 {
+    background-color: #234739;
+  }
+  .tcc-workspace[data-theme="system"] .tcc-workspace-main .tcc-pulse-section {
+    border-color: #3c555d;
+  }
+  .tcc-workspace[data-theme="system"]
+    .tcc-workspace-sidebar
+    > .tcc-workspace-desktop-toggle,
+  .tcc-workspace[data-theme="system"] .tcc-workspace-mobile-toggle {
+    background-color: #203740;
+    color: #a5dbe0;
+    border-color: #567079;
+  }
+}

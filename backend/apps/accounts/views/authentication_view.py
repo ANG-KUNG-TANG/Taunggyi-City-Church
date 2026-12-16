@@ -112,6 +112,11 @@ class LoginView(AuthenticationResponseView):
         tokens = AuthenticationService.login(
             email=serializer.validated_data["email"],
             password=serializer.validated_data["password"],
+            **(
+                {"user_agent": request.META["HTTP_USER_AGENT"]}
+                if request.META.get("HTTP_USER_AGENT")
+                else {}
+            ),
         )
 
         response_data = tokens.copy()

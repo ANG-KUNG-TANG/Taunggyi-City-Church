@@ -1,4 +1,8 @@
 import { LanguageSelector } from "@/components/ui/LanguageSelector";
+import { PasswordChangePanel } from "@/features/settings/components/PasswordChangePanel";
+import { SessionManagementPanel } from "@/features/settings/components/SessionManagementPanel";
+import { SecurityHistoryPanel } from "@/features/settings/components/SecurityHistoryPanel";
+import { WorkspacePreferencePanel } from "@/features/settings/components/WorkspacePreferencePanel";
 import { useLanguage } from "@/i18n/useLanguage";
 
 export function SettingsPage() {
@@ -39,6 +43,10 @@ export function SettingsPage() {
           {t.settings.savedAcrossDevices}
         </p>
       </section>
+      <PasswordChangePanel />
+      <SessionManagementPanel />
+      <SecurityHistoryPanel />
+      <WorkspacePreferencePanel />
     </div>
   );
 }

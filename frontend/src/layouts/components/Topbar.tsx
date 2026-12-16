@@ -1,4 +1,5 @@
 import { Menu } from "lucide-react";
+import { NotificationMenu } from "./NotificationMenu";
 import { LanguageSelector } from "@/components/ui/LanguageSelector";
 import { useLanguage } from "@/i18n/useLanguage";
 
@@ -30,8 +31,11 @@ export function Topbar({ isOpen, onMenuClick }: TopbarProps) {
           <p className="tcc-workspace-header-subtitle">{t.common.appName}</p>
         </div>
       </div>
-      <div className="tcc-workspace-language">
-        <LanguageSelector />
+      <div className="tcc-workspace-header-actions flex min-w-0 items-center gap-2">
+        <NotificationMenu />
+        <div className="tcc-workspace-language">
+          <LanguageSelector />
+        </div>
       </div>
     </header>
   );

@@ -3,6 +3,9 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@/auth/hooks/useAuth";
 import { useLanguage } from "@/i18n/useLanguage";
 import { getRoleLabel } from "@/i18n/roleLabels";
+import { getAccessToken, getAuthSessionVersion } from "@/auth/tokenStore";
+import { ProfilePhotoEditor } from "../components/ProfilePhotoEditor";
+import { PersonalProfileEditor } from "../components/PersonalProfileEditor";
 
 export function ProfilePage() {
   const { user } = useAuth();
@@ -18,6 +21,13 @@ export function ProfilePage() {
           {t.profile.description}
         </p>
       </header>
+      {getAccessToken() && (
+        <ProfilePhotoEditor
+          key={`${user.id}:${getAuthSessionVersion()}`}
+          accountId={user.id}
+          email={user.email}
+        />
+      )}
       <section
         aria-labelledby="account-information"
         className="w-full max-w-4xl min-w-0 rounded-xl border border-border bg-white p-3 sm:p-4"
@@ -71,6 +81,10 @@ export function ProfilePage() {
           {t.settings.title}
         </Link>
       </section>
+      <PersonalProfileEditor
+        key={`${user.id}:${getAuthSessionVersion()}`}
+        accountId={user.id}
+      />
     </div>
   );
 }

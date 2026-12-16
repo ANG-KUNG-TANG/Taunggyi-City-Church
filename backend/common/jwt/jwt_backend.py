@@ -665,6 +665,24 @@ class JWTBackend:
                     user_id=str(record.user_id),
                     session_id=str(record.session_id),
                 )
+                # Preserve the original session metadata across token rotation.
+                # Old sessions may have no metadata; use their earliest retained record.
+                session_records = RefreshToken.objects.filter(
+                    user_id=record.user_id, session_id=record.session_id
+                )
+                started_at = (
+                    record.session_started_at
+                    or session_records.order_by("created_at")
+                    .values_list("created_at", flat=True)
+                    .first()
+                )
+                session_records.filter(
+                    consumed_at__isnull=True, revoked_at__isnull=True
+                ).update(
+                    browser=record.browser,
+                    operating_system=record.operating_system,
+                    session_started_at=started_at,
+                )
 
         # Raise outside atomic() so revocations on rejection are committed.
         # Unexpected issuance errors propagate inside atomic() and roll back.

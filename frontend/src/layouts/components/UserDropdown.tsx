@@ -4,6 +4,8 @@ import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/auth/hooks/useAuth";
 import { useLanguage } from "@/i18n/useLanguage";
 import { getRoleLabel } from "@/i18n/roleLabels";
+import { getAccessToken, getAuthSessionVersion } from "@/auth/tokenStore";
+import { AccountIdentity } from "@/features/profile/components/AccountIdentity";
 
 interface UserDropdownProps {
   onNavigate?: () => void;
@@ -87,19 +89,30 @@ export function UserDropdown({ onNavigate }: UserDropdownProps) {
         onClick={() => setOpenAt(isOpen ? null : location.key)}
         className="tcc-account-trigger flex w-full items-center gap-2 rounded-lg p-2 text-left hover:bg-sage focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50"
       >
-        <UserCircle
-          size={34}
-          className="shrink-0 text-primary"
-          aria-hidden="true"
-        />
-        <span className="tcc-account-text min-w-0 flex-1">
-          <span className="block truncate text-sm font-medium text-text-primary">
-            {user.email}
-          </span>
-          <span className="block truncate text-xs text-text-secondary">
-            {roleLabels}
-          </span>
-        </span>
+        {getAccessToken() ? (
+          <AccountIdentity
+            key={`${user.id}:${getAuthSessionVersion()}`}
+            accountId={user.id}
+            email={user.email}
+            roles={roleLabels}
+          />
+        ) : (
+          <>
+            <UserCircle
+              size={34}
+              className="shrink-0 text-primary"
+              aria-hidden="true"
+            />
+            <span className="tcc-account-text min-w-0 flex-1">
+              <span className="block truncate text-sm font-medium text-text-primary">
+                {user.email}
+              </span>
+              <span className="block truncate text-xs text-text-secondary">
+                {roleLabels}
+              </span>
+            </span>
+          </>
+        )}
         <ChevronUp
           size={16}
           aria-hidden="true"
