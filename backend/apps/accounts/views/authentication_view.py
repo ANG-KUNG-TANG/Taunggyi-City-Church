@@ -24,7 +24,6 @@ from apps.accounts.services.authentication_service import (
     AuthenticationService,
 )
 
-
 COOKIE_TRANSPORT_HEADER = "X-Auth-Transport"
 COOKIE_TRANSPORT_VALUE = "cookie"
 

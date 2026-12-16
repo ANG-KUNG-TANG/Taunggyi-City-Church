@@ -7,7 +7,6 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.test import APIClient
 from rest_framework.views import APIView
 
-
 AUTH_PREFIX = "/api/v1/auth/"
 SERVICE = "apps.accounts.views.authentication_view.AuthenticationService"
 TOKENS = {

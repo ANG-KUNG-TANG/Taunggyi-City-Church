@@ -14,7 +14,6 @@ from django.core.exceptions import ValidationError
 
 from apps.audit.models.audit_log import AuditLog
 
-
 # Credential-related fields are excluded from audit snapshots.
 SENSITIVE_FIELD_FRAGMENTS = (
     "password",

@@ -20,7 +20,6 @@ from apps.church_info.views.configuration_view import (
     SystemConfigurationView,
 )
 
-
 urlpatterns = [
     path("v1/auth/", include("apps.accounts.urls")),
     path("v1/attendance/", include("apps.attendance.urls")),

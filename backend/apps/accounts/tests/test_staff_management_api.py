@@ -15,7 +15,6 @@ from apps.accounts.services.staff_management_service import (
 
 from apps.audit.models.audit_log import AuditLog
 
-
 STAFF_URL = "/api/v1/administration/staff/"
 ROLES_URL = "/api/v1/administration/roles/"
 

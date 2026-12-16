@@ -27,7 +27,6 @@ from apps.church_info.serializers.configuration_serializers import (
     ChurchInformationWriteSerializer,
 )
 
-
 CHURCH_INFORMATION_ENTITY_TYPE = "ChurchInformation"
 
 # ChurchInformation has integer primary key 1.

@@ -70,7 +70,9 @@ class PersonalProfileTests(TestCase):
         self.assertEqual(self.user.role_assignments.count(), 1)
         event = self.events().get()
         self.assertEqual(event.before_data, {"first_name": "Old", "last_name": ""})
-        self.assertEqual(event.after_data, {"first_name": "မောင်", "last_name": "အောင်"})
+        self.assertEqual(
+            event.after_data, {"first_name": "မောင်", "last_name": "အောင်"}
+        )
         self.assertEqual(
             self.authenticated_client(self.user).get(self.url).data, response.data
         )

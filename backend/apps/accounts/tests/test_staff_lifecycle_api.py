@@ -20,7 +20,6 @@ from apps.tcc.models.refresh_token import RefreshToken
 
 from common.jwt.jwt_backend import JWTBackend
 
-
 STAFF_URL = "/api/v1/administration/staff/"
 PREFERENCES_URL = "/api/v1/auth/preferences/"
 

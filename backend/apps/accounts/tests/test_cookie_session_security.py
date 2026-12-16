@@ -7,7 +7,6 @@ from rest_framework.test import APIClient
 
 from common.jwt.jwt_backend import JWTBackend, TokenType
 
-
 PREFIX = "/api/v1/auth/"
 VIEW = "apps.accounts.views.authentication_view"
 PAYLOAD = {"sub": "user-1", "session_id": "session-1"}

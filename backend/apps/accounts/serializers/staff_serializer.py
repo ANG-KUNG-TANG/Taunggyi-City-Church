@@ -8,7 +8,6 @@ from rest_framework import serializers
 
 from apps.accounts.models.role import Role
 
-
 STAFF_ROLE_CODES = (
     "ZONE_LEADER",
     "PASTOR",

@@ -8,7 +8,6 @@ from apps.accounts.models.user_role import UserRole
 from apps.accounts.models.users import User
 from apps.audit.models.audit_log import AuditLog
 
-
 SUMMARY_URL = "/api/v1/administration/summary/"
 AUDIT_URL = "/api/v1/administration/audit-logs/"
 

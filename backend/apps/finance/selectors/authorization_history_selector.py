@@ -2,7 +2,6 @@
 
 from apps.finance.models.financial_authorization import FinancialAuthorization
 
-
 TARGET_FIELDS = {
     "Donation": "donation_id",
     "FundTransaction": "fund_transaction_id",

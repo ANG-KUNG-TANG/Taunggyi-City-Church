@@ -14,7 +14,6 @@ from apps.accounts.views.profile_view import CanManageOwnProfile
 from apps.audit.models.audit_log import AuditLog
 from apps.audit.services.audit_service import AuditService
 
-
 MAX_UPLOAD = 5 * 1024 * 1024
 MAX_EDGE = 4096
 MAX_STORED = 262144

@@ -14,7 +14,6 @@ from apps.accounts.models.role import Role
 from apps.accounts.models.user_role import UserRole
 from apps.audit.services.audit_service import AuditService
 
-
 User = get_user_model()
 
 STAFF_PROFILE_FIELDS = {

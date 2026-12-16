@@ -8,7 +8,6 @@ from apps.accounts.models.users import User
 from apps.zones.models.zones import Zone, ZoneLeaderAssignment
 from apps.zones.services.zone_service import assign_zone_leader
 
-
 ZONE_URL = "/api/v1/zones/"
 
 

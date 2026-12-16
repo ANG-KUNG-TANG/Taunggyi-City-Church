@@ -16,7 +16,6 @@ from apps.zones.services.zone_service import (
     create_zone,
 )
 
-
 DEMO_USERS = (
     {
         "email": "pastor.test@tcc.local",

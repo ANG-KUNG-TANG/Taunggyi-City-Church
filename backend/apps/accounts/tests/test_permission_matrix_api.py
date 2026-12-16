@@ -16,7 +16,6 @@ from apps.attendance.services.attendance_service import AttendanceService
 from apps.members.models import Member
 from apps.zones.models.zones import Zone, ZoneLeaderAssignment
 
-
 API = "/api/v1/"
 
 PUBLIC_READS = (

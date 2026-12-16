@@ -205,7 +205,9 @@ def simulate_request_with_token(token: str, use_bearer: bool = True):
                 print(f"✓ Extracted via split: '{extracted[:50]}...'")
             elif len(parts) == 1:
                 extracted = parts[0]
-                print(f"⚠️  No Bearer prefix, using whole string: '{extracted[:50]}...'")
+                print(
+                    f"⚠️  No Bearer prefix, using whole string: '{extracted[:50]}...'"
+                )
 
             # Check JWT format
             jwt_parts = extracted.strip().strip("\"'").split(".")

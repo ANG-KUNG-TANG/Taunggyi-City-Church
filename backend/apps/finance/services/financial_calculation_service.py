@@ -18,7 +18,6 @@ from apps.finance.models import (
 )
 from apps.finance.selectors.donation_selectors import get_donations_for_report
 
-
 ZERO = Decimal("0.00")
 
 
