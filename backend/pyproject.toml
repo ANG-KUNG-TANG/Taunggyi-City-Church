@@ -54,3 +54,12 @@ package = false
 environments = [
     "implementation_name == 'cpython' and platform_python_implementation == 'CPython'",
 ]
+
+[dependency-groups]
+dev = [
+    "black==26.12.0",
+    "flake8==7.5.0",
+    "pre-commit==4.7.0",
+    "pytest==9.0.1",
+    "pytest-django==4.14.0",
+]
