@@ -4,6 +4,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1
 
+ENV DJANGO_SETTINGS_MODULE=config.settings.deploy
+
 WORKDIR /app
 
 COPY requirements/base.txt \
@@ -20,4 +22,4 @@ RUN mkdir -p logs staticfiles media
 
 EXPOSE 8000
 
-CMD ["daphne", "-b", "0.0.0.0", "-p", "8000", "config.asgi:application"]
+CMD ["daphne", "--access-log", "/dev/null", "-b", "0.0.0.0", "-p", "8000", "config.asgi:application"]

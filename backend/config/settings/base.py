@@ -19,7 +19,11 @@ env = environ.Env(
 )
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
-environ.Env.read_env(os.path.join(BASE_DIR, ".env"))
+if os.environ.get("DJANGO_SETTINGS_MODULE") not in {
+    "config.settings.prod",
+    "config.settings.deploy",
+}:
+    environ.Env.read_env(os.path.join(BASE_DIR, ".env"))
 
 # ──────────────────────────────
 # Core
