@@ -22,6 +22,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 if os.environ.get("DJANGO_SETTINGS_MODULE") not in {
     "config.settings.prod",
     "config.settings.deploy",
+    "config.settings.vercel",
 }:
     environ.Env.read_env(os.path.join(BASE_DIR, ".env"))
 
@@ -368,7 +369,12 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="webmaster@localhost")
 # Logging (Enhanced)
 # ──────────────────────────────
 LOGS_DIR = BASE_DIR / "logs"
-LOGS_DIR.mkdir(exist_ok=True)
+if os.environ.get("DJANGO_SETTINGS_MODULE") not in {
+    "config.settings.prod",
+    "config.settings.deploy",
+    "config.settings.vercel",
+}:
+    LOGS_DIR.mkdir(exist_ok=True)
 
 LOGGING = {
     "version": 1,
