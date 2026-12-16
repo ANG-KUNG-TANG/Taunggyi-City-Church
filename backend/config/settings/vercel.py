@@ -62,8 +62,11 @@ ca_candidates = (
     "/etc/ssl/cert.pem",
 )
 ca_bundle = next(
-    (path for path in ca_candidates if path and os.path.isfile(path)
-     and os.access(path, os.R_OK)),
+    (
+        path
+        for path in ca_candidates
+        if path and os.path.isfile(path) and os.access(path, os.R_OK)
+    ),
     "system",
 )
 

@@ -57,8 +57,12 @@ class SafeJSONFormatter(logging.Formatter):
                     "unknown",
                 )
             if event["exception_type"] in {
-                "OperationalError", "ProgrammingError", "DatabaseError",
-                "IntegrityError", "DataError", "InterfaceError",
+                "OperationalError",
+                "ProgrammingError",
+                "DatabaseError",
+                "IntegrityError",
+                "DataError",
+                "InterfaceError",
             }:
                 cause = getattr(exc, "__cause__", None)
                 sqlstate = (
@@ -76,7 +80,9 @@ class SafeJSONFormatter(logging.Formatter):
                         "42501": "insufficient_privilege",
                         "28P01": "authentication",
                         "3D000": "invalid_database",
-                    }.get(sqlstate, event.get("database_error_category", "database_error"))
+                    }.get(
+                        sqlstate, event.get("database_error_category", "database_error")
+                    )
                 # Preview only: report the validated Neon hostname, not
                 # the URL, database username, password, or query.
                 if os.environ.get("VERCEL_ENV") == "preview":
