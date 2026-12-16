@@ -59,45 +59,25 @@ jobs:
         with:
           python-version: "3.14"
           cache: pip
-          cache-dependency-path: backend/requirements/requirements.txt
-
-      - name: Install system dependencies
-        run: |
-          set -e
-
-          for attempt in 1 2 3 4 5; do
-            echo "APT update attempt ${attempt}/5"
-
-            if sudo apt-get \
-              -o Acquire::Retries=5 \
-              -o Acquire::http::Timeout=30 \
-              -o Acquire::https::Timeout=30 \
-              update; then
-              break
-            fi
-
-            if [ "$attempt" -eq 5 ]; then
-              echo "APT update failed after 5 attempts."
-              exit 1
-            fi
-
-            sleep 10
-          done
-
-          sudo apt-get \
-            -o Acquire::Retries=5 \
-            -o Acquire::http::Timeout=30 \
-            -o Acquire::https::Timeout=30 \
-            install -y --no-install-recommends \
-            build-essential \
-            pkg-config \
-            default-libmysqlclient-dev
+          cache-dependency-path: "backend/requirements/*.txt"
 
       - name: Install dependencies
         working-directory: backend
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r requirements/requirements.txt
+          python -m pip install -r requirements/development.txt
+          python -m pip check
+
+      - name: Audit Python dependencies
+        run: |
+          python -m venv "$RUNNER_TEMP/tcc-audit"
+          "$RUNNER_TEMP/tcc-audit/bin/python" -m pip install pip-audit==2.10.1
+          "$RUNNER_TEMP/tcc-audit/bin/python" -m pip_audit --no-deps --disable-pip -r requirements/development.txt
+
+      - name: Verify production Docker build
+        run: |
+          docker build -t tcc-backend:ci .
+          docker run --rm tcc-backend:ci python -m pip check
 
       - name: Django system check
         run: python manage.py check
