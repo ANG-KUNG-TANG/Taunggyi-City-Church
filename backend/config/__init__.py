@@ -2,6 +2,8 @@
 Apply patches when Django starts
 """
 
+import logging
+
 # Apply patches for async views
 try:
     # Patch DRF's @api_view decorator
@@ -27,7 +29,7 @@ try:
         return decorator
 
     rest_framework.decorators.api_view = patched_api_view
-    print("✓ Patched DRF @api_view decorator for async support")
+    logging.getLogger(__name__).debug("DRF async support initialized")
 
-except Exception as e:
-    print(f"Warning: Could not patch DRF: {e}")
+except Exception:
+    logging.getLogger(__name__).warning("DRF async patch initialization failed")
