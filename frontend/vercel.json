@@ -1,14 +1,17 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "rewrites": [
+  "routes": [
     {
-      "source": "/api/:path*",
-      "destination": "https://taunggyi-city-church-backend-git-feat-v-7c5bc7-kuku1463kbu-2923.vercel.app/api/:path*"
+      "src": "^/api/(.*)$",
+      "dest": "https://taunggyi-city-church-backend-git-feat-v-7c5bc7-kuku1463kbu-2923.vercel.app/api/$1"
     },
     {
-      "source": "/((?!api/).*)",
-      "destination": "/index.html"
+      "handle": "filesystem"
+    },
+    {
+      "src": "^/(?!api(?:/|$)).*$",
+      "dest": "/index.html"
     }
   ]
 }
