@@ -5,7 +5,7 @@
   "routes": [
     {
       "src": "^/api/(.*)$",
-      "dest": "https://taunggyi-city-church-backend-git-main-kuku1463kbu-2923.vercel.app/api/$1"
+      "dest": "https://taunggyi-city-church-backend.vercel.app/api/$1"
     },
     {
       "handle": "filesystem"
