@@ -1,3 +1,4 @@
+
 name: Django Backend CI
 
 on:
@@ -36,7 +37,7 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
-    # Environment variables required by Django in CI
+
     env:
       SECRET_KEY: "ci-only-dummy-secret-key"
       JWT_SECRET_KEY: "ci-only-jwt-signing-key-not-for-production-2026"
@@ -58,21 +59,33 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: "3.14"
-          cache: pip
-          cache-dependency-path: "backend/requirements/*.txt"
 
-      - name: Install dependencies
-        working-directory: backend
+      - name: Set up UV
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: "backend/uv.lock"
+
+      - name: Install locked dependencies
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install -r requirements/development.txt
-          python -m pip check
+          uv sync --locked --dev
+          uv pip check
 
       - name: Audit Python dependencies
         run: |
-          python -m venv "$RUNNER_TEMP/tcc-audit"
-          "$RUNNER_TEMP/tcc-audit/bin/python" -m pip install pip-audit==2.10.1
-          "$RUNNER_TEMP/tcc-audit/bin/python" -m pip_audit --no-deps --disable-pip -r requirements/development.txt
+          uv export --locked --dev \
+            --no-hashes \
+            --no-emit-project \
+            --format requirements-txt \
+            --output-file "$RUNNER_TEMP/tcc-locked-requirements.txt"
+
+          uvx --python 3.14 --from pip-audit==2.10.1 \
+            pip-audit --no-deps --disable-pip \
+            -r "$RUNNER_TEMP/tcc-locked-requirements.txt"
+
+          uvx --python 3.14 --from pip-audit==2.10.1 \
+            pip-audit --no-deps --disable-pip \
+            -r requirements/development.txt
 
       - name: Verify production Docker build
         run: |
@@ -80,21 +93,21 @@ jobs:
           docker run --rm tcc-backend:ci python -m pip check
 
       - name: Django system check
-        run: python manage.py check
+        run: uv run --locked python manage.py check
 
       - name: Check code formatting
-        run: python -m black --check .
+        run: uv run --locked python -m black --check .
 
       - name: Lint with Flake8
         run: |
-          python -m flake8 apps/ \
+          uv run --locked python -m flake8 apps/ \
             --count \
             --select=E9,F63,F7,F82 \
             --show-source \
             --statistics
 
       - name: Check migrations
-        run: python manage.py makemigrations --check --dry-run
+        run: uv run --locked python manage.py makemigrations --check --dry-run
 
       - name: Run tests
-        run: python -m pytest -v
+        run: uv run --locked python -m pytest -v
