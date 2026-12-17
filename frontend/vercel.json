@@ -1,10 +1,11 @@
+
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
   "routes": [
     {
       "src": "^/api/(.*)$",
-      "dest": "https://taunggyi-city-church-backend-lzaqh88g0-kuku1463kbu-2923.vercel.app/api/$1"
+      "dest": "https://taunggyi-city-church-backend-git-main-kuku1463kbu-2923.vercel.app/api/$1"
     },
     {
       "handle": "filesystem"
