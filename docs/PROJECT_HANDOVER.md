@@ -1,7 +1,7 @@
 # Project handover — Release 1 online beta
 
-**Date:** 17 December 2026  
-**Status:** Draft for project-owner review  
+**Date:** 17 December 2026
+**Status:** Draft for project-owner review
 **Baseline commit:** `400e2cee422c276695ae6a8356eb23b2aea86f55`
 
 ## 1. Purpose and scope
