@@ -91,3 +91,6 @@ EMAIL_BACKEND = env(
     "EMAIL_BACKEND",
     default="django.core.mail.backends.dummy.EmailBackend",
 )
+
+# Only use the platform-provided client IP in Vercel Functions.
+TCC_VERCEL_CLIENT_IP = True

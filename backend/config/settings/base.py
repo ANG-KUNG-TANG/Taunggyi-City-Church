@@ -67,6 +67,7 @@ MIDDLEWARE = [
     "config.middleware.DatabaseQueryLoggingMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
+    "common.security.middleware.ApiSecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -199,8 +200,8 @@ REST_FRAMEWORK = {
     # Pagination
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 20,
-    # Throttling (disabled until Redis is configured)
-    "DEFAULT_THROTTLE_CLASSES": [],
+    # Atomic security throttling (enabled in production)
+    "DEFAULT_THROTTLE_CLASSES": ["common.security.throttling.SecurityThrottle"],
     "DEFAULT_THROTTLE_RATES": {},
     # Renderers and Parsers
     "DEFAULT_RENDERER_CLASSES": [
@@ -343,7 +344,8 @@ CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS", default=[])
 CORS_ALLOW_CREDENTIALS = True
 # Allow the explicit browser cookie transport only for configured CORS origins.
 CORS_ALLOW_HEADERS = (*default_headers, "x-auth-transport")
-CORS_EXPOSE_HEADERS = ["X-Request-ID"]
+CORS_EXPOSE_HEADERS = ["X-Request-ID", "Retry-After"]
+CORS_URLS_REGEX = r"^/api/.*$"
 CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS
 
 # ──────────────────────────────
@@ -479,3 +481,12 @@ CSRF_COOKIE_SECURE = env.bool("CSRF_COOKIE_SECURE", default=False)
 SECURE_BROWSER_XSS_FILTER = env.bool("SECURE_BROWSER_XSS_FILTER", default=True)
 SECURE_CONTENT_TYPE_NOSNIFF = env.bool("SECURE_CONTENT_TYPE_NOSNIFF", default=True)
 X_FRAME_OPTIONS = env("X_FRAME_OPTIONS", default="DENY")
+
+# Shared security store is independent of the application cache.
+TCC_SECURITY_LIMITS_ENABLED = env.bool("TCC_SECURITY_LIMITS_ENABLED", default=False)
+TCC_SECURITY_REDIS_URL = env("TCC_SECURITY_REDIS_URL", default="")
+TCC_VERCEL_CLIENT_IP = False
+TCC_TURNSTILE_REQUIRED = env.bool("TCC_TURNSTILE_REQUIRED", default=False)
+TCC_TURNSTILE_SECRET = env("TCC_TURNSTILE_SECRET", default="")
+TCC_TURNSTILE_HOSTNAMES = env.list("TCC_TURNSTILE_HOSTNAMES", default=[])
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
