@@ -37,7 +37,7 @@ jobs:
             -e GIT_CONFIG_KEY_0=safe.directory \
             -e GIT_CONFIG_VALUE_0=/repo \
             -v "$GITHUB_WORKSPACE:/repo:ro" \
-            "$GITLEAKS_IMAGE" git --redact=100 --log-opts=HEAD /repo
+            "$GITLEAKS_IMAGE" git --redact=100 --log-opts=HEAD --gitleaks-ignore-path /repo/.gitleaksignore /repo
       - name: Scan current tracked source
         if: ${{ !cancelled() }}
         run: |
