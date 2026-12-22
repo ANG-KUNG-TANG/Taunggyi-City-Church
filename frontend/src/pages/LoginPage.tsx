@@ -14,6 +14,9 @@ import { Button, Input } from "@/components/ui";
 import { useAuth } from "@/auth/hooks/useAuth";
 import { useLanguage } from "@/i18n/useLanguage";
 import { AuthLayout } from "@/layouts/AuthLayout";
+import { TurnstileChallenge } from "@/auth/TurnstileChallenge";
+
+const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY;
 
 const loginSchema = z.object({
   email: z.email("Please enter a valid email address."),
@@ -39,6 +42,8 @@ export function LoginPage() {
   const location = useLocation();
 
   const [showPassword, setShowPassword] = useState(false);
+  const [challengeToken, setChallengeToken] = useState("");
+  const [challengeAttempt, setChallengeAttempt] = useState(0);
   const [apiError, setApiError] = useState<{ error: unknown } | null>(null);
 
   const {
@@ -55,9 +60,14 @@ export function LoginPage() {
 
   async function onSubmit(values: LoginFormValues) {
     setApiError(null);
+    if (turnstileSiteKey && !challengeToken) return;
 
     try {
-      await login(values);
+      await login(
+        turnstileSiteKey
+          ? { ...values, turnstile_token: challengeToken }
+          : values,
+      );
 
       const state = location.state as LoginLocationState | null;
       const from = state?.from;
@@ -73,6 +83,8 @@ export function LoginPage() {
       navigate(destination, { replace: true });
     } catch (error) {
       setApiError({ error });
+      setChallengeToken("");
+      setChallengeAttempt((value) => value + 1);
     }
   }
 
@@ -146,7 +158,23 @@ export function LoginPage() {
           </div>
         </div>
 
-        <Button type="submit" size="lg" fullWidth isLoading={isSubmitting}>
+        {turnstileSiteKey && (
+          <TurnstileChallenge
+            key={challengeAttempt}
+            siteKey={turnstileSiteKey}
+            onToken={setChallengeToken}
+            label={l.securityVerification}
+            errorLabel={l.securityUnavailable}
+            retryLabel={l.retry}
+          />
+        )}
+        <Button
+          type="submit"
+          size="lg"
+          fullWidth
+          isLoading={isSubmitting}
+          disabled={Boolean(turnstileSiteKey && !challengeToken)}
+        >
           {isSubmitting ? l.signingIn : l.signIn}
         </Button>
       </form>

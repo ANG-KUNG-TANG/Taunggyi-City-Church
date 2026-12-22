@@ -74,6 +74,9 @@ def get_error_code(exception, status_code):
     if status_code == 409:
         return "RESOURCE_CONFLICT"
 
+    if status_code == 503:
+        return "SECURITY_SERVICE_UNAVAILABLE"
+
     if status_code == 429:
         return "RATE_LIMIT_EXCEEDED"
 
@@ -121,6 +124,9 @@ def get_error_message(exception, status_code):
 
     if status_code == 409:
         return "The request conflicts with existing data."
+
+    if status_code == 503:
+        return "Security service temporarily unavailable."
 
     if status_code == 429:
         return "Too many requests. Please try again later."
@@ -235,13 +241,17 @@ def exception_handler(exception, context):
     if framework_response is not None:
         status_code = framework_response.status_code
 
-        return build_error_response(
+        response = build_error_response(
             request,
             code=get_error_code(exception, status_code),
             message=get_error_message(exception, status_code),
             status_code=status_code,
             details=get_error_details(exception, framework_response),
         )
+        for header in ("Retry-After", "WWW-Authenticate"):
+            if header in framework_response:
+                response[header] = framework_response[header]
+        return response
 
     logger.error(
         "Unhandled API exception",

@@ -26,6 +26,7 @@ def deployment_environment():
         "DJANGO_ALLOWED_HOSTS": "localhost",
         "TCC_LOCAL_REHEARSAL": "true",
         "CACHE_BACKEND": "locmem",
+        "TCC_SECURITY_REDIS_URL": "rediss://:test_only@redis:6379/1",
         "CORS_ALLOWED_ORIGINS": "",
     }
 

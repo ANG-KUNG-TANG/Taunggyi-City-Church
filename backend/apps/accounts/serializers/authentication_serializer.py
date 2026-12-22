@@ -6,6 +6,7 @@ class LoginSerializer(serializers.Serializer):
     password = serializers.CharField(
         write_only=True,
         trim_whitespace=False,
+        max_length=4096,
     )
 
 

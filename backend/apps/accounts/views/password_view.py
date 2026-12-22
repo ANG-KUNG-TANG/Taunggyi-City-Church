@@ -1,5 +1,6 @@
 from collections.abc import Mapping
 
+from django.conf import settings
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
@@ -23,11 +24,18 @@ from apps.audit.services.audit_service import AuditService
 from apps.tcc.models.refresh_token import RefreshToken
 from common.jwt.jwt_backend import JWTBackend
 from common.jwt.jwtauth import JWTAuthentication
+from common.security.throttling import SecurityThrottle, enforce
 
 
 class PasswordChangeThrottle(UserRateThrottle):
     scope = "personal_password_change"
     rate = "5/min"
+
+    def allow_request(self, request, view):
+        if settings.TCC_SECURITY_LIMITS_ENABLED:
+            enforce("password-change", str(request.user.pk), 5, 60)
+            return True
+        return super().allow_request(request, view)
 
 
 class PasswordChangeSerializer(StrictSerializer):
@@ -65,7 +73,7 @@ class PasswordChangeView(AuthenticationResponseView):
 
     authentication_classes = [JWTAuthentication]
     permission_classes = [CanManageOwnProfile]
-    throttle_classes = [PasswordChangeThrottle]
+    throttle_classes = [SecurityThrottle, PasswordChangeThrottle]
     http_method_names = ["post", "options"]
 
     @transaction.atomic

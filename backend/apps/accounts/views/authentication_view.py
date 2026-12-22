@@ -15,6 +15,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from common.jwt.jwt_backend import JWTBackend, TokenType
+from common.security.bot_protection import verify_login_challenge
+from common.security.throttling import enforce
 
 from apps.accounts.serializers.authentication_serializer import (
     LoginSerializer,
@@ -107,6 +109,12 @@ class LoginView(AuthenticationResponseView):
 
         serializer = LoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+
+        verify_login_challenge(request.data.get("turnstile_token"))
+        # Reserve all attempts before verification; avoid concurrent races.
+        enforce(
+            "login-account", serializer.validated_data["email"].strip().lower(), 5, 300
+        )
 
         tokens = AuthenticationService.login(
             email=serializer.validated_data["email"],
