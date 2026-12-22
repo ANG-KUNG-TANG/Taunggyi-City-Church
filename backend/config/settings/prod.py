@@ -78,7 +78,13 @@ else:
         raise ImproperlyConfigured("Production allowed hosts are required.")
 
 # Security counters require a dedicated shared store in real deployments.
-TCC_SECURITY_LIMITS_ENABLED = not TCC_LOCAL_REHEARSAL
+TCC_SECURITY_LIMITS_ENABLED = (
+    env.bool(
+        "TCC_SECURITY_LIMITS_ENABLED",
+        default=False,
+    )
+    and not TCC_LOCAL_REHEARSAL
+)
 if TCC_SECURITY_LIMITS_ENABLED:
     security_redis = urlsplit(TCC_SECURITY_REDIS_URL)
     if (
