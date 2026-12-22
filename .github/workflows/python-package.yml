@@ -79,8 +79,17 @@ jobs:
             --format requirements-txt \
             --output-file "$RUNNER_TEMP/tcc-locked-requirements.txt"
 
-          pip-audit --no-deps --disable-pip \
+          # Temporary Pillow security exception.
+          # Remove when a patched release becomes available.
+          uvx --python 3.14 --from pip-audit==2.10.1 \
+            pip-audit --no-deps --disable-pip \
             --ignore-vuln CVE-2026-137940 \
+            -r "$RUNNER_TEMP/tcc-locked-requirements.txt"
+
+          uvx --python 3.14 --from pip-audit==2.10.1 \
+            pip-audit --no-deps --disable-pip \
+            --ignore-vuln CVE-2026-137940 \
+            -r requirements/development.txt
 
       - name: Verify production Docker build
         run: |
