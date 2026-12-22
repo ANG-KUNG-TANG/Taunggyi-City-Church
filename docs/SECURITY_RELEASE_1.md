@@ -27,8 +27,9 @@ Do not merge or deploy until the release gates below pass.
 - Keep exact CORS and CSRF origins; same-origin frontend rewrite preferred.
   Credentialed CORS remains because refresh cookies are supported.
 - Turnstile backend supports a login token in JSON (turnstile_token).
-  TCC_TURNSTILE_REQUIRED defaults false: add the browser widget with action
-  login and accessible retry, then set the secret and allowed hostnames.
+  TCC_TURNSTILE_REQUIRED defaults false: the optional browser widget uses
+  VITE_TURNSTILE_SITE_KEY, action login and an accessible retry. Configure
+  the matching provider secret and allowed hostnames on the backend.
   When enabled all logins require a valid challenge (not yet risk-triggered).
   No secrets belong in frontend code or Git. Provider outage denies login.
 - Existing JWT authentication and RBAC remain the authority. No change to
@@ -41,11 +42,12 @@ Do not merge or deploy until the release gates below pass.
    assume frontend WAF protects the backend URL. Verify safe origin
    restrictions compatible with rewrites; do not deploy until bypass tests
    pass. Avoid browser challenges on normal API calls.
-2. Configure frontend CSP report-only, review violations, then enforce;
+2. Frontend CSP report-only is configured in vercel.json. Review browser
+   console violations, add approved sources if needed, then enforce;
    include necessary media/fonts and Turnstile sources only. Configure
    host request size, timeout and connection limits; validate uploads.
-3. Add browser challenge UI and bilingual handling for 429/503/challenge
-   errors. Confirm session and finance regression tests.
+3. Verify optional browser challenge UI and bilingual 429/503 messages.
+   Confirm session and finance regression tests; obtain Burmese review.
 4. Run backend pytest, Django check --deploy with real staging config,
    parallel Redis integration/expiry/outage tests and real-browser CORS,
    CSRF and proxy spoofing tests. The added tests use mocks; they do not

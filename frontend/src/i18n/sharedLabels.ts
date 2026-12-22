@@ -121,6 +121,9 @@ const en = {
   invalidEmail: "Please enter a valid email address.",
   passwordRequired: "Password is required.",
   loginError: "Unable to sign in. Please check your credentials.",
+  securityVerification: "Security verification",
+  securityUnavailable: "Security verification is temporarily unavailable. Please try again.",
+  rateLimitExceeded: "Too many requests. Please wait before trying again.",
   networkError:
     "Unable to connect to the server. Please check your connection.",
   forbidden: "Access denied",
@@ -243,6 +246,9 @@ const my: Record<keyof typeof en, string> = {
   invalidEmail: "မှန်ကန်သော အီးမေးလ် လိပ်စာ ထည့်ပါ။",
   passwordRequired: "စကားဝှက် လိုအပ်ပါသည်။",
   loginError: "ဝင်ရောက်၍မရပါ။ သင့်အကောင့် အချက်အလက်များကို စစ်ဆေးပါ။",
+  securityVerification: "လုံခြုံရေး စစ်ဆေးမှု",
+  securityUnavailable: "လုံခြုံရေး စစ်ဆေးမှု ယာယီ မရနိုင်ပါ။ ထပ်မံ ကြိုးစားပါ။",
+  rateLimitExceeded: "တောင်းဆိုမှု များလွန်းပါသည်။ ခဏစောင့်ပြီး ထပ်မံ ကြိုးစားပါ။",
   networkError: "ဆာဗာနှင့် ချိတ်ဆက်၍မရပါ။ အင်တာနက် ချိတ်ဆက်မှုကို စစ်ဆေးပါ။",
   forbidden: "ဝင်ရောက်ခွင့် မရှိပါ",
   forbiddenDescription: "ဤကဏ္ဍသို့ ဝင်ရောက်ခွင့် မရှိပါ။",
@@ -300,9 +306,12 @@ export function publicErrorMessage(
   labels: Labels,
   fallback: string,
 ) {
-  return isAxiosError(error) && !error.response
-    ? labels.networkError
-    : fallback;
+  if (isAxiosError(error)) {
+    if (!error.response) return labels.networkError;
+    if (error.response.status === 429) return labels.rateLimitExceeded;
+    if (error.response.status === 503) return labels.securityUnavailable;
+  }
+  return fallback;
 }
 
 export function loginErrorMessage(error: unknown, labels: Labels) {
