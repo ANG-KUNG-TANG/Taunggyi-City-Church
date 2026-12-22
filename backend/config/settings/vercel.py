@@ -91,3 +91,6 @@ EMAIL_BACKEND = env(
     "EMAIL_BACKEND",
     default="django.core.mail.backends.dummy.EmailBackend",
 )
+
+# Enable only after verifying trusted client IP preservation in staging.
+TCC_VERCEL_CLIENT_IP = env.bool("TCC_VERCEL_CLIENT_IP", default=False)

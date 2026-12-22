@@ -77,7 +77,27 @@ else:
     if not ALLOWED_HOSTS:
         raise ImproperlyConfigured("Production allowed hosts are required.")
 
-# Redis is optional for future integration.
+# Security counters require a dedicated shared store in real deployments.
+TCC_SECURITY_LIMITS_ENABLED = not TCC_LOCAL_REHEARSAL
+if TCC_SECURITY_LIMITS_ENABLED:
+    security_redis = urlsplit(TCC_SECURITY_REDIS_URL)
+    if (
+        security_redis.scheme != "rediss"
+        or not security_redis.hostname
+        or not security_redis.password
+    ):
+        raise ImproperlyConfigured("Authenticated TLS security Redis URL is required.")
+
+if TCC_TURNSTILE_REQUIRED and (
+    not TCC_SECURITY_LIMITS_ENABLED
+    or not TCC_TURNSTILE_SECRET
+    or not TCC_TURNSTILE_HOSTNAMES
+):
+    raise ImproperlyConfigured(
+        "Turnstile requires shared counters, secret and hostnames."
+    )
+
+# The general application cache remains independent.
 CACHE_BACKEND = env("CACHE_BACKEND", default="locmem")
 
 if CACHE_BACKEND == "redis":

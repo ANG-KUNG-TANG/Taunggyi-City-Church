@@ -15,6 +15,7 @@ export interface AuthUser {
 export interface LoginRequest {
   email: string;
   password: string;
+  turnstile_token?: string;
 }
 
 export interface TokenResponse {
