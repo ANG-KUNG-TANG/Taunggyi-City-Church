@@ -35,24 +35,22 @@ def validate_input(
 
                 return await view_func(request, *args, **kwargs)
 
-            except ValidationError as e:
-                logger.warning(
-                    f"Validation failed for {schema_class.__name__}: {e.errors()}"
-                )
+            except ValidationError:
+                logger.warning("Input schema validation failed")
                 return JsonResponse(
                     {
                         "error": "Validation failed",
-                        "details": e.errors(),
+                        "details": [{"message": "Invalid input data"}],
                         "message": "Invalid input data",
                     },
                     status=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 )
-            except Exception as e:
-                logger.error(f"Unexpected validation error: {e}", exc_info=True)
+            except Exception:
+                logger.error("Unexpected input validation error")
                 return JsonResponse(
                     {
                         "error": "Validation error",
-                        "details": str(e),
+                        "details": "Input validation failed",
                         "message": "Input validation failed",
                     },
                     status=status.HTTP_400_BAD_REQUEST,

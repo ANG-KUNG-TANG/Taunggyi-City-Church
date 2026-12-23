@@ -18,7 +18,7 @@ def raise_service_error(error):
     if isinstance(error, PermissionDenied):
         from rest_framework.exceptions import PermissionDenied as DRFPermissionDenied
 
-        raise DRFPermissionDenied(str(error))
+        raise DRFPermissionDenied() from None
 
     raise error
 
