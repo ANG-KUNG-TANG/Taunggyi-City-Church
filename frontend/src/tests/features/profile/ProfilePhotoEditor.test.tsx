@@ -29,7 +29,7 @@ vi.mock("@/features/profile/services/photoService", async (importOriginal) => {
 const accountId = "staff-1";
 const empty = { id: accountId, photo: null };
 const image = { id: accountId, photo: "/9j/AAAA" };
-const createUrl = vi.fn(() => "blob:preview");
+const createUrl = vi.fn(() => `blob:${window.location.origin}/preview`);
 const revokeUrl = vi.fn();
 function mount() {
   const client = new QueryClient({
@@ -64,7 +64,7 @@ beforeEach(() => {
   vi.mocked(photoService.get).mockResolvedValue(empty);
   vi.mocked(photoService.upload).mockResolvedValue(image);
   vi.mocked(photoService.remove).mockResolvedValue(empty);
-  createUrl.mockReturnValue("blob:preview");
+  createUrl.mockReturnValue(`blob:${window.location.origin}/preview`);
   vi.stubGlobal(
     "URL",
     Object.assign(class extends URL {}, {
@@ -91,7 +91,7 @@ describe("Personal profile photo", () => {
     await user.upload(await screen.findByLabelText("Choose photo"), file);
     expect(screen.getByRole("img", { name: "Profile photo" })).toHaveAttribute(
       "src",
-      "blob:preview",
+      `blob:${window.location.origin}/preview`,
     );
     await user.click(screen.getByRole("button", { name: "Save photo" }));
     expect(
@@ -106,7 +106,9 @@ describe("Personal profile photo", () => {
       "src",
       "data:image/jpeg;base64,/9j/AAAA",
     );
-    expect(revokeUrl).toHaveBeenCalledWith("blob:preview");
+    expect(revokeUrl).toHaveBeenCalledWith(
+      `blob:${window.location.origin}/preview`,
+    );
   });
   it("rejects unsupported files before upload", async () => {
     mount();
@@ -128,7 +130,9 @@ describe("Personal profile photo", () => {
     );
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     expect(photoService.upload).not.toHaveBeenCalled();
-    expect(revokeUrl).toHaveBeenCalledWith("blob:preview");
+    expect(revokeUrl).toHaveBeenCalledWith(
+      `blob:${window.location.origin}/preview`,
+    );
   });
   it("removes the stored image and restores initials", async () => {
     vi.mocked(photoService.get).mockResolvedValue(image);

@@ -37,10 +37,10 @@ def _raise_service_error(exc):
         raise ValidationError(detail)
 
     if isinstance(exc, DjangoPermissionDenied):
-        raise PermissionDenied(str(exc))
+        raise PermissionDenied() from None
 
     if isinstance(exc, PermissionError):
-        raise PermissionDenied(str(exc))
+        raise PermissionDenied() from None
 
     if isinstance(
         exc,
