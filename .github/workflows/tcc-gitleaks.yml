@@ -1,0 +1,50 @@
+name: TCC Gitleaks
+
+on:
+  pull_request:
+    branches: [main, dev]
+  push:
+    branches: [main, dev]
+  schedule:
+    - cron: '43 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tcc-gitleaks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    name: Gitleaks secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:b109bc5f8f76a38196a3e413704fc5b9e3c32360bce4e4b603bd6f45b3721dbb
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Pull pinned scanner
+        run: docker pull "$GITLEAKS_IMAGE"
+      - name: Scan reachable commit history
+        run: |
+          docker run --rm --network none \
+            -e GIT_CONFIG_COUNT=1 \
+            -e GIT_CONFIG_KEY_0=safe.directory \
+            -e GIT_CONFIG_VALUE_0=/repo \
+            -v "$GITHUB_WORKSPACE:/repo:ro" \
+            "$GITLEAKS_IMAGE" git --redact=100 --log-opts=HEAD --gitleaks-ignore-path /repo/.gitleaksignore /repo
+      - name: Scan current tracked source
+        if: ${{ !cancelled() }}
+        run: |
+          snapshot="$(mktemp -d)"
+          trap 'rm -rf "$snapshot"' EXIT
+          git archive HEAD | tar -x -C "$snapshot"
+          chmod 755 "$snapshot"
+          docker run --rm --network none \
+            -v "$snapshot:/source:ro" \
+            "$GITLEAKS_IMAGE" dir --redact=100 /source

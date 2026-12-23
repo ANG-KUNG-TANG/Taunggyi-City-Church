@@ -1,0 +1,16 @@
+# Verified dummy financial audit test fixture.
+# Current source corrected in commit c4614be.
+8561655ccc45c3f348545bf30d3217f41734a126:backend/apps/finance/tests/test_financial_audit_review_api.py:generic-api-key:168
+
+# Historical password reset API documentation example.
+# Contains a placeholder reset token, not a live token.
+86994259f6fb54fb8333fcbab7c13055524dad71:apps/core/schemas/input_schemas/auth.py:generic-api-key:112
+
+# Historical exposed signing credentials.
+# Current production signing keys rotated.
+# Legacy RSA authentication is unsupported.
+# Residual risk accepted on 2026-12-23.
+# See docs/security/HISTORICAL_CREDENTIAL_REMEDIATION.md.
+83bd1ca5eade2c0468db6a1d14b6947e9011173b:.env.env.backup:generic-api-key:26
+83bd1ca5eade2c0468db6a1d14b6947e9011173b:.env.env.backup:private-key:36
+83bd1ca5eade2c0468db6a1d14b6947e9011173b:.env.env.rs256_backup:private-key:36

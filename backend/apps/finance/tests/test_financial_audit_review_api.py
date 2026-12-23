@@ -165,7 +165,7 @@ class FinancialAuditReviewAPITests(APITestCase):
         event = self.event(
             "Donation",
             after={
-                "id": {"password": "PRIVATE-UUID-C5"},
+                "id": {"password": "PRIVATE-test"},
                 "transaction_date": "2026-02-30",
                 "amount": 1500.5,
                 "currency_code": "PRIVATE-CURRENCY-C5",
