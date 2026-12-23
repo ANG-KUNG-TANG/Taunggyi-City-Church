@@ -11,6 +11,31 @@ const sizes = {
   lg: "h-14 w-14 text-lg",
 };
 
+function isSafeImageSource(src: string): boolean {
+  const containsUnsafeCharacter = Array.from(src).some((character) => {
+    const code = character.charCodeAt(0);
+    return code <= 32 || code === 127 || "<>\"'`\\".includes(character);
+  });
+
+  if (containsUnsafeCharacter) {
+    return false;
+  }
+
+  if (/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(src)) {
+    return true;
+  }
+
+  if (src.startsWith("blob:")) {
+    try {
+      return new URL(src).origin === window.location.origin;
+    } catch {
+      return false;
+    }
+  }
+
+  return src.startsWith("/") && !src.startsWith("//");
+}
+
 export function Avatar({
   name,
   size = "md",
@@ -25,7 +50,7 @@ export function Avatar({
     .map((part) => part.charAt(0).toUpperCase())
     .join("");
 
-  if (src) {
+  if (src && isSafeImageSource(src)) {
     return (
       <img
         src={src}

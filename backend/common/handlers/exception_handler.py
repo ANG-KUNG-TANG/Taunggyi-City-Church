@@ -150,6 +150,12 @@ def get_error_details(exception, framework_response=None):
             else exception.messages
         )
 
+    if isinstance(
+        exception,
+        (drf_exceptions.PermissionDenied, DjangoPermissionDenied),
+    ):
+        return {"detail": "You do not have permission to perform this action."}
+
     if framework_response is not None:
         return framework_response.data
 

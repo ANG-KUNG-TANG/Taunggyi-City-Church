@@ -42,7 +42,7 @@ def _raise_service_error(exc):
         detail = getattr(exc, "message_dict", None) or exc.messages
         raise ValidationError(detail)
     if isinstance(exc, (DjangoPermissionDenied, PermissionError)):
-        raise PermissionDenied(str(exc))
+        raise PermissionDenied() from None
     if isinstance(exc, Announcement.DoesNotExist):
         raise NotFound("Announcement not found.")
     raise exc
