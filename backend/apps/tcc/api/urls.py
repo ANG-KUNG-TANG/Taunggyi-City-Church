@@ -20,7 +20,11 @@ from apps.church_info.views.configuration_view import (
     SystemConfigurationView,
 )
 
+from apps.tcc.api.health_views import health_live, health_ready
+
 urlpatterns = [
+    path("v1/health/", health_live, name="health-live"),
+    path("v1/health/ready/", health_ready, name="health-ready"),
     path("v1/auth/", include("apps.accounts.urls")),
     path("v1/attendance/", include("apps.attendance.urls")),
     path("v1/finance/", include("apps.finance.urls")),
